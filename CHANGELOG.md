@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.13 — development patch (not yet released)
+
+- Increase chart endpoint values from 12 to 22 SVG units and date labels from 11 to 18 units, with stronger label weight and additional chart height for improved readability on mobile and desktop.
+- Retain responsive chart sizing, existing data ranges, tooltips, and pagination; no chart data or calculations are changed.
+- Include the v0.5.12 direct recipe-to-Diary selector correction in this deployment, with saved recipes grouped separately from ordinary foods.
+- Refresh the offline service-worker cache and add regression coverage for chart label sizing.
+
 ## v0.5.12 — development patch (not yet released)
 
 - Add saved recipes directly to the Diary food selector in a separate Recipes group; selecting one uses its current per-serving nutrient calculation without requiring a duplicate food-library record.
