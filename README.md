@@ -10,11 +10,12 @@ An offline-first, privacy-oriented nutrition and weight diary PWA. This is an in
 - **Historical snapshots:** diary entries preserve the nutrient values used at logging time. Editing a food later does not rewrite previous entries.
 - **Energy plausibility check:** compares declared kcal with the 4/9/4 macro estimate only when all three macros are known. It never replaces declared energy.
 - **Inventory ledger:** purchases, signed adjustments, waste and optional diary-linked consumption deductions. Corrections are appended as ledger events rather than silently rewriting history.
-- **Weight records:** multiple measurements, notes, a simple trend chart, and kg/lb display. Values are stored canonically in kilograms.
+- **Weight records:** multiple editable measurements, notes, selectable chart/history ranges, summary statistics, and kg/lb display. Values are stored canonically in kilograms.
+- **Advanced analytics:** separate daily trend charts and known-data summaries for protein, fat, carbohydrates and declared energy, with selectable reporting periods.
 - **Daily totals:** sums only known nutrient values. Unknown values remain unknown; they are not treated as zero.
 - **Data portability:** SHA-256-verified JSON backup and restore, plus separate diary, weight and inventory CSV exports.
 - **Localization:** English (US), English (UK), Spanish and French. Browser language is detected initially; the manual selection is saved. Food names and notes are never translated.
-- **Appearance:** system, light and dark themes.
+- **Settings:** language and system/light/dark appearance are configured in a dedicated section.
 - **Offline PWA:** installable shell, IndexedDB persistence and versioned service-worker cache.
 
 ## Nutrient data model
@@ -65,10 +66,10 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Deliberate first-release exclusions
 
-No barcode lookup, remote nutrition catalogue, recipes, meal templates, shopping lists, expiry-date tracking, reminders, custom micronutrients, advanced period analytics or cross-device synchronization. The weight chart is a simple chronological trend, not a clinical analysis tool.
+Barcode lookup, remote nutrition catalogue, recipes, meal templates, shopping lists, expiry-date tracking, reminders, custom micronutrients and cross-device synchronization remain planned. Cloud synchronization will require a separately secured sync service. The weight chart is a simple chronological trend, not a clinical analysis tool.
 
 ## Release status
 
-**Release Version:** v0.1.0 (initial release candidate; not yet declared released).
+**Current development milestone:** v0.2.0 (not yet released). The initial v0.1.0 candidate remains superseded by ongoing development.
 
 See CHANGELOG.md for the release scope and changes.
