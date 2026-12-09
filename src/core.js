@@ -9,9 +9,11 @@ export function numberOrNull(value) {
 }
 
 export function estimateEnergy({ protein, fat, carbs }) {
+  // A missing macro is unknown, not zero. Do not produce a misleading
+  // energy estimate unless all three macro values are available.
   const values = [protein, fat, carbs];
-  if (values.every(v => v === null || v === undefined)) return null;
-  return 4 * (protein ?? 0) + 9 * (fat ?? 0) + 4 * (carbs ?? 0);
+  if (values.some(v => v === null || v === undefined || !Number.isFinite(v))) return null;
+  return 4 * protein + 9 * fat + 4 * carbs;
 }
 
 export function checkEnergy(food, toleranceKcal = 10) {
