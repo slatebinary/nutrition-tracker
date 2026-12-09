@@ -78,11 +78,12 @@ test("recipe editor explains ingredient measurement units",async()=>{
  assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
 });
 
-test("weight and nutrition charts expose readable labels in a horizontally scrollable SVG",async()=>{
+test("weight and nutrition charts use compact graphics with explicit older/newer navigation",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/svg\.setAttribute\("width",String\(width\)\)/);
- assert.match(app,/min\.setAttribute\("font-size","22"\)/);assert.match(app,/max\.setAttribute\("font-size","22"\)/);
- assert.match(app,/tick\.setAttribute\("font-size","18"\)/);assert.match(css,/\.weight-chart\{[^}]*max-width:none/);
+ assert.match(app,/const older=document\.createElement\("button"\)/);assert.match(app,/const newer=document\.createElement\("button"\)/);
+ assert.match(app,/viewport\.scrollBy\(\{left:-Math\.max/);assert.match(app,/viewport\.scrollBy\(\{left:Math\.max/);
+ assert.match(app,/svg\.setAttribute\("height",String\(height\)\)/);assert.match(app,/height=164/);
+ assert.match(app,/font-size","10"/);assert.match(css,/\.weight-chart\{[^}]*height:164px/);
 });
 test("weight and nutrition charts scroll horizontally through full history",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
@@ -309,3 +310,9 @@ test("analytics provides unified totals and daily averages with independent visi
 
 test("Diary search filters recipe choices and keeps food and recipe groups separate",async()=>{const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(app,/matchingRecipes=recipes\.filter\(recipe=>!q\|\|recipe\.name\.toLocaleLowerCase\(locale\)\.includes\(q\)\)/);assert.match(app,/group\.label=t\("recipes"\)/);assert.match(app,/group\.label=t\("food"\)/);});
 test("secondary entry forms are collapsed until requested",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");assert.match(html,/id="recipe-form" class="form-grid" hidden/);assert.match(html,/id="inventory-form" class="form-grid" hidden/);assert.match(html,/id="weight-form" class="form-grid" hidden/);assert.match(html,/id="entry-advanced"[^>]*>/);});
+
+test("Diary provides previous day, next day and a Today shortcut",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="diary-prev-day"/);assert.match(html,/id="diary-next-day"/);assert.match(html,/id="diary-today"/);
+ assert.match(app,/function shiftDiaryDate\(days\)/);assert.match(app,/shiftDiaryDate\(-1\)/);assert.match(app,/shiftDiaryDate\(1\)/);assert.match(app,/setDiaryDate\(dateKey\(\)\)/);
+});
