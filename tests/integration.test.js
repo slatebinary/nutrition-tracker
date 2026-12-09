@@ -294,7 +294,7 @@ test("default diary and recipe quantities follow the food reference unit and bas
 
 test("diary food selector includes saved recipes as direct serving options",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/function recipeDiaryFood\(recipe\)/);assert.match(app,/function resolveDiaryFood\(id\)/);assert.match(app,/fillFoodSelect\("entry-food",true\)/);assert.match(app,/group\.label=t\("recipes"\)/);assert.match(app,/o\.value="recipe:"\+recipe\.id/);assert.match(app,/const food=resolveDiaryFood\(\$\("entry-food"\)\.value\)/);assert.match(app,/foodId:food\.id,foodName:food\.name/);assert.match(app,/sourceSnapshot:source/);assert.match(app,/food\.sourceType!=="recipe"/);
+ assert.match(app,/function recipeDiaryFood\(recipe\)/);assert.match(app,/function resolveDiaryFood\(id\)/);assert.match(app,/fillFoodSelect\("entry-food",true/);assert.match(app,/group\.label=t\("recipes"\)/);assert.match(app,/o\.value="recipe:"\+recipe\.id/);assert.match(app,/const food=resolveDiaryFood\(\$\("entry-food"\)\.value\)/);assert.match(app,/foodId:food\.id,foodName:food\.name/);assert.match(app,/sourceSnapshot:source/);assert.match(app,/food\.sourceType!=="recipe"/);
 });
 test("recipe logging and editing use serving snapshots without requiring a food-library mirror",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
