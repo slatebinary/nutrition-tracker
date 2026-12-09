@@ -29,3 +29,14 @@ recipe-ingredients{display:grid;gap:.55rem;margin:.5rem 0}.recipe-ingredient-row
 #weight-form{scroll-margin-top:1rem}.recipe-ingredient-row input{width:100%}.analytics-card .chart-wrap{min-height:8rem}
 
 @media(min-width:621px) and (max-width:760px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.copy-version{font-size:.9rem;line-height:1;padding:.2rem .4rem;min-width:2rem;border-radius:.35rem;vertical-align:middle}
+.version-copy-status{font-size:.72rem;color:inherit}
+.quantity-input{display:flex;gap:.4rem;min-width:0}
+.quantity-input input{flex:1;min-width:0}
+.quantity-input select{max-width:9rem}
+.package-section{border:1px solid #dce2e5;border-radius:.65rem;padding:1rem;margin:0}
+.package-section legend{font-weight:650;padding:0 .35rem}
+.package-grid{margin:.5rem 0}
+html[data-theme="dark"] .package-section{border-color:#43515a}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .package-section{border-color:#43515a}}
