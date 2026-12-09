@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Nutrition Tracker",
+  "short_name": "Nutrition",
+  "description": "Private offline nutrition and weight diary",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f7",
+  "theme_color": "#18232d",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
