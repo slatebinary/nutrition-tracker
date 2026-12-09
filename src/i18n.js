@@ -62,3 +62,12 @@ const recipeHelpMessages={
  fr:{recipeUnitsHint:"Saisissez chaque quantité avec l’unité affichée à côté de l’aliment. Par exemple, si l’aliment est indiqué en grammes, saisissez des grammes."}
 };
 for(const [locale,extra] of Object.entries(recipeHelpMessages))Object.assign(messages[locale],extra);
+
+
+const chartNavigationMessages={
+ "en-US":{newer:"Newer",older:"Older"},
+ "en-GB":{newer:"Newer",older:"Older"},
+ es:{newer:"Más recientes",older:"Más antiguos"},
+ fr:{newer:"Plus récents",older:"Plus anciens"}
+};
+for(const [locale,extra] of Object.entries(chartNavigationMessages))Object.assign(messages[locale],extra);
