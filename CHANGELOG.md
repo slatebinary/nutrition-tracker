@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.2 — development patch (not yet released)
+
+- Keep chart axes, plotted values and date labels within a complete chart viewport while retaining horizontal history navigation.
+- Make every data point selectable by touch, mouse or keyboard. Show its exact date, value and unit in a live detail line, using a larger invisible hit target for reliable phone interaction.
+- Place the selected Diary date between Previous and Next arrows. Move Today to a secondary position and show a compact four-column daily macro/energy summary directly below the date controls.
+- Localize point-selection guidance and abbreviated Diary metric labels; add regression tests for chart selection and Diary layout.
+
+
 ## v0.7.1 — development patch (not yet released)
 
 - Reduce Weight and nutrition graph height, line weight, point size and label size to a compact mobile-friendly presentation.
