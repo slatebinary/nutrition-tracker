@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.10 — development patch (not yet released)
+
+- Require two separate confirmations before deleting a saved food, recipe, diary entry, weight measurement or an ingredient row in the recipe editor.
+- Check whether a food is in use before presenting the deletion prompts; records referenced by diary, inventory or recipes remain protected.
+- Require a second confirmation before restoring a backup, because restoration replaces all current application data.
+- Localize the additional confirmation messages in English (US), English (UK), Spanish and French; refresh the offline cache and add regression coverage.
+
+
 ## v0.5.9 — development patch (not yet released)
 
 - Add a **Duplicate** action to every saved food. It opens a new food record pre-filled with the original food’s category, nutrient values, energy unit, notes, base unit and package/portion details.
