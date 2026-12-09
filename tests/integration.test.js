@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v19/);
+ assert.match(sw,/nutrition-tracker-shell-v20/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v19/);
+ assert.match(sw,/nutrition-tracker-shell-v20/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -261,4 +261,15 @@ test("adding a food refreshes existing recipe ingredient dropdowns without losin
  assert.match(app,/foods\.some\(food=>food\.id===selectedFoodId\)\?selectedFoodId:""/);
  assert.match(app,/populateQuantityUnits\(unit,food,selectedUnit\)/);
  assert.match(app,/unit\.className="recipe-unit-select"/);
+});
+
+
+test("saved foods can be duplicated into independent editable food records",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(app,/actionButton\(t\("duplicateFood"\),\(\)=>duplicateFood\(f\.id\)\)/);
+ assert.match(app,/function duplicateFood\(id\)[\\s\\S]*?editFood\(id\);\$\("food-id"\)\.value="";\$\("food-name"\)\.value=f\.name\+" \("\+t\("copySuffix"\)\+"\)"/);
+ assert.match(app,/const id=\$\("food-id"\)\.value\|\|uid\(\)/);
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].duplicateFood,locale);assert.ok(messages[locale].copySuffix,locale);}
+ assert.match(i18n,/foodDuplicateMessages/);
 });
