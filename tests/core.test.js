@@ -76,5 +76,5 @@ test("package validation rejects inconsistent gross, net and drained weights",()
  const base={name:"Fish",unit:"g",baseQuantity:100,protein:10,fat:5,carbs:0,energy:85};
  assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:90,netWeight:100,drainedWeight:70,nutritionBasis:"drained"}}),/Gross weight/);
  assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:110,nutritionBasis:"drained"}}),/Drained weight/);
- assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:null,drainedWeight:null,nutritionBasis:"net"}}),/Enter net weight/);
+ assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:null,drainedWeight:70,nutritionBasis:"net"}}),/Enter net weight/);
 });
