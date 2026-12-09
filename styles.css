@@ -46,3 +46,6 @@ html[data-theme="dark"] .package-section{border-color:#43515a}
 #saved-foods-heading{margin-top:1.2rem}
 
 .saved-foods-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.saved-foods-toolbar h3{margin:1.2rem 0 .6rem}.saved-foods-toolbar label{display:flex;align-items:center;gap:.5rem;font-size:.9rem}.food-category-heading{border-bottom:1px solid #dce2e5;padding-bottom:.35rem;margin:1.1rem 0 .25rem}.food-category-label{font-size:.82rem;color:#52616a}.food-category-heading:first-child{margin-top:.25rem}@media(max-width:620px){.saved-foods-toolbar{align-items:flex-start;flex-direction:column}.saved-foods-toolbar label{width:100%;justify-content:space-between}}
+
+/* Hide example hints while the package/portion unit field is active. */
+#food-package-name:focus::placeholder,#food-portion-name:focus::placeholder{color:transparent;}
