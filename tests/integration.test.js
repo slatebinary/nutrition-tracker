@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v9/);
+ assert.match(sw,/nutrition-tracker-shell-v10/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v9/);
+ assert.match(sw,/nutrition-tracker-shell-v10/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -119,6 +119,8 @@ test("System language preference falls back to English US for unsupported locale
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
  assert.match(html,/id="app-version">v0\.4\.3/);
+ assert.match(html,/id="app-version-header">v0\.4\.4/);
+ assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
  assert.match(i18n,/if\(l==="en-us"\)return"en-US";return"en-US"/);
@@ -128,4 +130,15 @@ test("System language preference falls back to English US for unsupported locale
   assert.ok(messages[locale].applicationInfo);
   assert.ok(messages[locale].appVersion);
  }
+});
+
+test("diary and recipe amounts accept decimal separators with up to three fractional digits",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="entry-amount" type="text" inputmode="decimal" pattern="[^"]*0,3/);
+ assert.match(app,/function constrainDecimalInput\([\s\S]*?\.slice\(0,3\)/);
+ assert.match(app,/const decimalNumber=value=>Number\(String\(value\)\.replace\(",", "\."\)\)/);
+ assert.match(app,/fmt\(e\.amount,3\)/);
+ assert.match(app,/fmt\(i\.amount,3\)/);
+ assert.match(app,/amount\.type="text"/);
 });
