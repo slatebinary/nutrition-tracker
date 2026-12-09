@@ -1,41 +1,74 @@
 # Nutrition Tracker
 
-An offline-first, privacy-oriented nutrition and weight diary PWA. The application is independent of Fasting Tracker.
+An offline-first, privacy-oriented nutrition and weight diary PWA. This is an independent application; it does not share a codebase or data store with Fasting Tracker.
 
-## Principles
-- Core use works offline; records remain on the device.
-- Nutrient fields are independently optional. An unknown value is never treated as zero.
-- Food definitions are reusable; diary entries retain nutrient snapshots so later food edits do not rewrite history.
-- Declared energy is preserved and checked against a macro-derived estimate (4 kcal/g protein, 9 kcal/g fat, 4 kcal/g carbohydrate). The estimate is a plausibility check, not a replacement.
-- Dates, times, quantities and locale formatting are explicit; user-entered food names and notes are never translated.
-- Export and restore are first-class data-integrity features.
+## Included in the first release
 
-## Planned implementation sequence
-1. Foundation: PWA shell, IndexedDB, localization, validation, backup/restore and CI.
-2. Food library and nutritional engine, including energy plausibility checks and unit conversions.
-3. Diary: dated entries, notes, snapshots, meal grouping and editing.
-4. Inventory ledger: purchases, consumption, adjustments, waste and optional deduction.
-5. Weight records and trend analysis.
-6. Statistics, charts, import/export, accessibility and full regression testing.
+- **Food library:** reusable food definitions with independently optional protein, fat, carbohydrate and declared-energy values.
+- **Flexible serving basis:** per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported (for example, 0.5 can or 1.25 pieces).
+- **Food diary:** dated and timed entries, meal labels, per-entry notes, editing and deletion.
+- **Historical snapshots:** diary entries preserve the nutrient values used at logging time. Editing a food later does not rewrite previous entries.
+- **Energy plausibility check:** compares declared kcal with the 4/9/4 macro estimate only when all three macros are known. It never replaces declared energy.
+- **Inventory ledger:** purchases, signed adjustments, waste and optional diary-linked consumption deductions. Corrections are appended as ledger events rather than silently rewriting history.
+- **Weight records:** multiple measurements, notes, a simple trend chart, and kg/lb display. Values are stored canonically in kilograms.
+- **Daily totals:** sums only known nutrient values. Unknown values remain unknown; they are not treated as zero.
+- **Data portability:** SHA-256-verified JSON backup and restore, plus separate diary, weight and inventory CSV exports.
+- **Localization:** English (US), English (UK), Spanish and French. Browser language is detected initially; the manual selection is saved. Food names and notes are never translated.
+- **Appearance:** system, light and dark themes.
+- **Offline PWA:** installable shell, IndexedDB persistence and versioned service-worker cache.
 
-## Initial scope
-The first foundation iteration is deliberately limited. Inventory, recipes, barcode lookup, reminders, advanced charts, meal templates and cloud synchronization are not implemented yet.
+## Nutrient data model
 
-## Local development
-Requires Node.js 20 or newer.
+Each nutrient field is optional and stored independently. A blank value means *unknown*; a recorded 0 means zero. The app does not infer energy from an incomplete macro set.
 
-```sh
-npm test
-npm run check
-```
+The approximate macro estimate is:
 
-Open `index.html` through a local static server to test the PWA. Service workers require HTTPS or localhost.
+    energy (kcal) = 4 × protein (g) + 9 × fat (g) + 4 × carbohydrate (g)
 
-## Data and privacy
-Data is stored locally in IndexedDB. There is no account, analytics, advertising, or remote nutrition database. Use the in-app JSON backup regularly. A backup is not a substitute for keeping an independent copy.
+This is a screening comparison, not a substitute for declared label energy. Food-specific energy factors, fibre, polyols, alcohol and label-rounding conventions can cause legitimate differences.
 
-## Locales
-Initial interface locales: en-US, en-GB, es and fr. The browser locale is detected on first launch; a manual selection is persisted.
+Nutrient values are entered per the food's defined basis quantity. Use 100 for g/ml label data and 1 for a single piece, serving, can or other custom unit. Diary amounts may be fractional.
+
+## Data storage and privacy
+
+- Records are stored in the browser's IndexedDB on the current device.
+- No account, analytics, advertising, remote food database or cloud synchronization is included.
+- Clearing browser/site data can erase records. Export backups and keep a separate copy.
+- Restoring a backup replaces the current local dataset after confirmation.
+- JSON backups include a SHA-256 integrity checksum. A checksum detects accidental modification; it is not encryption.
+
+## Run locally
+
+Requires Node.js 20 or newer for the test suite. Serve the repository root over localhost; opening the HTML file directly does not enable service-worker installation.
+
+    npm test
+    npm run check
+
+For example, with Python installed:
+
+    python -m http.server 8000
+
+Then open http://localhost:8000.
+
+## Deploy with GitHub Pages
+
+1. Open the repository's **Settings → Pages**.
+2. Select **Deploy from a branch**.
+3. Choose main and the root folder, then save.
+4. Open the Pages URL over HTTPS. The service worker and install prompt require a secure context.
+
+The manifest and service-worker paths are relative, so the app can be served from a repository subpath.
+
+## Automated checks
+
+GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity checks, HTML element-reference checks, manifest validation and service-worker precache asset checks on pushes and pull requests to main.
+
+## Deliberate first-release exclusions
+
+No barcode lookup, remote nutrition catalogue, recipes, meal templates, shopping lists, expiry-date tracking, reminders, custom micronutrients, advanced period analytics or cross-device synchronization. The weight chart is a simple chronological trend, not a clinical analysis tool.
 
 ## Release status
-The repository is under active development. No public release package is declared by this initial commit.
+
+**Release Version:** v0.1.0 (initial release candidate; not yet declared released).
+
+See CHANGELOG.md for the release scope and changes.
