@@ -1,72 +1,12 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#18232d">
-  <meta name="description" content="Private offline nutrition and weight diary">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-  <title>Nutrition Tracker</title>
-</head>
-<body>
-  <header class="topbar">
-    <div><h1>Nutrition Tracker</h1><p id="subtitle">Your private nutrition diary</p></div>
-    <label class="locale-label"><span id="language-label">Language</span>
-      <select id="locale"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es">Español</option><option value="fr">Français</option></select>
-    </label>
-  </header>
-  <main>
-    <nav class="tabs" aria-label="Main navigation">
-      <button class="tab active" data-tab="diary" id="tab-diary">Diary</button>
-      <button class="tab" data-tab="foods" id="tab-foods">Foods</button>
-      <button class="tab" data-tab="weight" id="tab-weight">Weight</button>
-      <button class="tab" data-tab="data" id="tab-data">Data</button>
-    </nav>
-    <section id="diary" class="panel">
-      <div class="section-heading"><h2 id="diary-heading">Diary</h2><input id="diary-date" type="date" aria-label="Diary date"></div>
-      <form id="entry-form" class="form-grid">
-        <label><span id="food-label">Food</span><select id="entry-food" required></select></label>
-        <label><span id="amount-label">Amount (g)</span><input id="entry-amount" type="number" min="0.001" step="any" value="100" required></label>
-        <label class="wide"><span id="entry-note-label">Entry note</span><input id="entry-note" maxlength="1000"></label>
-        <button type="submit" id="add-entry">Add to diary</button>
-      </form>
-      <div id="day-totals" class="totals" aria-live="polite"></div>
-      <div id="entries" class="entry-list"></div>
-    </section>
-    <section id="foods" class="panel" hidden>
-      <h2 id="foods-heading">Food library</h2>
-      <form id="food-form" class="form-grid">
-        <label class="wide"><span id="food-name-label">Food name</span><input id="food-name" maxlength="160" required></label>
-        <label><span id="protein-label">Protein (g/100g)</span><input id="food-protein" type="number" min="0" step="any"></label>
-        <label><span id="fat-label">Fat (g/100g)</span><input id="food-fat" type="number" min="0" step="any"></label>
-        <label><span id="carbs-label">Carbohydrates (g/100g)</span><input id="food-carbs" type="number" min="0" step="any"></label>
-        <label><span id="energy-label">Declared energy (kcal/100g)</span><input id="food-energy" type="number" min="0" step="any"></label>
-        <label class="wide"><span id="food-note-label">Food note</span><input id="food-note" maxlength="1000"></label>
-        <button type="submit" id="save-food">Save food</button>
-      </form>
-      <p class="hint" id="energy-hint">Energy check uses 4/9/4 kcal per gram. Missing macros are excluded; the result is indicative.</p>
-      <div id="food-list" class="entry-list"></div>
-    </section>
-    <section id="weight" class="panel" hidden>
-      <h2 id="weight-heading">Weight records</h2>
-      <form id="weight-form" class="form-grid">
-        <label><span id="weight-date-label">Date and time</span><input id="weight-time" type="datetime-local" required></label>
-        <label><span id="weight-value-label">Weight (kg)</span><input id="weight-value" type="number" min="0.01" step="any" required></label>
-        <label class="wide"><span id="weight-note-label">Note</span><input id="weight-note" maxlength="1000"></label>
-        <button type="submit" id="save-weight">Save measurement</button>
-      </form>
-      <div id="weight-list" class="entry-list"></div>
-    </section>
-    <section id="data" class="panel" hidden>
-      <h2 id="data-heading">Your data</h2>
-      <p id="data-description">All records are stored on this device. Export a backup regularly.</p>
-      <div class="actions"><button id="export-backup">Export JSON backup</button><button id="export-csv" class="secondary">Export diary CSV</button><label class="file-button"><span id="import-label">Restore JSON backup</span><input id="import-backup" type="file" accept="application/json,.json"></label></div>
-      <p id="data-status" role="status" aria-live="polite"></p>
-    </section>
-  </main>
-  <footer><span id="offline-status">Offline-ready · Stored on this device</span></footer>
-  <script type="module" src="./src/app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18232d"><meta name="description" content="Private offline nutrition and weight diary"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><title>Nutrition Tracker</title></head>
+<body><header class="topbar"><div><h1>Nutrition Tracker</h1><p>Private nutrition and weight diary</p></div><label class="locale"><span id="language-label">Language</span><select id="locale"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es">Español</option><option value="fr">Français</option></select></label></header>
+<main><nav class="tabs" aria-label="Main navigation"><button class="tab active" data-tab="diary" id="tab-diary">Diary</button><button class="tab" data-tab="foods" id="tab-foods">Foods</button><button class="tab" data-tab="inventory" id="tab-inventory">Inventory</button><button class="tab" data-tab="weight" id="tab-weight">Weight</button><button class="tab" data-tab="data" id="tab-data">Data</button></nav>
+<section id="diary" class="panel"><div class="section-heading"><h2 id="diary-heading">Diary</h2><label><span id="date-label">Date</span><input id="diary-date" type="date"></label></div>
+<form id="entry-form" class="form-grid"><input id="entry-id" type="hidden"><label><span id="food-label">Food</span><select id="entry-food" required></select></label><label><span id="amount-label">Amount</span><input id="entry-amount" type="number" min="0.0001" step="any" value="100" required></label><label><span id="meal-label">Meal</span><select id="entry-meal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option><option value="other">Other</option></select></label><label><span id="entry-time-label">Date and time</span><input id="entry-time" type="datetime-local" required></label><label class="wide"><span id="entry-note-label">Entry note</span><input id="entry-note" maxlength="1000"></label><label class="check wide"><input id="deduct-inventory" type="checkbox"><span id="deduct-label">Deduct amount from inventory</span></label><div class="form-actions wide"><button type="submit" id="entry-submit">Add entry</button><button type="button" class="secondary" id="entry-cancel" hidden>Cancel</button></div></form>
+<h3 id="totals-heading">Daily totals</h3><div id="day-totals" class="totals" aria-live="polite"></div><div id="entries" class="entry-list"></div></section>
+<section id="foods" class="panel" hidden><h2 id="foods-heading">Food library</h2><form id="food-form" class="form-grid"><input id="food-id" type="hidden"><label class="wide"><span id="food-name-label">Food name</span><input id="food-name" maxlength="160" required></label><label><span id="food-unit-label">Basis unit</span><select id="food-unit"><option value="g">Grams (g)</option><option value="ml">Millilitres (ml)</option><option value="piece">Piece</option><option value="serving">Serving</option><option value="custom">Custom unit</option></select></label><label><span id="base-qty-label">Nutrition basis quantity</span><input id="food-base" type="number" min="0.0001" step="any" value="100" required></label><label><span id="protein-label">Protein</span><input id="food-protein" type="number" min="0" step="any"></label><label><span id="fat-label">Fat</span><input id="food-fat" type="number" min="0" step="any"></label><label><span id="carbs-label">Carbohydrates</span><input id="food-carbs" type="number" min="0" step="any"></label><label><span id="energy-label">Declared energy (kcal)</span><input id="food-energy" type="number" min="0" step="any"></label><label class="wide"><span id="food-note-label">Food note</span><input id="food-note" maxlength="1000"></label><p class="hint wide" id="unit-hint">Enter nutrient values per basis quantity.</p><div class="form-actions wide"><button type="submit" id="food-submit">Save food</button><button type="button" class="secondary" id="food-cancel" hidden>Cancel</button></div></form><div id="food-list" class="entry-list"></div></section>
+<section id="inventory" class="panel" hidden><h2 id="inventory-heading">Inventory</h2><form id="inventory-form" class="form-grid"><label><span id="inventory-food-label">Food</span><select id="inventory-food" required></select></label><label><span id="transaction-label">Transaction</span><select id="inventory-kind"><option value="purchase">Purchase</option><option value="adjustment">Adjustment</option><option value="waste">Waste</option></select></label><label><span id="quantity-label">Quantity change (+ or −)</span><input id="inventory-delta" type="number" step="any" required></label><label><span id="inventory-time-label">Date and time</span><input id="inventory-time" type="datetime-local" required></label><label class="wide"><span id="inventory-note-label">Transaction note</span><input id="inventory-note" maxlength="1000"></label><button type="submit" id="inventory-submit">Save transaction</button></form><div id="inventory-list" class="entry-list"></div></section>
+<section id="weight" class="panel" hidden><h2 id="weight-heading">Weight records</h2><form id="weight-form" class="form-grid"><label><span id="weight-time-label">Date and time</span><input id="weight-time" type="datetime-local" required></label><label><span id="weight-value-label">Weight (kg)</span><input id="weight-value" type="number" min="0.01" step="any" required></label><label class="wide"><span id="weight-note-label">Measurement note</span><input id="weight-note" maxlength="1000"></label><button type="submit" id="weight-submit">Save measurement</button></form><div id="weight-list" class="entry-list"></div></section>
+<section id="data" class="panel" hidden><h2 id="data-heading">Data & backup</h2><p id="data-description">Your records are stored on this device. Export a backup regularly.</p><div class="actions"><button id="export-backup">Export JSON backup</button><button id="export-csv" class="secondary">Export diary CSV</button><label class="file-button"><span id="restore-label">Restore JSON backup</span><input id="import-backup" type="file" accept="application/json,.json"></label></div><p id="data-status" role="status" aria-live="polite"></p><p class="hint" id="privacy-note">No account, analytics or remote food database. Keep an independent backup.</p></section></main>
+<footer id="offline-status">Offline-ready · Stored locally on this device</footer><script type="module" src="./src/app.js"></script></body></html>
