@@ -124,3 +124,12 @@ const foodCategoryMessages={
  fr:{"foodCategory":"Catégorie d’aliment","sortFoods":"Trier les aliments enregistrés","sortName":"Nom (A–Z)","sortCategory":"Catégorie (A–Z)","category_vegetables":"Légumes","category_fruits":"Fruits","category_meat":"Viande","category_fish-seafood":"Poissons et fruits de mer","category_dairy":"Produits laitiers","category_eggs":"Œufs","category_fats-oils":"Matières grasses et huiles","category_nuts-seeds":"Noix et graines","category_grains-legumes":"Céréales et légumineuses","category_prepared":"Plats préparés","category_other":"Autres"}
 };
 for(const [locale,extra] of Object.entries(foodCategoryMessages))Object.assign(messages[locale],extra);
+
+
+const foodDuplicateMessages={
+ "en-US":{duplicateFood:"Duplicate",copySuffix:"copy"},
+ "en-GB":{duplicateFood:"Duplicate",copySuffix:"copy"},
+ es:{duplicateFood:"Duplicar",copySuffix:"copia"},
+ fr:{duplicateFood:"Dupliquer",copySuffix:"copie"}
+};
+for(const [locale,extra] of Object.entries(foodDuplicateMessages))Object.assign(messages[locale],extra);
