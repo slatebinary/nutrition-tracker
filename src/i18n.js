@@ -142,3 +142,11 @@ const destructiveConfirmationMessages={
  fr:{confirmAgain:"Cette suppression est irréversible. Confirmez-vous la suppression ?",confirmRestoreAgain:"Cela remplacera tous les enregistrements existants. Confirmez-vous la restauration ?",searchFoods:"Rechercher des aliments par nom",foodCategoryFilter:"Filtrer par catégorie",searchInventoryFoods:"Rechercher dans l’inventaire",searchIngredients:"Rechercher des ingrédients",allCategories:"Toutes les catégories",addFavourite:"Ajouter aux favoris",removeFavourite:"Retirer des favoris",analyticsVisibility:"Indicateurs nutritionnels visibles",analyticsVisibilityHelp:"Choisissez les indicateurs affichés dans les analyses. Les données restent conservées.",metric:"Indicateur",total:"Total de la période",dailyAverage:"Moyenne quotidienne"}
 };
 for(const [locale,extra] of Object.entries(destructiveConfirmationMessages))Object.assign(messages[locale],extra);
+
+
+const interfaceOrganizationMessages={
+ "en-US":{libraryNav:"Library",progressNav:"Progress",moreNav:"More",searchFoodsRecipes:"Search foods or recipes",entryMoreDetails:"More details",addRecipe:"Add recipe",addInventoryTransaction:"Add transaction",closeForm:"Close form",chartDensity:"Points visible",allPoints:"All"},
+ "en-GB":{libraryNav:"Library",progressNav:"Progress",moreNav:"More",searchFoodsRecipes:"Search foods or recipes",entryMoreDetails:"More details",addRecipe:"Add recipe",addInventoryTransaction:"Add transaction",closeForm:"Close form",chartDensity:"Points visible",allPoints:"All"},
+ es:{libraryNav:"Biblioteca",progressNav:"Progreso",moreNav:"Más",searchFoodsRecipes:"Buscar alimentos o recetas",entryMoreDetails:"Más detalles",addRecipe:"Añadir receta",addInventoryTransaction:"Añadir movimiento",closeForm:"Cerrar formulario",chartDensity:"Puntos visibles",allPoints:"Todos"},
+ fr:{libraryNav:"Bibliothèque",progressNav:"Progrès",moreNav:"Plus",searchFoodsRecipes:"Rechercher aliments ou recettes",entryMoreDetails:"Plus de détails",addRecipe:"Ajouter une recette",addInventoryTransaction:"Ajouter une opération",closeForm:"Fermer le formulaire",chartDensity:"Points visibles",allPoints:"Tous"}};
+for(const [locale,extra] of Object.entries(interfaceOrganizationMessages))Object.assign(messages[locale],extra);
