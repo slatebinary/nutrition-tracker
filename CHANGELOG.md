@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.2 — development patch (not yet released)
+
+- Change the diary entry defaults to an amount of **1** and meal **Lunch**.
+- Allow declared food energy to be entered in either kcal or kJ while retaining kcal as the internal canonical unit for calculations and existing records.
+- Add an independent kcal/kJ selector for the energy analytics graph and its summary; remember the selected graph unit locally.
+- Hide chart pagination controls when there are no recorded points to plot.
+- Correct the service-worker cache regression assertion and add tests for the new defaults and energy-unit handling.
+
 ## v0.4.1 — development patch (not yet released)
 
 - Close the weight editor after a measurement is updated or an edit is cancelled; show a clearly labelled **Add measurement** action to reopen it.
