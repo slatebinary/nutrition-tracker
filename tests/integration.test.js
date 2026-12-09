@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v20/);
+ assert.match(sw,/nutrition-tracker-shell-v21/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v20/);
+ assert.match(sw,/nutrition-tracker-shell-v21/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -272,4 +272,16 @@ test("saved foods can be duplicated into independent editable food records",asyn
  assert.match(app,/const id=\$\("food-id"\)\.value\|\|uid\(\)/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].duplicateFood,locale);assert.ok(messages[locale].copySuffix,locale);}
  assert.match(i18n,/foodDuplicateMessages/);
+});
+
+
+test("all destructive actions require two confirmations in every supported language",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(app,/function confirmDelete\(\)\{return confirm\(t\("confirm"\)\)&&confirm\(t\("confirmAgain"\)\);\}/);
+ assert.match(app,/function confirmRestore\(\)\{return confirm\(t\("restoreWarning"\)\)&&confirm\(t\("confirmRestoreAgain"\)\);\}/);
+ for(const source of ['if(!confirmDelete())return;await storeRequest(db,"recipes"','if(!confirmDelete())return;await reverseConsumption(e.id);','if(confirmDelete()){await storeRequest(db,"weights"','if(confirmDelete())row.remove();','if(!confirmRestore())return;await restoreBackup'])assert.ok(app.includes(source),source);
+ assert.match(app,/if\(!confirmDelete\(\)\)return;await storeRequest\(db,"foods"/);
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].confirmAgain,locale);assert.ok(messages[locale].confirmRestoreAgain,locale);}
+ assert.match(i18n,/destructiveConfirmationMessages/);
 });
