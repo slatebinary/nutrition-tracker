@@ -1,15 +1,23 @@
 # Changelog
 
+## v0.4.0 — development milestone (not yet released)
+
+- Kept the application strictly local: removed barcode lookup controls and all Open Food Facts requests. No cloud synchronization is implemented.
+- Improved weight editing: selecting Edit now scrolls the measurement form into view, focuses the value field and clearly switches the form into update/cancel mode.
+- Improved weight and nutrition trend charts with visible date endpoints and accessible chart titles.
+- Added plain-language recipe ingredient-unit guidance in English, Spanish and French.
+- Retained separate protein, fat, carbohydrate and recorded-energy charts with period selection and known-data summaries.
+- Retained locally stored recipes, per-serving calculations, one-tap diary logging and configurable local reminders.
+- Updated the offline service-worker cache and regression tests to enforce the local-only scope.
+
+Reminder delivery remains best-effort while the application is open. Browser or operating-system suspension may delay or prevent a reminder.
+
 ## v0.3.0 — development milestone (not yet released)
 
-- Added optional Open Food Facts barcode lookup with a review-before-save workflow and duplicate detection.
 - Added locally stored recipes, ingredient quantities, per-serving macro/energy calculations and one-tap diary logging.
 - Added IndexedDB schema v3 with a recipes store and backward-compatible restoration of v2 JSON backups.
 - Added configurable daily food/weight notifications, notification permission handling and a 30-minute snooze while the PWA is open.
 - Added recipe dependency safeguards, translations, offline precaching and regression tests.
-
-Barcode lookup sends the entered barcode to Open Food Facts only after an explicit user action. Reminder delivery is best-effort while the PWA is open; reliable closed-app delivery requires a push service. Cloud synchronization remains a separate secured-backend milestone.
-
 
 ## v0.2.0 — development milestone (not yet released)
 
@@ -18,9 +26,6 @@ Barcode lookup sends the entered barcode to Open Food Facts only after an explic
 - Added known-data averages and recorded-day counts without treating missing values as zero.
 - Reworked Weight with an explicit edit/cancel state, measurement history limits, selectable chart ranges and summary statistics.
 - Added responsive layouts, localized labels, offline precaching and automated analytics tests.
-
-This milestone does not yet include barcode lookup, recipes, reminders or cloud synchronization. Those remain planned subsystems.
-
 
 ## v0.1.0 — initial release candidate
 
@@ -35,4 +40,4 @@ This milestone does not yet include barcode lookup, recipes, reminders or cloud 
 - Added en-US, en-GB, Spanish and French interface strings, plus system/light/dark appearance.
 - Added unit and integration checks in GitHub Actions.
 
-This is a candidate scope, not a release declaration. Browser/device validation and a final successful CI run are required before tagging v0.1.0.
+All versions above are development milestones until the corresponding automated and practical acceptance checks pass.
