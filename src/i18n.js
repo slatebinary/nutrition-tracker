@@ -106,3 +106,12 @@ const packageUnitMessages={
  fr:{gramsNet:"Grammes (net)",gramsDrained:"Grammes (égouttés)",grossShort:"Brut",netShort:"Net",drainedShort:"Égoutté",copyVersion:"Copier la version",versionCopied:"Copié dans le presse-papiers :",versionCopyFailed:"Impossible de copier la version. Le presse-papiers est indisponible.",packageInfo:"Informations sur l’emballage (facultatif)",packageInfoHelp:"Le poids brut inclut le contenant ; le poids net exclut le contenant mais inclut le liquide ; le poids égoutté correspond à la partie solide.",grossWeight:"Poids brut (g)",netWeight:"Poids net (g)",drainedWeight:"Poids égoutté (g)",nutritionBasis:"Les valeurs nutritionnelles correspondent à",netContents:"Contenu net",drainedContents:"Contenu égoutté",packageName:"Nom de l’unité d’emballage",portions:"Nombre de portions (facultatif)",portionName:"Nom de l’unité de portion",portionWeight:"Poids moyen d’une portion (g, facultatif)",portionEstimateHelp:"Si le poids moyen n’est pas indiqué, il est estimé en divisant le poids égoutté par le nombre de portions. Le poids brut n’est jamais utilisé pour calculer les nutriments."}
 };
 for(const [locale,extra] of Object.entries(packageUnitMessages))Object.assign(messages[locale],extra);
+
+
+const foodEditorMessages={
+ "en-US":{addNewFood:"Add new food",closeFoodForm:"Close food form",savedFoods:"Saved foods"},
+ "en-GB":{addNewFood:"Add new food",closeFoodForm:"Close food form",savedFoods:"Saved foods"},
+ es:{addNewFood:"Añadir alimento",closeFoodForm:"Cerrar formulario",savedFoods:"Alimentos guardados"},
+ fr:{addNewFood:"Ajouter un aliment",closeFoodForm:"Fermer le formulaire",savedFoods:"Aliments enregistrés"}
+};
+for(const [locale,extra] of Object.entries(foodEditorMessages))Object.assign(messages[locale],extra);
