@@ -40,6 +40,7 @@ export function foodQuantityUnits(food) {
   const info = food.packageInfo;
   if (!info) return [{ value: food.unit, label: food.customUnit || food.unit }];
   const hasBasisWeight = info.nutritionBasis === "drained" ? info.drainedWeight > 0 : info.netWeight > 0;
+  if (!hasBasisWeight) return [{ value: food.unit, label: food.customUnit || food.unit }];
   const units = [{ value: "g", label: hasBasisWeight ? (info.nutritionBasis === "drained" ? "g (drained)" : "g (net)") : "g" }];
   if (hasBasisWeight && info.packageName) units.push({ value: info.packageName, label: info.packageName });
   if (hasBasisWeight && info.nutritionBasis === "drained" && info.portionName && (info.portionWeight > 0 || info.portionsPerPackage > 0)) units.push({ value: info.portionName, label: info.portionName });
