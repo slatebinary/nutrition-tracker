@@ -190,7 +190,7 @@ function showReminder(){
  else new Notification(title,{body});
 }
 function scheduleReminder(){
- if(reminderTimer)clearTimeout(reminderTimer);if(!localStorage.getItem("nutrition-reminder"))return;
+ if(reminderTimer)clearTimeout(reminderTimer);if(reminderSnoozeTimer){clearTimeout(reminderSnoozeTimer);reminderSnoozeTimer=null;}if(!localStorage.getItem("nutrition-reminder"))return;
  let config;try{config=JSON.parse(localStorage.getItem("nutrition-reminder"));}catch{return;}
  if(!config.enabled||typeof Notification==="undefined"||Notification.permission!=="granted")return;
  const [hour,minute]=config.time.split(":").map(Number),now=new Date(),next=new Date(now);next.setHours(hour,minute,0,0);if(next<=now)next.setDate(next.getDate()+1);
