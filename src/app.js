@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.4.3";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.4.4";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",weightChartOffset=0,analyticsChartOffsets={},energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const fmt=(n,d=1)=>n==null?t("unknown"):new Intl.NumberFormat(locale,{maximumFractionDigits:d}).format(n);
