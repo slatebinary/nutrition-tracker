@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.1 — development patch (not yet released)
+
+- Reduce Weight and nutrition graph height, line weight, point size and label size to a compact mobile-friendly presentation.
+- Add explicit Older and Newer controls to every graph, with a live date range showing the visible historical segment; retain horizontal touch scrolling and scroll position.
+- Add Previous day, Next day and Today controls to Diary; keep the date picker and selected time-of-day intact when moving between dates.
+- Localize the new navigation controls in all supported languages and add regression tests.
+
+
 ## v0.7.0 — development milestone (not yet released)
 
 - Reorganize navigation into four primary areas: Diary, Library, Progress and More, with contextual sub-navigation for related sections.
