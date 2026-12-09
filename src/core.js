@@ -18,6 +18,31 @@ export function checkEnergy(food, toleranceKcal = 10) {
   const difference = food.energy - estimate;
   return {status:Math.abs(difference)<=toleranceKcal?"consistent":"review",estimate,difference};
 }
+export function foodQuantityInBasis(food, amount, unit = food.unit) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Quantity must be greater than zero.");
+  const info = food.packageInfo;
+  if (!info) {
+    if (unit !== food.unit) throw new Error("Unsupported food unit.");
+    return amount;
+  }
+  if (food.unit !== "g") throw new Error("Packaged weight conversions require grams as the food basis.");
+  if (unit === "g") return amount;
+  const packageWeight = info.nutritionBasis === "drained" ? info.drainedWeight : info.netWeight;
+  if (unit === info.packageName && packageWeight > 0) return amount * packageWeight;
+  if (info.nutritionBasis === "drained" && unit === info.portionName && info.portionName) {
+    const portionWeight = info.portionWeight || (info.portionsPerPackage > 0 ? info.drainedWeight / info.portionsPerPackage : null);
+    if (portionWeight > 0) return amount * portionWeight;
+  }
+  throw new Error("This quantity unit is not available for the selected nutritional basis.");
+}
+export function foodQuantityUnits(food) {
+  const info = food.packageInfo;
+  if (!info) return [{ value: food.unit, label: food.customUnit || food.unit }];
+  const units = [{ value: "g", label: info.nutritionBasis === "drained" ? "g (drained)" : "g (net)" }];
+  if (info.packageName) units.push({ value: info.packageName, label: info.packageName });
+  if (info.nutritionBasis === "drained" && info.portionName && (info.portionWeight > 0 || info.portionsPerPackage > 0)) units.push({ value: info.portionName, label: info.portionName });
+  return units;
+}
 export function scaleNutrients(food, amount) {
   const factor = amount / (food.baseQuantity || 100);
   return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,food[k]==null?null:food[k]*factor]));
@@ -39,6 +64,19 @@ export function validateFood(food) {
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
   for(const key of ["protein","fat","carbs","energy"]) if(food[key]!==null&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
+  if (food.packageInfo) {
+    const p = food.packageInfo;
+    if (food.unit !== "g" || !["net","drained"].includes(p.nutritionBasis)) throw new Error("Packaged foods must use grams and a net or drained nutritional basis.");
+    for (const key of ["grossWeight","netWeight","drainedWeight","portionWeight"]) if (p[key] != null && (!Number.isFinite(p[key]) || p[key] <= 0)) throw new Error("Package weights must be positive numbers.");
+    if (p.grossWeight != null && p.netWeight != null && p.grossWeight < p.netWeight) throw new Error("Gross weight cannot be less than net weight.");
+    if (p.drainedWeight != null && p.netWeight != null && p.drainedWeight > p.netWeight) throw new Error("Drained weight cannot exceed net weight.");
+    if (p.nutritionBasis === "net" && !(p.netWeight > 0)) throw new Error("Enter net weight when nutrition values refer to net contents.");
+    if (p.nutritionBasis === "drained" && !(p.drainedWeight > 0)) throw new Error("Enter drained weight when nutrition values refer to drained contents.");
+    if (p.portionsPerPackage != null && (!Number.isInteger(p.portionsPerPackage) || p.portionsPerPackage <= 0)) throw new Error("Number of portions must be a positive whole number.");
+    if (p.portionWeight != null && !(p.portionWeight > 0)) throw new Error("Average portion weight must be positive.");
+    if (p.portionName && !(p.portionWeight > 0) && !(p.portionsPerPackage > 0 && p.drainedWeight > 0)) throw new Error("Enter an average portion weight or the number of portions and drained weight.");
+    if (food.baseQuantity <= 0) throw new Error("Nutritional basis quantity must be positive.");
+  }
   return food;
 }
 export function validateEntry(entry) {
