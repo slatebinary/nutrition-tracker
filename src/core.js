@@ -25,6 +25,7 @@ export function foodQuantityInBasis(food, amount, unit = food.unit) {
     if (unit !== food.unit) throw new Error("Unsupported food unit.");
     return amount;
   }
+  if (unit === food.unit) return amount;
   if (food.unit !== "g") throw new Error("Packaged weight conversions require grams as the food basis.");
   if (unit === "g") return amount;
   const packageWeight = info.nutritionBasis === "drained" ? info.drainedWeight : info.netWeight;
@@ -38,9 +39,10 @@ export function foodQuantityInBasis(food, amount, unit = food.unit) {
 export function foodQuantityUnits(food) {
   const info = food.packageInfo;
   if (!info) return [{ value: food.unit, label: food.customUnit || food.unit }];
-  const units = [{ value: "g", label: info.nutritionBasis === "drained" ? "g (drained)" : "g (net)" }];
-  if (info.packageName) units.push({ value: info.packageName, label: info.packageName });
-  if (info.nutritionBasis === "drained" && info.portionName && (info.portionWeight > 0 || info.portionsPerPackage > 0)) units.push({ value: info.portionName, label: info.portionName });
+  const hasBasisWeight = info.nutritionBasis === "drained" ? info.drainedWeight > 0 : info.netWeight > 0;
+  const units = [{ value: "g", label: hasBasisWeight ? (info.nutritionBasis === "drained" ? "g (drained)" : "g (net)") : "g" }];
+  if (hasBasisWeight && info.packageName) units.push({ value: info.packageName, label: info.packageName });
+  if (hasBasisWeight && info.nutritionBasis === "drained" && info.portionName && (info.portionWeight > 0 || info.portionsPerPackage > 0)) units.push({ value: info.portionName, label: info.portionName });
   return units;
 }
 export function scaleNutrients(food, amount) {
@@ -66,15 +68,16 @@ export function validateFood(food) {
   for(const key of ["protein","fat","carbs","energy"]) if(food[key]!==null&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
   if (food.packageInfo) {
     const p = food.packageInfo;
-    if (food.unit !== "g" || !["net","drained"].includes(p.nutritionBasis)) throw new Error("Packaged foods must use grams and a net or drained nutritional basis.");
+    const hasNutritionalPackageBasis = p.netWeight != null || p.drainedWeight != null || p.portionsPerPackage != null || p.portionWeight != null;
+    if (hasNutritionalPackageBasis && (food.unit !== "g" || !["net","drained"].includes(p.nutritionBasis))) throw new Error("Packaged foods must use grams and a net or drained nutritional basis.");
     for (const key of ["grossWeight","netWeight","drainedWeight","portionWeight"]) if (p[key] != null && (!Number.isFinite(p[key]) || p[key] <= 0)) throw new Error("Package weights must be positive numbers.");
     if (p.grossWeight != null && p.netWeight != null && p.grossWeight < p.netWeight) throw new Error("Gross weight cannot be less than net weight.");
     if (p.drainedWeight != null && p.netWeight != null && p.drainedWeight > p.netWeight) throw new Error("Drained weight cannot exceed net weight.");
-    if (p.nutritionBasis === "net" && !(p.netWeight > 0)) throw new Error("Enter net weight when nutrition values refer to net contents.");
-    if (p.nutritionBasis === "drained" && !(p.drainedWeight > 0)) throw new Error("Enter drained weight when nutrition values refer to drained contents.");
+    if (hasNutritionalPackageBasis && p.nutritionBasis === "net" && !(p.netWeight > 0)) throw new Error("Enter net weight when nutrition values refer to net contents.");
+    if (hasNutritionalPackageBasis && p.nutritionBasis === "drained" && !(p.drainedWeight > 0)) throw new Error("Enter drained weight when nutrition values refer to drained contents.");
     if (p.portionsPerPackage != null && (!Number.isInteger(p.portionsPerPackage) || p.portionsPerPackage <= 0)) throw new Error("Number of portions must be a positive whole number.");
     if (p.portionWeight != null && !(p.portionWeight > 0)) throw new Error("Average portion weight must be positive.");
-    if (p.portionName && !(p.portionWeight > 0) && !(p.portionsPerPackage > 0 && p.drainedWeight > 0)) throw new Error("Enter an average portion weight or the number of portions and drained weight.");
+    if (hasNutritionalPackageBasis && p.portionName && !(p.portionWeight > 0) && !(p.portionsPerPackage > 0 && p.drainedWeight > 0)) throw new Error("Enter an average portion weight or the number of portions and drained weight.");
     if (food.baseQuantity <= 0) throw new Error("Nutritional basis quantity must be positive.");
   }
   return food;
