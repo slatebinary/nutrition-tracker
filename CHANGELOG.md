@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.11 — development patch (not yet released)
+
+- Make every saved recipe available as a selectable item in the diary food list as soon as the recipe is saved; keep its calculated per-serving nutrients synchronized when the recipe is edited.
+- Preserve historical diary nutrition snapshots when a recipe changes. Recipe-generated food records are managed through the recipe editor while the recipe exists, avoiding accidental duplicate or conflicting edits in the food library.
+- Set quantity defaults from each food’s reference basis: the configured base quantity for its own unit (for example, 100 g, 250 ml or 3 pieces), 100 when switching to grams/millilitres, and 1 for another discrete unit. The amount remains editable.
+- Apply the same measurement-aware defaults to recipe ingredients, update defaults when food/unit selection changes, and preserve quantities when editing existing diary entries or recipes.
+- Refresh the offline service-worker cache and add regression coverage for recipe-to-diary integration and unit-sensitive quantity defaults.
+
 ## v0.5.10 — development patch (not yet released)
 
 - Require two separate confirmations before deleting a saved food, recipe, diary entry, weight measurement or an ingredient row in the recipe editor.
