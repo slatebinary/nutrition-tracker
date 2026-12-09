@@ -63,6 +63,9 @@ test("database v3 creates a recipe store and keeps v2 backup restore compatibili
 test("weight edit action brings the update form into view and trend charts show date endpoints",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/function editWeight\(id\)[\s\S]*?scrollIntoView/);
+ assert.match(app,/function resetWeight\(closeForm=false\)/);
+ assert.match(app,/resetWeight\(wasEditing\)/);
+ assert.match(app,/weight-add/);
  assert.match(app,/focus\(\{preventScroll:true\}\)/);
  assert.match(app,/\$\("weight-unit"\)\.value=weightUnit/);
  assert.match(app,/toLocaleDateString\(locale,\{month:"short",day:"numeric"\}\)/);
@@ -72,4 +75,24 @@ test("recipe editor explains ingredient measurement units",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(html,/id="recipe-units-hint"/);
  assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
+});
+
+test("weight and nutrition charts expose working newer and older pagination",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/function renderPagedChart\(/);
+ assert.match(app,/newer\.disabled=page===0/);
+ assert.match(app,/older\.disabled=end===0/);
+ assert.match(app,/pageSize=14/);
+ assert.match(app,/renderPagedChart\(host,data,t\("weightTrend"\)/);
+ assert.match(app,/analyticsChartOffsets\[key\]/);
+ assert.match(html,/id="weight-add"/);
+});
+test("navigation wraps into visible rows instead of horizontal scrolling",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(html,/<nav class="tabs"/);
+ assert.match(css,/\.tabs\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.doesNotMatch(css,/\.tabs\{display:flex;gap:[^}]*overflow-x:auto/);
 });
