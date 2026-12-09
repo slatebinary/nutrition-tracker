@@ -27,3 +27,14 @@ test("all service-worker precache assets exist",async()=>{
  const assets=JSON.parse(match[1]);
  for(const asset of assets){const path=asset.replace(/^\.\//,"")||"index.html";await readFile(new URL("../"+path,import.meta.url));}
 });
+
+test("analytics module is included in the offline service-worker shell",async()=>{
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(sw,/nutrition-tracker-shell-v4/);
+ assert.match(sw,/\.\/src\/analytics\.js/);
+ await readFile(new URL("../src/analytics.js",import.meta.url));
+});
+test("settings and analytics panels have independent navigation targets",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ for(const id of ["settings","analytics","weight-cancel","weight-id","weight-range","weight-history-limit","analytics-range"])assert.match(html,new RegExp('id="'+id+'"'));
+});
