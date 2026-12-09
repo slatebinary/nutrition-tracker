@@ -119,8 +119,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.5\.11/);
- assert.match(html,/id="app-version-header">v0\.5\.11/);
+ assert.match(html,/id="app-version">v0\.5\.12/);
+ assert.match(html,/id="app-version-header">v0\.5\.12/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -292,7 +292,7 @@ test("recipe logging and editing use serving snapshots without requiring a food-
 
 test("diary amount defaults update on food and unit selection without affecting saved entries",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)/);assert.match(app,/entry-food"\)\.addEventListener\("change",\(\)=>\{const f=foods\.find\(x=>x\.id===\$\("entry-food"\)\.value\);if\(f\)\{populateQuantityUnits\(\$\("entry-unit"\),f\);setEntryDefaultAmount\(f\);\}\}\)/);assert.match(app,/entry-unit"\)\.addEventListener\("change"/);assert.match(app,/function editEntry\(id\)[\s\S]*?\$\("entry-amount"\)\.value=e\.amount/);
+ assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)/);assert.match(app,/entry-food"\)\.addEventListener\("change",\(\)=>\{const f=resolveDiaryFood\(\$\("entry-food"\)\.value\);if\(f\)\{populateQuantityUnits\(\$\("entry-unit"\),f\);setEntryDefaultAmount\(f\);/);assert.match(app,/entry-unit"\)\.addEventListener\("change"/);assert.match(app,/function editEntry\(id\)[\s\S]*?\$\("entry-amount"\)\.value=e\.amount/);
 });
 
 test("all destructive actions require two confirmations in every supported language",async()=>{
