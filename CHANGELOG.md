@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.2 — development patch (not yet released)
+
+- Add a food-category selector with translated categories for vegetables, fruit, meat, fish and seafood, dairy, eggs, fats and oils, nuts and seeds, grains and legumes, prepared foods, and other.
+- Keep food names canonical and independent of portion wording. For example, save the food as **Avocado**, assign it to **Fruits**, and define **avocado** as its portion unit; diary quantities can then be entered as one avocado.
+- Add saved-food sorting by name (A–Z) or category (A–Z), with food names alphabetized within each category. The selected view is applied immediately.
+- Treat existing records without a category as **Other** without changing their food names, nutrients, or historical diary snapshots. Localize all new controls and refresh the offline cache.
+- Add regression coverage for category persistence, legacy fallback and both sorting modes.
+
+
 ## v0.5.1 — development patch (not yet released)
 
 - Leave the package-unit and portion-unit fields empty by default. Show “can” and “fish” as placeholders only; they are not saved unless the user enters them. Existing saved values remain visible when editing existing foods.
