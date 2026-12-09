@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.3 — development patch (not yet released)
+
+- Add **System** to the language selector. The app follows the device/browser language, maps supported regional Spanish/French and English UK variants, and falls back to English (US) when the system locale is unsupported.
+- Preserve an explicit language choice until the user selects System; react to browser language-change events while System is selected.
+- Display the application version in Settings and keep it synchronized with the package version.
+- Update the offline service-worker cache and add regression coverage for language fallback and version visibility.
+
 ## v0.4.2 — development patch (not yet released)
 
 - Change the diary entry defaults to an amount of **1** and meal **Lunch**.
