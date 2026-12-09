@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.3";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.4";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",weightChartOffset=0,analyticsChartOffsets={},energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
@@ -23,7 +23,7 @@ function applyLocale(){
  $("entry-submit").textContent=editingEntry?t("update"):t("add");
  $("food-add-toggle").textContent=$("food-form").hidden?t("addNewFood"):t("closeFoodForm");$("food-add-toggle").setAttribute("aria-expanded",String(!$("food-form").hidden));$("food-submit").textContent=t("foodSave");$("recipe-submit").textContent=$("recipe-id").value?t("update"):t("saveRecipe");$("weight-submit").textContent=t("saveWeight");$("inventory-submit").textContent=t("saveTransaction");
  for(const [id,key] of [["inventory-kind","transaction"],["entry-meal","meal"],["reminder-kind","reminderKind"]]){const el=$(id);for(const option of el.options){const k=option.value;option.textContent=t(k)||t(key);}}
- renderFoodCategoryOptions();$("food-sort").querySelector('option[value="name"]').textContent=t("sortName");$("food-sort").querySelector('option[value="category"]').textContent=t("sortCategory");
+ $("food-package-name").placeholder=t("packageNameExample");$("food-portion-name").placeholder=t("portionNameExample");renderFoodCategoryOptions();$("food-sort").querySelector('option[value="name"]').textContent=t("sortName");$("food-sort").querySelector('option[value="category"]').textContent=t("sortCategory");
   for(const id of ["food-unit"]){const el=$(id);for(const option of el.options)option.textContent=unitName(option.value);}
  for(const [id,keys] of [["weight-range",{"30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["analytics-range",{"7":"range7","30":"range30","90":"range90","365":"range365","all":"rangeAll"}],["weight-history-limit",{"10":"last10","20":"last20","50":"last50","all":"allRecords"}]]){const el=$(id);for(const option of el.options)option.textContent=t(keys[option.value]||option.value);}
 }
