@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0 — development milestone (not yet released)
+
+- Add optional package metadata that distinguishes gross weight (container included), net weight (container excluded, packing liquid included) and drained weight (solid food after draining). Gross weight is informational only and is never used in nutrient calculations.
+- Let users declare whether label nutrients refer to net or drained contents. Diary, recipe and inventory quantity selectors offer only conversions compatible with that nutritional basis.
+- Support package and named-portion conversions. If an average portion weight is not entered, the app clearly treats drained weight divided by portion count as an estimate; an explicitly entered average portion weight takes precedence.
+- Preserve entered amount/unit and canonical quantity in diary and inventory records, retain nutrient snapshots for historical entries, and keep existing foods and backups compatible without an IndexedDB schema migration.
+- Add copy-version controls beside the version in the header and Settings, with localized clipboard feedback.
+- Sort diary entries newest first; retain newest-first weight and inventory histories. Show the entered package/portion quantity in inventory transaction details.
+- Add regression tests for gross/net/drained validation, can/fish conversions, recipe calculations, version copying controls and chronological ordering. Refresh the offline service-worker cache.
+
+
 ## v0.4.4 — development patch (not yet released)
 
 - Change diary and recipe ingredient amount fields to accept digits and either decimal separator (comma or period), with up to three meaningful fractional digits.
