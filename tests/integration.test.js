@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {messages} from "../src/i18n.js";
+
+test("every statically referenced application element exists in the HTML shell",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const ids=[...app.matchAll(/\$\("([a-z0-9-]+)"\)/g)].map(m=>m[1]);
+ const present=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+ const missing=[...new Set(ids)].filter(id=>!present.has(id));
+ assert.deepEqual(missing,[]);
+});
+test("all four locales expose the same translation keys",()=>{
+ const locales=Object.keys(messages),baseline=Object.keys(messages[locales[0]]).sort();
+ for(const locale of locales.slice(1))assert.deepEqual(Object.keys(messages[locale]).sort(),baseline,locale);
+ assert.deepEqual(locales.sort(),["en-GB","en-US","es","fr"]);
+});
+test("PWA manifest is valid and has a standalone start scope",async()=>{
+ const manifest=JSON.parse(await readFile(new URL("../manifest.webmanifest",import.meta.url),"utf8"));
+ assert.equal(manifest.display,"standalone");assert.ok(manifest.start_url);assert.ok(manifest.scope);assert.ok(manifest.icons.length);
+});
+test("all service-worker precache assets exist",async()=>{
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const match=sw.match(/const ASSETS=(\[[^;]+\]);/);
+ assert.ok(match,"precache asset list is present");
+ const assets=JSON.parse(match[1]);
+ for(const asset of assets){const path=asset.replace(/^\.\//,"");await readFile(new URL("../"+path,import.meta.url));}
+});
