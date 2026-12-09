@@ -1,6 +1,6 @@
 export const DB_NAME = "nutrition-tracker";
-export const DB_VERSION = 2;
-export const STORES = ["foods", "entries", "weights", "inventory"];
+export const DB_VERSION = 3;
+export const STORES = ["foods", "entries", "weights", "inventory", "recipes"];
 
 export function numberOrNull(value) {
   if (value === "" || value === null || value === undefined) return null;
@@ -51,13 +51,20 @@ export function weightFromKg(valueKg,unit="kg") { if(!Number.isFinite(valueKg)||
 export function inventoryBalance(events,foodId) {
   return events.filter(e=>e.foodId===foodId).reduce((sum,e)=>sum+e.delta,0);
 }
+export function validateRecipe(recipe) {
+  if (!recipe.name?.trim()) throw new Error("Recipe name is required.");
+  if (!Number.isFinite(recipe.servings) || recipe.servings <= 0) throw new Error("Recipe servings must be greater than zero.");
+  if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) throw new Error("A recipe needs at least one ingredient.");
+  for (const ingredient of recipe.ingredients) if (!ingredient?.foodId || !Number.isFinite(ingredient.amount) || ingredient.amount <= 0) throw new Error("Recipe ingredients need a food and a positive amount.");
+  return recipe;
+}
 export function openDatabase() {
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open(DB_NAME,DB_VERSION);
     req.onupgradeneeded=(event)=>{
       const db=req.result,tx=req.transaction;
       const create=(name,indexes=[])=>{const s=db.objectStoreNames.contains(name)?tx.objectStore(name):db.createObjectStore(name,{keyPath:"id"});for(const [key,path] of indexes)if(!s.indexNames.contains(key))s.createIndex(key,path,{unique:false});};
-      create("foods",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);
+      create("foods",[["name","name"]]);create("recipes",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);
       // Preserve prototype v1 records if the early build was already opened.
       if(event.oldVersion===1){
         const foodCursor=tx.objectStore("foods").openCursor();
@@ -101,11 +108,13 @@ export async function restoreBackup(db,raw) {
   if(!wrapper?.payload||typeof wrapper.sha256!=="string")throw new Error("Invalid backup structure.");
   if(await checksum(JSON.stringify(wrapper.payload))!==wrapper.sha256)throw new Error("Backup checksum mismatch.");
   const p=wrapper.payload;
-  if(p.format!=="nutrition-tracker-backup"||p.schemaVersion!==DB_VERSION)throw new Error("This backup version is not supported.");
+  if(p.format!=="nutrition-tracker-backup"||![2,DB_VERSION].includes(p.schemaVersion))throw new Error("This backup version is not supported.");
+  if(p.schemaVersion===2&&!Array.isArray(p.data?.recipes))p.data.recipes=[];
   for(const name of STORES)if(!Array.isArray(p.data?.[name]))throw new Error("Backup is missing "+name+".");
   for(const name of STORES){const ids=new Set();for(const item of p.data[name]){if(!item||typeof item.id!=="string"||!item.id||ids.has(item.id))throw new Error("Invalid or duplicate record ID in "+name+".");ids.add(item.id);}}
   for(const f of p.data.foods)validateFood(f);
   const foodIds=new Set(p.data.foods.map(f=>f.id));
+  for(const recipe of p.data.recipes){validateRecipe(recipe);for(const ingredient of recipe.ingredients)if(!foodIds.has(ingredient.foodId))throw new Error("Recipe refers to a missing food.");}
   for(const e of p.data.entries){validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
   for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0||!w.timestamp)throw new Error("Invalid weight record in backup.");
   for(const x of p.data.inventory)if(!Number.isFinite(x.delta)||!x.foodId||!foodIds.has(x.foodId))throw new Error("Invalid inventory record in backup.");
