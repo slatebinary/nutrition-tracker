@@ -46,6 +46,8 @@ export function validateEntry(entry) {
   if(!entry.nutrients||!["protein","fat","carbs","energy"].every(k=>entry.nutrients[k]===null||Number.isFinite(entry.nutrients[k]))) throw new Error("Invalid nutrient snapshot.");
   return entry;
 }
+export function weightToKg(value,unit="kg") { if(!Number.isFinite(value)||value<=0)return null; return unit==="lb"?value/2.2046226218:value; }
+export function weightFromKg(valueKg,unit="kg") { if(!Number.isFinite(valueKg)||valueKg<=0)return null; return unit==="lb"?valueKg*2.2046226218:valueKg; }
 export function inventoryBalance(events,foodId) {
   return events.filter(e=>e.foodId===foodId).reduce((sum,e)=>sum+e.delta,0);
 }
