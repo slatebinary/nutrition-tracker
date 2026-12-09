@@ -1,133 +1,69 @@
-import { openDatabase, storeRequest, readAll, makeBackup, restoreBackup, numberOrNull, checkEnergy, scaleNutrients, sumKnown, dateKey } from "./core.js";
-import { messages, detectLocale } from "./i18n.js";
-
-const $ = id => document.getElementById(id);
-const db = await openDatabase();
-let locale = detectLocale();
-let foods = [];
-let entries = [];
-let weights = [];
-const t = key => messages[locale][key] ?? key;
-const uid = () => crypto.randomUUID();
-const fmt = (n, digits = 1) => n == null ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n);
-const localDateTime = () => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0,16);
-};
-function download(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], {type}));
-  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,checkEnergy,scaleNutrients,sumKnown,dateKey,localDateTime,validateFood,validateEntry,inventoryBalance} from "./core.js";
+import {messages,detectLocale} from "./i18n.js";
+const $=id=>document.getElementById(id), db=await openDatabase();
+let locale=detectLocale(),foods=[],entries=[],weights=[],inventory=[],editingEntry=null,editingWeight=null;
+const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
+const fmt=(n,d=1)=>n==null?t("unknown"):new Intl.NumberFormat(locale,{maximumFractionDigits:d}).format(n);
+const unitName=u=>t("unit_"+u)||u;
+function status(s){$("data-status").textContent=s;}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+function applyLocale(){
+ document.documentElement.lang=locale;$("locale").value=locale;
+ const map={"tab-diary":"diary","tab-foods":"foods","tab-inventory":"inventory","tab-weight":"weight","tab-data":"data","diary-heading":"diary","foods-heading":"foods","inventory-heading":"inventory","weight-heading":"weight","data-heading":"data","date-label":"date","food-label":"food","amount-label":"amount","meal-label":"meal","entry-time-label":"time","entry-note-label":"entryNote","deduct-label":"deduct","totals-heading":"totals","food-name-label":"foodName","food-unit-label":"unit","base-qty-label":"baseQty","protein-label":"protein","fat-label":"fat","carbs-label":"carbs","energy-label":"energy","food-note-label":"foodNote","unit-hint":"unitHint","inventory-food-label":"food","transaction-label":"transaction","quantity-label":"quantityDelta","inventory-time-label":"time","inventory-note-label":"inventoryNote","weight-time-label":"time","weight-value-label":"weightKg","weight-note-label":"weightNote","export-backup":"export","export-csv":"csv","restore-label":"restore","language-label":"language"};
+ for(const [id,key] of Object.entries(map))$(id).textContent=t(key);
+ $("entry-submit").textContent=editingEntry?t("update"):t("add");
+ $("food-submit").textContent=t("foodSave");$("weight-submit").textContent=t("saveWeight");$("inventory-submit").textContent=t("saveTransaction");
+ for(const [id,key] of [["inventory-kind","transaction"],["entry-meal","meal"]]){const el=$(id);for(const option of el.options){const k=option.value;option.textContent=t(k)||t(key);}}
+ for(const id of ["food-unit"]){const el=$(id);for(const option of el.options)option.textContent=unitName(option.value);}
 }
-function applyLocale() {
-  document.documentElement.lang = locale;
-  $("locale").value = locale;
-  const map = { "tab-diary":"diary", "tab-foods":"foods", "tab-weight":"weight", "tab-data":"data", "diary-heading":"diary", "foods-heading":"foodLibrary", "weight-heading":"weightRecords", "food-label":"food", "amount-label":"amount", "entry-note-label":"note", "food-name-label":"foodName", "protein-label":"protein", "fat-label":"fat", "carbs-label":"carbs", "energy-label":"energy", "food-note-label":"note", "weight-date-label":"dateTime", "weight-value-label":"weightValue", "weight-note-label":"note", "add-entry":"add", "save-food":"save", "save-weight":"save", "export-backup":"backup", "export-csv":"csv", "import-label":"restore", "offline-status":"stored" };
-  for (const [id,key] of Object.entries(map)) $(id).textContent = t(key);
+async function refresh(){const d=await readAll(db);foods=d.foods;entries=d.entries;weights=d.weights;inventory=d.inventory;renderFoodOptions();renderFoods();renderEntries();renderInventory();renderWeights();}
+function fillFoodSelect(id){const el=$(id),prior=el.value;el.replaceChildren();const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");el.append(blank);for(const f of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){const o=document.createElement("option");o.value=f.id;o.textContent=f.name+" ("+unitName(f.unit)+")";el.append(o);}if(foods.some(f=>f.id===prior))el.value=prior;}
+function renderFoodOptions(){fillFoodSelect("entry-food");fillFoodSelect("inventory-food");}
+function actionButton(label,fn,secondary=true){const b=document.createElement("button");b.type="button";b.textContent=label;if(secondary)b.className="secondary";b.addEventListener("click",fn);return b;}
+function renderFoods(){
+ const root=$("food-list");root.replaceChildren();
+ if(!foods.length){root.textContent=t("foodEmpty");return;}
+ for(const f of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){
+  const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),name=document.createElement("strong");name.textContent=f.name;const vals=document.createElement("p");vals.textContent=[`P ${fmt(f.protein)}`,`F ${fmt(f.fat)}`,`C ${fmt(f.carbs)}`,`kcal ${fmt(f.energy)}`].join(" · ")+` / ${fmt(f.baseQuantity)} ${unitName(f.unit)}`;
+  const c=checkEnergy(f),check=document.createElement("p");check.textContent=t(c.status==="review"?"energyReview":c.status==="consistent"?"energyOK":"energyUnknown");info.append(name,vals,check);
+  const buttons=document.createElement("div");buttons.className="entry-actions";buttons.append(actionButton(t("edit"),()=>editFood(f.id)),actionButton(t("delete"),async()=>{if(!confirm(t("confirm")))return;if(entries.some(e=>e.foodId===f.id)||inventory.some(x=>x.foodId===f.id)){alert("This food is referenced by diary or inventory history. It cannot be deleted.");return;}await storeRequest(db,"foods","readwrite","delete",f.id);await refresh();}));row.append(info,buttons);root.append(row);
+ }
 }
-function setStatus(message) { $("data-status").textContent = message; }
-async function refresh() {
-  const all = await readAll(db);
-  foods = all.foods; entries = all.entries; weights = all.weights;
-  renderFoods(); renderFoodOptions(); renderEntries(); renderWeights();
+function editFood(id){const f=foods.find(x=>x.id===id);if(!f)return;$("food-id").value=f.id;$("food-name").value=f.name;$("food-unit").value=f.unit;$("food-base").value=f.baseQuantity;$("food-protein").value=f.protein??"";$("food-fat").value=f.fat??"";$("food-carbs").value=f.carbs??"";$("food-energy").value=f.energy??"";$("food-note").value=f.note??"";$("food-cancel").hidden=false;$("food-name").focus();}
+function resetFood(){$("food-form").reset();$("food-id").value="";$("food-base").value="100";$("food-cancel").hidden=true;}
+function renderEntries(){
+ const date=$("diary-date").value||dateKey(),day=entries.filter(e=>e.date===date).sort((a,b)=>a.time.localeCompare(b.time)),root=$("entries");root.replaceChildren();$("day-totals").replaceChildren();
+ for(const key of ["protein","fat","carbs","energy"]){const value=sumKnown(day.map(e=>e.nutrients),key);if(value===null)continue;const box=document.createElement("div");box.className="metric";const label=document.createElement("span");label.textContent=t(key);const strong=document.createElement("strong");strong.textContent=fmt(value)+(key==="energy"?" kcal":" g");box.append(label,strong);$("day-totals").append(box);}
+ if(!day.length){root.textContent=t("entryEmpty");return;}
+ for(const e of day){const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),title=document.createElement("strong");title.textContent=`${e.time} · ${t(e.meal)} · ${e.foodName} · ${fmt(e.amount)} ${unitName(e.unit)}`;const nutrients=document.createElement("p");nutrients.textContent=["protein","fat","carbs","energy"].map(k=>t(k)+": "+fmt(e.nutrients[k])+(k==="energy"?" kcal":" g")).join(" · ");const note=document.createElement("p");note.textContent=e.note||"";info.append(title,nutrients,note);
+ const buttons=document.createElement("div");buttons.className="entry-actions";buttons.append(actionButton(t("edit"),()=>editEntry(e.id)),actionButton(t("delete"),async()=>{if(!confirm(t("confirm")))return;await reverseConsumption(e.id);await storeRequest(db,"entries","readwrite","delete",e.id);await refresh();}));row.append(info,buttons);root.append(row);}
 }
-function renderFoodOptions() {
-  const select = $("entry-food"); const prior = select.value;
-  select.replaceChildren();
-  for (const food of foods.sort((a,b)=>a.name.localeCompare(b.name, locale))) {
-    const option = document.createElement("option"); option.value = food.id; option.textContent = food.name; select.append(option);
-  }
-  if (foods.some(f=>f.id===prior)) select.value = prior;
+function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editingEntry=e;$("entry-id").value=e.id;$("entry-food").value=e.foodId;$("entry-amount").value=e.amount;$("entry-meal").value=e.meal;$("entry-time").value=e.date+"T"+e.time;$("entry-note").value=e.note??"";$("deduct-inventory").checked=false;$("deduct-inventory").disabled=true;$("entry-submit").textContent=t("update");$("entry-cancel").hidden=false;}
+function resetEntry(){editingEntry=null;$("entry-form").reset();$("entry-id").value="";$("entry-amount").value="100";$("entry-time").value=localDateTime();$("deduct-inventory").disabled=false;$("entry-cancel").hidden=true;$("entry-submit").textContent=t("add");}
+async function reverseConsumption(entryId){for(const x of inventory.filter(x=>x.entryId===entryId&&x.kind==="consumption"))await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId:x.foodId,delta:-x.delta,kind:"reversal",date:dateKey(),time:localDateTime().slice(11),note:"Reversal of diary-linked stock deduction",createdAt:new Date().toISOString()});}
+function renderInventory(){
+ const root=$("inventory-list");root.replaceChildren();if(!foods.length){root.textContent=t("inventoryEmpty");return;}
+ for(const f of foods){const events=inventory.filter(x=>x.foodId===f.id),balance=inventoryBalance(inventory,f.id);const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),name=document.createElement("strong");name.textContent=f.name;const p=document.createElement("p");p.textContent=t("inventoryBalance")+": "+fmt(balance,3)+" "+unitName(f.unit);const detail=document.createElement("p");detail.textContent=events.length+" "+t("transaction").toLowerCase()+"(s)";info.append(name,p,detail);row.append(info);root.append(row);}
 }
-function renderFoods() {
-  const root = $("food-list"); root.replaceChildren();
-  for (const food of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))) {
-    const check = checkEnergy(food);
-    const row = document.createElement("article"); row.className="entry";
-    const info = document.createElement("div");
-    const title = document.createElement("strong"); title.textContent=food.name; info.append(title);
-    const p = document.createElement("p");
-    p.textContent = [`P ${fmt(food.protein)}`,`F ${fmt(food.fat)}`,`C ${fmt(food.carbs)}`,`kcal ${fmt(food.energy)}`].join(" · ");
-    const status = document.createElement("p");
-    status.textContent = check.status==="review" ? t("energyReview") : check.status==="consistent" ? t("energyOK") : t("energyUnknown");
-    info.append(p,status);
-    const del = document.createElement("button"); del.type="button"; del.textContent=t("deleted");
-    del.addEventListener("click", async()=>{if(confirm(t("confirmDelete"))){await storeRequest(db,"foods","readwrite","delete",food.id);await refresh();}});
-    row.append(info,del); root.append(row);
-  }
+function renderWeights(){
+ const root=$("weight-list");root.replaceChildren();if(!weights.length){root.textContent=t("weightEmpty");return;}
+ for(const w of [...weights].sort((a,b)=>b.timestamp.localeCompare(a.timestamp))){const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),title=document.createElement("strong");title.textContent=new Date(w.timestamp).toLocaleString(locale)+" · "+fmt(w.value,2)+" kg";const note=document.createElement("p");note.textContent=w.note||"";info.append(title,note);const buttons=document.createElement("div");buttons.className="entry-actions";buttons.append(actionButton(t("edit"),()=>editWeight(w.id)),actionButton(t("delete"),async()=>{if(confirm(t("confirm"))){await storeRequest(db,"weights","readwrite","delete",w.id);await refresh();}}));row.append(info,buttons);root.append(row);}
 }
-function renderEntries() {
-  const selected = $("diary-date").value || dateKey();
-  const day = entries.filter(e=>e.date===selected).sort((a,b)=>a.time.localeCompare(b.time));
-  const root = $("entries"); root.replaceChildren();
-  const totals = ["protein","fat","carbs","energy"].map(key=>[key,sumKnown(day.map(e=>e.nutrients),key)]);
-  $("day-totals").replaceChildren();
-  for (const [key,value] of totals) {
-    if (value == null) continue;
-    const metric=document.createElement("div");metric.className="metric";
-    const label=document.createElement("span");label.textContent=t(key);
-    const strong=document.createElement("strong");strong.textContent=fmt(value)+ (key==="energy"?" kcal":" g");
-    metric.append(label,strong);$("day-totals").append(metric);
-  }
-  if (!day.length) { const p=document.createElement("p");p.textContent=t("empty");root.append(p); }
-  for (const entry of day) {
-    const row=document.createElement("article");row.className="entry";
-    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=`${entry.time} · ${entry.foodName} · ${fmt(entry.amount)} g`;
-    const note=document.createElement("p");note.textContent=entry.note||"";
-    const nutrient=document.createElement("p");nutrient.textContent=["protein","fat","carbs","energy"].map(k=>`${k}: ${fmt(entry.nutrients[k])}`).join(" · ");
-    info.append(title,nutrient,note);
-    const del=document.createElement("button");del.textContent=t("deleted");del.addEventListener("click",async()=>{if(confirm(t("confirmDelete"))){await storeRequest(db,"entries","readwrite","delete",entry.id);await refresh();}});
-    row.append(info,del);root.append(row);
-  }
-}
-function renderWeights() {
-  const root=$("weight-list");root.replaceChildren();
-  for(const item of [...weights].sort((a,b)=>b.timestamp.localeCompare(a.timestamp))){
-    const row=document.createElement("article");row.className="entry";
-    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=`${new Date(item.timestamp).toLocaleString(locale)} · ${fmt(item.value,2)} kg`;
-    const note=document.createElement("p");note.textContent=item.note||"";info.append(title,note);
-    const del=document.createElement("button");del.textContent=t("deleted");del.addEventListener("click",async()=>{if(confirm(t("confirmDelete"))){await storeRequest(db,"weights","readwrite","delete",item.id);await refresh();}});
-    row.append(info,del);root.append(row);
-  }
-}
-document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===button));
-  document.querySelectorAll(".panel").forEach(panel=>panel.hidden=panel.id!==button.dataset.tab);
-}));
-$("locale").addEventListener("change",e=>{locale=e.target.value;localStorage.setItem("nutrition-locale",locale);applyLocale();refresh();});
+function editWeight(id){const w=weights.find(x=>x.id===id);if(!w)return;editingWeight=w;$("weight-time").value=w.timestamp.slice(0,16);$("weight-value").value=w.value;$("weight-note").value=w.note??"";$("weight-submit").textContent=t("update");}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==b.dataset.tab);}));
+$("locale").addEventListener("change",async e=>{locale=e.target.value;localStorage.setItem("nutrition-locale",locale);applyLocale();await refresh();});
 $("diary-date").value=dateKey();$("diary-date").addEventListener("change",renderEntries);
-$("food-form").addEventListener("submit",async e=>{
-  e.preventDefault();const name=$("food-name").value.trim();if(!name)return;
-  const food={id:uid(),name,protein:numberOrNull($("food-protein").value),fat:numberOrNull($("food-fat").value),carbs:numberOrNull($("food-carbs").value),energy:numberOrNull($("food-energy").value),note:$("food-note").value.trim(),createdAt:new Date().toISOString()};
-  await storeRequest(db,"foods","readwrite","put",food);e.target.reset();await refresh();
-});
-$("entry-form").addEventListener("submit",async e=>{
-  e.preventDefault();const food=foods.find(f=>f.id===$("entry-food").value);const amount=Number($("entry-amount").value);if(!food||!Number.isFinite(amount)||amount<=0)return;
-  const nutrients=scaleNutrients(food,amount);
-  const date=$("diary-date").value||dateKey();
-  const entry={id:uid(),foodId:food.id,foodName:food.name,amount,unit:"g",date,time:new Date().toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit",hour12:false}),note:$("entry-note").value.trim(),nutrients,createdAt:new Date().toISOString()};
-  await storeRequest(db,"entries","readwrite","put",entry);$("entry-note").value="";await refresh();
-});
+$("food-unit").addEventListener("change",()=>{$("food-base").value=["g","ml"].includes($("food-unit").value)?"100":"1";});
+$("food-form").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("food-id").value||uid(),old=foods.find(x=>x.id===id);const food=validateFood({id,name:$("food-name").value.trim(),unit:$("food-unit").value,baseQuantity:Number($("food-base").value),protein:numberOrNull($("food-protein").value),fat:numberOrNull($("food-fat").value),carbs:numberOrNull($("food-carbs").value),energy:numberOrNull($("food-energy").value),note:$("food-note").value.trim(),createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});await storeRequest(db,"foods","readwrite","put",food);resetFood();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
+$("food-cancel").addEventListener("click",resetFood);
+$("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{const food=foods.find(x=>x.id===$("entry-food").value);if(!food)throw new Error(t("selectFood"));const amount=Number($("entry-amount").value),dt=$("entry-time").value;if(!Number.isFinite(amount)||amount<=0||!dt)throw new Error("Enter a valid amount, date and time.");const date=dt.slice(0,10),time=dt.slice(11,16),sameFood=editingEntry&&editingEntry.foodId===food.id,source=sameFood?editingEntry.sourceSnapshot:{protein:food.protein,fat:food.fat,carbs:food.carbs,energy:food.energy,baseQuantity:food.baseQuantity};const nutrients=scaleNutrients(source,amount);const entry=validateEntry({id:editingEntry?.id??uid(),foodId:food.id,foodName:food.name,amount,unit:food.unit,baseQuantity:source.baseQuantity,sourceSnapshot:source,date,time,meal:$("entry-meal").value,note:$("entry-note").value.trim(),nutrients,createdAt:editingEntry?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});if(editingEntry)await reverseConsumption(editingEntry.id);await storeRequest(db,"entries","readwrite","put",entry);if(!editingEntry&&$("deduct-inventory").checked)await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId:food.id,entryId:entry.id,delta:-amount,kind:"consumption",date,time,note:"Diary-linked consumption",createdAt:new Date().toISOString()});resetEntry();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
+$("entry-cancel").addEventListener("click",resetEntry);
+$("inventory-time").value=localDateTime();
+$("inventory-form").addEventListener("submit",async e=>{e.preventDefault();const foodId=$("inventory-food").value,kind=$("inventory-kind").value,qty=Number($("inventory-delta").value),dt=$("inventory-time").value;if(!foodId||!Number.isFinite(qty)||qty===0||!dt){alert("Enter a food, non-zero quantity and date.");return;}const delta=kind==="waste"?-Math.abs(qty):qty;await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId,delta,kind,date:dt.slice(0,10),time:dt.slice(11,16),note:$("inventory-note").value.trim(),createdAt:new Date().toISOString()});$("inventory-note").value="";$("inventory-delta").value="";await refresh();status(t("saved"));});
 $("weight-time").value=localDateTime();
-$("weight-form").addEventListener("submit",async e=>{
-  e.preventDefault();const value=Number($("weight-value").value);if(!Number.isFinite(value)||value<=0)return;
-  const timestamp=new Date($("weight-time").value).toISOString();
-  const item={id:uid(),timestamp,date:timestamp.slice(0,10),value,note:$("weight-note").value.trim()};
-  await storeRequest(db,"weights","readwrite","put",item);$("weight-note").value="";$("weight-time").value=localDateTime();await refresh();
-});
-$("export-backup").addEventListener("click",async()=>{download("nutrition-tracker-backup.json",await makeBackup(db),"application/json");setStatus(t("exported"));});
-$("import-backup").addEventListener("change",async e=>{
-  const file=e.target.files?.[0];if(!file)return;
-  try{if(!confirm(t("confirmDelete")))return;await restoreBackup(db,await file.text());await refresh();setStatus(t("restored"));}
-  catch(error){setStatus(error.message);}finally{e.target.value="";}
-});
-$("export-csv").addEventListener("click",()=>{
-  const header=["date","time","food","amount_g","protein_g","fat_g","carbs_g","energy_kcal","note"];
-  const rows=entries.map(e=>[e.date,e.time,e.foodName,e.amount,e.nutrients.protein,e.nutrients.fat,e.nutrients.carbs,e.nutrients.energy,e.note]);
-  const csv=[header,...rows].map(row=>row.map(v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;}).join(",")).join("\r\n");
-  download("nutrition-diary.csv",csv,"text/csv;charset=utf-8");
-});
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-applyLocale();
-await refresh();
+$("weight-form").addEventListener("submit",async e=>{e.preventDefault();const value=Number($("weight-value").value),dt=$("weight-time").value;if(!Number.isFinite(value)||value<=0||!dt){alert("Enter a valid weight and date.");return;}const timestamp=new Date(dt).toISOString(),id=editingWeight?.id??uid();await storeRequest(db,"weights","readwrite","put",{id,timestamp,date:dt.slice(0,10),value,note:$("weight-note").value.trim(),createdAt:editingWeight?.createdAt??new Date().toISOString()});editingWeight=null;e.target.reset();$("weight-time").value=localDateTime();$("weight-submit").textContent=t("saveWeight");await refresh();status(t("saved"));});
+$("export-backup").addEventListener("click",async()=>download("nutrition-tracker-backup.json",await makeBackup(db),"application/json"));
+$("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirm(t("confirm")))return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
+$("export-csv").addEventListener("click",()=>{const cols=["date","time","meal","food","amount","unit","protein_g","fat_g","carbohydrate_g","energy_kcal","note"];const rows=entries.map(e=>[e.date,e.time,e.meal,e.foodName,e.amount,e.unit,e.nutrients.protein,e.nutrients.fat,e.nutrients.carbs,e.nutrients.energy,e.note]);const csv=[cols,...rows].map(row=>row.map(v=>{const s=String(v??"");return/[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;}).join(",")).join("\r\n");download("nutrition-diary.csv","\uFEFF"+csv,"text/csv;charset=utf-8");status(t("csvDone"));});
+applyLocale();await refresh();$("entry-time").value=localDateTime();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
