@@ -57,7 +57,7 @@ function renderRecipes(){
   const description=document.createElement("p");description.textContent=recipe.description||"";
   info.append(title,summary,ingredients,description);
   const buttons=document.createElement("div");buttons.className="entry-actions";
-  buttons.append(actionButton(t("logServing"),()=>logRecipe(recipe.id)),actionButton(t("edit"),()=>editRecipe(recipe.id)),actionButton(t("delete"),async()=>{if(!confirm(t("confirm")))return;await storeRequest(db,"recipes","readwrite","delete",recipe.id);const syntheticId="recipe-"+recipe.id;if(!entries.some(e=>e.foodId===syntheticId))await storeRequest(db,"foods","readwrite","delete",syntheticId);await refresh();}));
+  buttons.append(actionButton(t("logServing"),()=>logRecipe(recipe.id)),actionButton(t("edit"),()=>editRecipe(recipe.id)),actionButton(t("delete"),async()=>{if(!confirm(t("confirm")))return;await storeRequest(db,"recipes","readwrite","delete",recipe.id);const syntheticId="recipe-"+recipe.id;if(!entries.some(e=>e.foodId===syntheticId)&&!recipes.some(other=>other.id!==recipe.id&&other.ingredients.some(i=>i.foodId===syntheticId)))await storeRequest(db,"foods","readwrite","delete",syntheticId);await refresh();}));
   row.append(info,buttons);root.append(row);
  }
 }
@@ -135,9 +135,9 @@ $("food-unit").addEventListener("change",()=>{$("food-base").value=["g","ml"].in
 $("food-form").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("food-id").value||uid(),old=foods.find(x=>x.id===id);const food=validateFood({id,name:$("food-name").value.trim(),unit:$("food-unit").value,customUnit:$("food-custom-unit").value.trim(),baseQuantity:Number($("food-base").value),protein:numberOrNull($("food-protein").value),fat:numberOrNull($("food-fat").value),carbs:numberOrNull($("food-carbs").value),energy:numberOrNull($("food-energy").value),note:$("food-note").value.trim(),barcode:$("food-barcode").value.trim(),createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});if(old&&(inventory.some(x=>x.foodId===id)||recipes.some(r=>r.ingredients.some(i=>i.foodId===id)))&&(old.unit!==food.unit||old.customUnit!==food.customUnit))throw new Error(t("unitLocked"));await storeRequest(db,"foods","readwrite","put",food);resetFood();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
 $("food-cancel").addEventListener("click",resetFood);
 $("barcode-lookup").addEventListener("click",async()=>{
- const code=$("food-barcode").value.replace(/\D/g,"");$("barcode-status").textContent="";
- const existing=foods.find(food=>food.barcode===code);if(existing){editFood(existing.id);$("barcode-status").textContent=t("barcodeExisting");return;}
- if(!/^\d{8,14}$/.test(code)){$("barcode-status").textContent=t("barcodeInvalid");return;}
+ const rawCode=$("food-barcode").value.trim(),code=rawCode.replace(/[\\s-]/g,"");$("barcode-status").textContent="";
+ const existing=code?foods.find(food=>food.barcode===code):null;if(existing){editFood(existing.id);$("barcode-status").textContent=t("barcodeExisting");return;}
+ if(!/^\d{8,14}$/.test(code)||!/[0-9]/.test(rawCode)||/[^0-9\\s-]/.test(rawCode)){$("barcode-status").textContent=t("barcodeInvalid");return;}
  $("barcode-lookup").disabled=true;$("barcode-status").textContent=t("barcodeSearching");
  try{
   const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,code");
