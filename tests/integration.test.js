@@ -64,6 +64,7 @@ test("weight edit action brings the update form into view and trend charts show 
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/function editWeight\(id\)[\s\S]*?scrollIntoView/);
  assert.match(app,/focus\(\{preventScroll:true\}\)/);
+ assert.match(app,/\$\("weight-unit"\)\.value=weightUnit/);
  assert.match(app,/toLocaleDateString\(locale,\{month:"short",day:"numeric"\}\)/);
  assert.match(app,/chartTitle\.textContent/);
 });
