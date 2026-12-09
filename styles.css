@@ -40,3 +40,7 @@ recipe-ingredients{display:grid;gap:.55rem;margin:.5rem 0}.recipe-ingredient-row
 .package-grid{margin:.5rem 0}
 html[data-theme="dark"] .package-section{border-color:#43515a}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .package-section{border-color:#43515a}}
+
+#food-add-toggle{margin:.1rem 0 .5rem}
+#food-form{scroll-margin-top:1rem}
+#saved-foods-heading{margin-top:1.2rem}
