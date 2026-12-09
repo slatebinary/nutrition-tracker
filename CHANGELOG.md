@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.9 — development patch (not yet released)
+
+- Add a **Duplicate** action to every saved food. It opens a new food record pre-filled with the original food’s category, nutrient values, energy unit, notes, base unit and package/portion details.
+- Give the copy a new independent ID and a clearly marked editable name; saving it does not change the original food or its diary, inventory or recipe references.
+- Support separate package sizes for the same food (for example, 100 g and 350 g sour cream) while retaining the same nutritional values per reference quantity.
+- Localize the duplicate controls in all four supported languages, refresh the offline service-worker cache and add regression coverage.
+
+
 ## v0.5.8 — development patch (not yet released)
 
 - Refresh food choices in recipe ingredient dropdowns whenever the food library is reloaded, including after a new food is saved.
