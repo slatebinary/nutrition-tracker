@@ -49,7 +49,7 @@ test("package weights distinguish gross, net and drained quantities without usin
  assert.equal(foodQuantityInBasis(food,2,"fish"),35);
  assert.equal(foodQuantityInBasis(food,35,"g"),35);
  assert.deepEqual(foodQuantityUnits(food).map(x=>x.value),["g","can","fish"]);
- assert.equal(scaleNutrients(food,foodQuantityInBasis(food,2,"fish")).protein,8.4);
+ assert.ok(Math.abs(scaleNutrients(food,foodQuantityInBasis(food,2,"fish")).protein-8.4)<1e-10);
 });
 test("explicit average portion weight overrides the equal-share estimate",()=>{
  const food={unit:"g",baseQuantity:100,packageInfo:{grossWeight:160,netWeight:110,drainedWeight:80,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish",portionWeight:18}};
@@ -69,5 +69,5 @@ test("gross-only package information remains optional and does not change legacy
 test("recipe calculations convert package and portion units into the nutritional basis",()=>{
  const foods=[{id:"sardines",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish"}}];
  const recipe={servings:1,ingredients:[{foodId:"sardines",amount:2,unit:"fish"}]};
- assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:8.4,fat:3.5,carbs:0,energy:66.5});
+ const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,energy:66.5});
 });
