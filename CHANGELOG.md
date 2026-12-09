@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.8 — development patch (not yet released)
+
+- Refresh food choices in recipe ingredient dropdowns whenever the food library is reloaded, including after a new food is saved.
+- Preserve existing food selections and quantity units while rebuilding the dropdowns; clear only selections whose food no longer exists.
+- Bump the offline service-worker cache and add a regression test for live recipe-dropdown refresh.
+
 ## v0.5.7 — development patch (not yet released)
 
 - Give the recipe ingredient food selector an explicit, responsive width so its “Select a food” prompt and food names remain readable.
