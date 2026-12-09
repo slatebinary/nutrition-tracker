@@ -2,6 +2,17 @@
 
 ## v0.3.0 — development milestone (not yet released)
 
+- Added optional Open Food Facts barcode lookup with a review-before-save workflow and duplicate detection.
+- Added locally stored recipes, ingredient quantities, per-serving nutrient calculations and one-tap diary logging.
+- Added IndexedDB schema v3 with a recipes store and backward-compatible restoration of v2 JSON backups.
+- Added configurable daily food/weight notifications and a 30-minute snooze while the PWA is open.
+- Added recipe dependency safeguards, translations, offline precaching and regression tests.
+
+Barcode lookup sends the entered barcode to Open Food Facts only after an explicit user action. Reminder delivery is best-effort while the PWA is open. Cloud synchronization remains a separate secured-backend milestone.
+
+
+## v0.3.0 — development milestone (not yet released)
+
 - Added opt-in barcode lookup through Open Food Facts, with a review-before-save workflow and no automatic food import.
 - Added locally stored recipes, ingredient quantities, per-serving macro/energy calculations and diary logging.
 - Added IndexedDB schema v3 with a recipes store and backward-compatible restoration of v2 JSON backups.
