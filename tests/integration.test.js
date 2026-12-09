@@ -59,3 +59,16 @@ test("database v3 creates a recipe store and keeps v2 backup restore compatibili
  assert.match(core,/create\("recipes"/);
  assert.match(core,/p\.schemaVersion===2/);
 });
+
+test("weight edit action brings the update form into view and trend charts show date endpoints",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/function editWeight\(id\)[\s\S]*?scrollIntoView/);
+ assert.match(app,/focus\(\{preventScroll:true\}\)/);
+ assert.match(app,/toLocaleDateString\(locale,\{month:"short",day:"numeric"\}\)/);
+ assert.match(app,/chartTitle\.textContent/);
+});
+test("recipe editor explains ingredient measurement units",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/id="recipe-units-hint"/);
+ assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
+});
