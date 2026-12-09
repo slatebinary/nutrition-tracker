@@ -110,3 +110,22 @@ test("diary defaults to one unit and Lunch; declared energy supports kcal and kJ
  assert.match(app,/energyUnit==="kJ"\?4\.184:1/);
  assert.match(app,/localStorage\.setItem\("nutrition-energy-graph-unit",energyGraphUnit\)/);
 });
+
+
+test("System language preference falls back to English US for unsupported locales",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(html,/option value="system" selected>System/);
+ assert.match(html,/id="app-version-label"/);
+ assert.match(html,/id="app-version">v0\.4\.3/);
+ assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
+ assert.match(app,/window\.addEventListener\("languagechange"/);
+ assert.match(i18n,/if\(l==="en-us"\)return"en-US";return"en-US"/);
+ assert.match(i18n,/s!=="system"&&messages\[s\]/);
+ for(const locale of Object.keys(messages)){
+  assert.ok(messages[locale].system);
+  assert.ok(messages[locale].applicationInfo);
+  assert.ok(messages[locale].appVersion);
+ }
+});
