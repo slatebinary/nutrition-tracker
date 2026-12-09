@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.7.1";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.7.2";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",analyticsChartScrollPositions={},favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
@@ -25,6 +25,13 @@ const diaryChartNavigationMessages={
  fr:{previousDay:"Jour précédent",nextDay:"Jour suivant",today:"Aujourd’hui",older:"Plus ancien",newer:"Plus récent",chartHistory:"Historique du graphique"}
 };
 for(const [language,extra] of Object.entries(diaryChartNavigationMessages))Object.assign(messages[language],extra);
+const chartSelectionMessages={
+ "en-US":{selectChartPoint:"Tap a point to see its value",proteinShort:"P",fatShort:"F",carbsShort:"C",energyShort:"E"},
+ "en-GB":{selectChartPoint:"Tap a point to see its value",proteinShort:"P",fatShort:"F",carbsShort:"C",energyShort:"E"},
+ es:{selectChartPoint:"Toca un punto para ver su valor",proteinShort:"Prot.",fatShort:"Gr.",carbsShort:"Carb.",energyShort:"Energ."},
+ fr:{selectChartPoint:"Touchez un point pour voir sa valeur",proteinShort:"Prot.",fatShort:"Lip.",carbsShort:"Gluc.",energyShort:"Én."}
+};
+for(const [language,extra] of Object.entries(chartSelectionMessages))Object.assign(messages[language],extra);
 
 function applyLocale(){
  document.documentElement.lang=locale;$("locale").value=languagePreference;$("locale").querySelector('option[value="system"]').textContent=t("system");$("app-version").textContent=APP_VERSION;$("app-version-header").textContent=APP_VERSION;$("diary-prev-day").setAttribute("aria-label",t("previousDay"));$("diary-next-day").setAttribute("aria-label",t("nextDay"));$("diary-today").textContent=t("today");$("app-version-copy").setAttribute("aria-label",t("copyVersion"));$("app-version-copy-settings").setAttribute("aria-label",t("copyVersion"));
@@ -126,7 +133,7 @@ async function logRecipe(id){
 }
 function renderEntries(){
  const date=$("diary-date").value||dateKey(),day=entries.filter(e=>e.date===date).sort((a,b)=>b.time.localeCompare(a.time)||(b.updatedAt??b.createdAt??"").localeCompare(a.updatedAt??a.createdAt??"")),root=$("entries");root.replaceChildren();$("day-totals").replaceChildren();
- for(const key of ["protein","fat","carbs","energy"]){const value=sumKnown(day.map(e=>e.nutrients),key);if(value===null)continue;const box=document.createElement("div");box.className="metric";const label=document.createElement("span");label.textContent=t(key);const strong=document.createElement("strong");strong.textContent=fmt(value)+(key==="energy"?" kcal":" g");box.append(label,strong);$("day-totals").append(box);}
+ for(const [key,shortKey] of [["protein","proteinShort"],["fat","fatShort"],["carbs","carbsShort"],["energy","energyShort"]]){const value=sumKnown(day.map(e=>e.nutrients),key);if(value===null)continue;const box=document.createElement("div");box.className="metric diary-metric";const label=document.createElement("span");label.textContent=t(shortKey);label.setAttribute("aria-label",t(key));const strong=document.createElement("strong");strong.textContent=fmt(value)+(key==="energy"?" kcal":" g");box.append(label,strong);$("day-totals").append(box);}
  if(!day.length){root.textContent=t("entryEmpty");return;}
  for(const e of day){const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),title=document.createElement("strong");title.textContent=`${e.time} · ${t(e.meal)} · ${e.foodName} · ${fmt(e.amount,3)} ${unitName(e.unit,e.customUnit)}`;const nutrients=document.createElement("p");nutrients.textContent=["protein","fat","carbs","energy"].map(k=>t(k)+": "+fmt(e.nutrients[k])+(k==="energy"?" kcal":" g")).join(" · ");const note=document.createElement("p");note.textContent=e.note||"";info.append(title,nutrients,note);
  const buttons=document.createElement("div");buttons.className="entry-actions";buttons.append(actionButton(t("edit"),()=>editEntry(e.id)),actionButton(t("delete"),async()=>{if(!confirmDelete())return;await reverseConsumption(e.id);await storeRequest(db,"entries","readwrite","delete",e.id);await refresh();}));row.append(info,buttons);root.append(row);}
@@ -160,19 +167,21 @@ function renderScrollableChart(host,data,label,unit,priorScroll=null){
  const newer=document.createElement("button");newer.type="button";newer.className="secondary";newer.textContent=t("newer");
  const viewport=document.createElement("div");viewport.className="chart-wrap chart-scroll";viewport.setAttribute("role","region");viewport.setAttribute("aria-label",t("chartHistory")+" "+label);viewport.tabIndex=0;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("width",String(width));svg.setAttribute("height",String(height));svg.setAttribute("role","img");svg.setAttribute("aria-label",label);svg.setAttribute("class","weight-chart");
- const chartTitle=document.createElementNS(ns,"title");chartTitle.textContent=label+" — "+data[0].date+" to "+data.at(-1).date;svg.append(chartTitle);
- const vals=data.map(x=>x.value),lo=Math.min(...vals),hi=Math.max(...vals),valueRange=hi-lo||Math.max(Math.abs(hi)*.02,1),left=42,right=width-12,top=14,bottom=112;
- const pts=data.map((x,i)=>({x:data.length===1?(left+right)/2:left+i*(right-left)/(data.length-1),y:bottom-((x.value-lo)/valueRange)*(bottom-top)}));
- const axis=document.createElementNS(ns,"path");axis.setAttribute("d",`M${left} ${top} V${bottom} H${right}`);axis.setAttribute("fill","none");axis.setAttribute("stroke","currentColor");axis.setAttribute("opacity",".3");svg.append(axis);
- if(pts.length>1){const line=document.createElementNS(ns,"polyline");line.setAttribute("points",pts.map(point=>point.x+","+point.y).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","currentColor");line.setAttribute("stroke-width","1.8");line.setAttribute("stroke-linejoin","round");svg.append(line);}
- pts.forEach((point,index)=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",point.x);dot.setAttribute("cy",point.y);dot.setAttribute("r","2.7");dot.setAttribute("fill","currentColor");dot.setAttribute("tabindex","0");dot.setAttribute("aria-label",data[index].date+": "+fmt(data[index].value,2)+" "+unit);const title=document.createElementNS(ns,"title");title.textContent=data[index].date+": "+fmt(data[index].value,2)+" "+unit;dot.append(title);svg.append(dot);});
- const pointSpacing=data.length>1?(right-left)/(data.length-1):spacing;
- const maxLabel=document.createElementNS(ns,"text");maxLabel.setAttribute("x","3");maxLabel.setAttribute("y",String(top+4));maxLabel.setAttribute("font-size","10");maxLabel.textContent=fmt(hi,1);svg.append(maxLabel);
- const minLabel=document.createElementNS(ns,"text");minLabel.setAttribute("x","3");minLabel.setAttribute("y",String(bottom+3));minLabel.setAttribute("font-size","10");minLabel.textContent=fmt(lo,1);svg.append(minLabel);
- const labelEvery=Math.max(1,Math.ceil(data.length/(chartDensity==="all"?8:visibleCount/3)));
- data.forEach((point,index)=>{if(index%labelEvery!==0&&index!==data.length-1)return;const tick=document.createElementNS(ns,"text");tick.setAttribute("x",String(pts[index].x));tick.setAttribute("y","151");tick.setAttribute("font-size","10");tick.setAttribute("text-anchor",index===0?"start":index===data.length-1?"end":"middle");tick.textContent=new Date(point.date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(tick);});
- viewport.append(svg);toolbar.append(older,range,newer);host.append(toolbar,viewport);
- const dateLabel=date=>new Date(date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric",year:"numeric"});
+  const chartTitle=document.createElementNS(ns,"title");chartTitle.textContent=label+" — "+data[0].date+" to "+data.at(-1).date;svg.append(chartTitle);
+  const vals=data.map(x=>x.value),lo=Math.min(...vals),hi=Math.max(...vals),valueRange=hi-lo||Math.max(Math.abs(hi)*.02,1),left=42,right=width-12,top=18,bottom=122;
+  const pts=data.map((x,i)=>({x:data.length===1?(left+right)/2:left+i*(right-left)/(data.length-1),y:bottom-((x.value-lo)/valueRange)*(bottom-top)}));
+  const dateLabel=date=>new Date(date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric",year:"numeric"});
+  const detail=document.createElement("p");detail.className="chart-selected-point hint";detail.setAttribute("role","status");detail.setAttribute("aria-live","polite");detail.textContent=t("selectChartPoint");
+  const pointDots=[];
+  const selectPoint=index=>{pointDots.forEach((dot,i)=>dot.setAttribute("r",i===index?"5":"3"));detail.textContent=dateLabel(data[index].date)+" · "+fmt(data[index].value,2)+" "+unit;};
+  const axis=document.createElementNS(ns,"path");axis.setAttribute("d",`M${left} ${top} V${bottom} H${right}`);axis.setAttribute("fill","none");axis.setAttribute("stroke","currentColor");axis.setAttribute("opacity",".3");svg.append(axis);
+  if(pts.length>1){const line=document.createElementNS(ns,"polyline");line.setAttribute("points",pts.map(point=>point.x+","+point.y).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","currentColor");line.setAttribute("stroke-width","1.8");line.setAttribute("stroke-linejoin","round");svg.append(line);}
+  pts.forEach((point,index)=>{const hit=document.createElementNS(ns,"circle");hit.setAttribute("cx",point.x);hit.setAttribute("cy",point.y);hit.setAttribute("r","11");hit.setAttribute("fill","transparent");hit.setAttribute("stroke","none");hit.setAttribute("tabindex","0");hit.setAttribute("role","button");hit.setAttribute("aria-label",data[index].date+": "+fmt(data[index].value,2)+" "+unit);hit.setAttribute("aria-pressed","false");hit.addEventListener("click",()=>{selectPoint(index);hit.setAttribute("aria-pressed","true");});hit.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectPoint(index);hit.setAttribute("aria-pressed","true");}});const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",point.x);dot.setAttribute("cy",point.y);dot.setAttribute("r","3");dot.setAttribute("fill","currentColor");pointDots.push(dot);svg.append(hit,dot);});
+  const maxLabel=document.createElementNS(ns,"text");maxLabel.setAttribute("x","3");maxLabel.setAttribute("y",String(top+4));maxLabel.setAttribute("font-size","10");maxLabel.textContent=fmt(hi,1);svg.append(maxLabel);
+  const minLabel=document.createElementNS(ns,"text");minLabel.setAttribute("x","3");minLabel.setAttribute("y",String(bottom+3));minLabel.setAttribute("font-size","10");minLabel.textContent=fmt(lo,1);svg.append(minLabel);
+  const labelEvery=Math.max(1,Math.ceil(data.length/(chartDensity==="all"?8:visibleCount/3)));
+  data.forEach((point,index)=>{if(index%labelEvery!==0&&index!==data.length-1)return;const tick=document.createElementNS(ns,"text");tick.setAttribute("x",String(pts[index].x));tick.setAttribute("y","160");tick.setAttribute("font-size","10");tick.setAttribute("text-anchor",index===0?"start":index===data.length-1?"end":"middle");tick.textContent=new Date(point.date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(tick);});
+  viewport.append(svg);toolbar.append(older,range,newer);host.append(toolbar,detail,viewport);
  const updateNavigation=()=>{const maxScroll=Math.max(0,viewport.scrollWidth-viewport.clientWidth),first=Math.min(data.length-1,Math.max(0,Math.floor(viewport.scrollLeft/spacing))),last=Math.min(data.length-1,first+Math.max(1,Math.ceil(viewport.clientWidth/spacing)));older.disabled=viewport.scrollLeft<=1;newer.disabled=viewport.scrollLeft>=maxScroll-1;range.textContent=dateLabel(data[first].date)+" – "+dateLabel(data[last].date);};
  older.addEventListener("click",()=>viewport.scrollBy({left:-Math.max(120,viewport.clientWidth*.8),behavior:"smooth"}));
  newer.addEventListener("click",()=>viewport.scrollBy({left:Math.max(120,viewport.clientWidth*.8),behavior:"smooth"}));
