@@ -78,7 +78,6 @@ export function validateFood(food) {
     if (hasNutritionalPackageBasis && p.nutritionBasis === "drained" && !(p.drainedWeight > 0)) throw new Error("Enter drained weight when nutrition values refer to drained contents.");
     if (p.portionsPerPackage != null && (!Number.isInteger(p.portionsPerPackage) || p.portionsPerPackage <= 0)) throw new Error("Number of portions must be a positive whole number.");
     if (p.portionWeight != null && !(p.portionWeight > 0)) throw new Error("Average portion weight must be positive.");
-    if (hasNutritionalPackageBasis && p.portionName && !(p.portionWeight > 0) && !(p.portionsPerPackage > 0 && p.drainedWeight > 0)) throw new Error("Enter an average portion weight or the number of portions and drained weight.");
     if (food.baseQuantity <= 0) throw new Error("Nutritional basis quantity must be positive.");
   }
   return food;
