@@ -135,8 +135,8 @@ $("food-unit").addEventListener("change",()=>{$("food-base").value=["g","ml"].in
 $("food-form").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("food-id").value||uid(),old=foods.find(x=>x.id===id);const food=validateFood({id,name:$("food-name").value.trim(),unit:$("food-unit").value,customUnit:$("food-custom-unit").value.trim(),baseQuantity:Number($("food-base").value),protein:numberOrNull($("food-protein").value),fat:numberOrNull($("food-fat").value),carbs:numberOrNull($("food-carbs").value),energy:numberOrNull($("food-energy").value),note:$("food-note").value.trim(),barcode:$("food-barcode").value.trim(),createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});if(old&&inventory.some(x=>x.foodId===id)&&(old.unit!==food.unit||old.customUnit!==food.customUnit))throw new Error(t("unitLocked"));await storeRequest(db,"foods","readwrite","put",food);resetFood();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
 $("food-cancel").addEventListener("click",resetFood);
 $("barcode-lookup").addEventListener("click",async()=>{
- const code=$("food-barcode").value.replace(/\\D/g,"");$("barcode-status").textContent="";
- if(!/^\\d{8,14}$/.test(code)){$("barcode-status").textContent=t("barcodeInvalid");return;}
+ const code=$("food-barcode").value.replace(/\D/g,"");$("barcode-status").textContent="";
+ if(!/^\d{8,14}$/.test(code)){$("barcode-status").textContent=t("barcodeInvalid");return;}
  $("barcode-lookup").disabled=true;$("barcode-status").textContent=t("barcodeSearching");
  try{
   const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,code");
@@ -209,7 +209,7 @@ $("reminder-save").addEventListener("click",async()=>{
  localStorage.setItem("nutrition-reminder",JSON.stringify(config));scheduleReminder();$("reminder-status").textContent=config.enabled?t("reminderSaved"):t("reminderDisabled");
 });
 $("reminder-snooze").addEventListener("click",()=>{
- if(!localStorage.getItem("nutrition-reminder")||Notification.permission!=="granted"){$("reminder-status").textContent=t("reminderPermissionNeeded");return;}
+ if(!localStorage.getItem("nutrition-reminder")||typeof Notification==="undefined"||Notification.permission!=="granted"){$("reminder-status").textContent=t("reminderPermissionNeeded");return;}
  if(reminderTimer)clearTimeout(reminderTimer);if(reminderSnoozeTimer)clearTimeout(reminderSnoozeTimer);
  reminderSnoozeTimer=setTimeout(()=>{showReminder();scheduleReminder();},30*60*1000);$("reminder-status").textContent=t("reminderSnoozed");
 });
