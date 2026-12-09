@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.4 — development patch (not yet released)
+
+- Clarify package-unit and portion-unit placeholders as examples (“For example, can” and “For example, fish”).
+- Localize both example hints for all four supported interface languages.
+- Keep the inputs genuinely empty; placeholders disappear naturally when the user types and are never saved as field values.
+- Refresh the offline service-worker cache and add regression coverage.
+
 ## v0.5.3 — development patch (not yet released)
 
 - Build the food-category selector from one canonical list of all 11 categories instead of relying on the static HTML options.
