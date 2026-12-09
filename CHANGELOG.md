@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.7 — development patch (not yet released)
+
+- Give the recipe ingredient food selector an explicit, responsive width so its “Select a food” prompt and food names remain readable.
+- Default new recipe ingredient quantities to **100** for grams or millilitres and **1** for piece, serving, and other discrete/custom units. Update the default when the selected food or unit changes, while preserving saved ingredient quantities when editing a recipe.
+- Refresh the offline service-worker cache and add regression coverage for selector sizing and unit-sensitive quantity defaults.
+
 ## v0.5.6 — development patch (not yet released)
 
 - Explicitly check for service-worker updates on app startup with HTTP cache bypass for the worker script.
