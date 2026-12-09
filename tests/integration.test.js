@@ -118,8 +118,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.5\.2/);
- assert.match(html,/id="app-version-header">v0\.5\.2/);
+ assert.match(html,/id="app-version">v0\.5\.3/);
+ assert.match(html,/id="app-version-header">v0\.5\.3/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -191,6 +191,22 @@ test("food categories are saved, legacy foods default to Other, and library supp
  assert.match(app,/byName\(a,b\)/);
  assert.match(app,/food-sort"\)\.addEventListener\("change",renderFoods\)/);
  for(const locale of Object.keys(messages)){
-  for(const key of ["foodCategory","sortFoods","sortName","sortCategory","category_fruits","category_other","category_vegetables"])assert.ok(messages[locale][key],locale+":"+key);
+  for(const key of ["foodCategory","sortFoods","sortName","sortCategory","category_vegetables","category_fruits","category_meat","category_fish-seafood","category_dairy","category_eggs","category_fats-oils","category_nuts-seeds","category_grains-legumes","category_prepared","category_other"])assert.ok(messages[locale][key],locale+":"+key);
  }
+});
+
+
+test("food category selector always builds the complete 11-category list for editing and all locales",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ const categories=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
+ assert.match(app,/function renderFoodCategoryOptions\\(\\)/);
+ assert.match(app,/select.replaceChildren\\(\\.\\.\\.FOOD_CATEGORIES.map/);
+ assert.match(app,/renderFoodCategoryOptions\\(\\);/);
+ assert.match(app,/function editFood\\(id\\)[\\s\\S]*?\\$\\("food-category"\\)\\.value=f.category\\|\\|"other"/);
+ assert.equal((app.match(/"category_(?:vegetables|fruits|meat|fish-seafood|dairy|eggs|fats-oils|nuts-seeds|grains-legumes|prepared|other)"/g)||[]).length,0);
+ assert.match(html,/id="food-category"/);
+ for(const locale of Object.keys(messages))for(const category of categories)assert.ok(messages[locale]["category_"+category],locale+":"+category);
+ assert.match(i18n,/category_fish-seafood/);
 });
