@@ -89,22 +89,14 @@ test("weight and nutrition charts expose readable axis and date labels",async()=
  assert.match(css,/\.weight-chart\{[^}]*max-height:320px\}/);
  assert.match(css,/\.weight-chart text\[font-size="22"\]\{font-size:22px\}/);
 });
-test("weight and nutrition charts expose working newer and older pagination",async()=>{
- const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.match(app,/function renderPagedChart\(/);
- assert.match(app,/newer\.disabled=page===0/);
- assert.match(app,/older\.disabled=end===0/);
- assert.match(app,/if\(!data\.length\)[\s\S]*?renderLineChart\(chart,data,label,unit\)/);
- assert.match(app,/pageSize=14/);
- assert.match(app,/renderPagedChart\(host,data,t\("weightTrend"\)/);
- assert.match(app,/analyticsChartOffsets\[key\]/);
- assert.match(html,/id="weight-add"/);
+test("weight and nutrition charts scroll horizontally through full history",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(app,/function renderScrollableChart\(/);assert.match(app,/host\.scrollLeft=oldScroll>0\?/);assert.match(app,/chartDensity==="all"/);assert.match(app,/renderScrollableChart\(host,data,t\("weightTrend"\)/);assert.match(app,/analyticsChartScrollPositions\[key\]/);assert.match(html,/id="chart-density"/);assert.match(html,/id="analytics-chart-density"/);assert.match(css,/\.chart-wrap\{[^}]*overflow-x:auto/);assert.doesNotMatch(app,/function renderPagedChart\(/);
 });
-test("navigation wraps into visible rows instead of horizontal scrolling",async()=>{
+test("navigation groups related sections and avoids an eight-item primary tab bar",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(html,/<nav class="tabs"/);
+ assert.match(html,/<nav class="tabs"/);assert.match(html,/id="library-subnav"/);assert.match(html,/id="progress-subnav"/);assert.match(html,/id="more-subnav"/);
  assert.match(css,/\.tabs\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(css,/\.tabs\{display:flex;gap:[^}]*overflow-x:auto/);
@@ -319,3 +311,6 @@ test("all destructive actions require two confirmations in every supported langu
 
 test("food pickers support name search and category filters in diary, inventory and recipes",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const id of ["entry-food-search","entry-food-category","inventory-food-search","inventory-food-category","recipe-food-search","recipe-food-category"])assert.match(html,new RegExp('id="'+id+'"'));assert.match(app,/function filteredFoods\(query="",category="all"\)/);assert.match(app,/nutrition-favourite-foods/);assert.match(app,/nutrition-recent-foods/);});
 test("analytics provides unified totals and daily averages with independent visibility preferences",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const key of ["protein","fat","carbs","energy"])assert.match(html,new RegExp('id="analytics-visible-'+key+'"'));assert.match(app,/nutrition-analytics-visibility/);assert.match(app,/nutrition-overview/);assert.match(app,/dailyAverage/);});
+
+test("Diary search filters recipe choices and keeps food and recipe groups separate",async()=>{const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(app,/matchingRecipes=recipes\.filter\(recipe=>!q\|\|recipe\.name\.toLocaleLowerCase\(locale\)\.includes\(q\)\)/);assert.match(app,/group\.label=t\("recipes"\)/);assert.match(app,/group\.label=t\("food"\)/);});
+test("secondary entry forms are collapsed until requested",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");assert.match(html,/id="recipe-form" class="form-grid" hidden/);assert.match(html,/id="inventory-form" class="form-grid" hidden/);assert.match(html,/id="weight-form" class="form-grid" hidden/);assert.match(html,/id="entry-advanced"[^>]*>/);});
