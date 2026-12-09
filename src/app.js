@@ -1,6 +1,7 @@
 import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,checkEnergy,scaleNutrients,sumKnown,dateKey,localDateTime,validateFood,validateEntry,validateRecipe,inventoryBalance,weightToKg,weightFromKg} from "./core.js";
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
+import {calculateRecipeNutrients} from "./recipes.js";
 const $=id=>document.getElementById(id), db=await openDatabase();
 let locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
@@ -45,11 +46,7 @@ function addRecipeIngredientRow(ingredient={}){
  const remove=actionButton(t("remove"),()=>row.remove());remove.setAttribute("aria-label",t("removeIngredient"));
  row.append(select,amount,remove);$("recipe-ingredients").append(row);
 }
-function recipeNutrients(recipe){
- const totals={protein:0,fat:0,carbs:0,energy:0};
- for(const ingredient of recipe.ingredients){const food=foods.find(f=>f.id===ingredient.foodId);if(!food)return Object.fromEntries(Object.keys(totals).map(k=>[k,null]));const scaled=scaleNutrients(food,ingredient.amount);for(const key of Object.keys(totals)){if(scaled[key]===null)return Object.fromEntries(Object.keys(totals).map(k=>[k,null]));totals[key]+=scaled[key];}}
- return Object.fromEntries(Object.entries(totals).map(([key,value])=>[key,value/recipe.servings]));
-}
+function recipeNutrients(recipe){return calculateRecipeNutrients(recipe,foods);}
 function renderRecipes(){
  const root=$("recipe-list");root.replaceChildren();if(!recipes.length){root.textContent=t("recipeEmpty");return;}
  for(const recipe of [...recipes].sort((a,b)=>a.name.localeCompare(b.name,locale))){
