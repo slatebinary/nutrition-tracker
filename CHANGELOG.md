@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 — development milestone (not yet released)
+
+- Added opt-in barcode lookup through Open Food Facts, with a review-before-save workflow and no automatic food import.
+- Added locally stored recipes, ingredient quantities, per-serving macro/energy calculations and diary logging.
+- Added IndexedDB schema v3 with a recipes store and backward-compatible restoration of v2 JSON backups.
+- Added configurable daily food/weight reminders, notification permission handling, and 30-minute snooze while the app is open.
+- Added recipe/barcode/reminder translations, offline precaching, and regression tests.
+
+Reminder delivery is best-effort while the PWA is open; reliable closed-app delivery requires a push service. Cloud synchronization remains a separate secured-backend milestone.
+
+
 ## v0.2.0 — development milestone (not yet released)
 
 - Moved language and appearance controls into a dedicated Settings section.
