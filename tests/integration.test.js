@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v18/);
+ assert.match(sw,/nutrition-tracker-shell-v19/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v18/);
+ assert.match(sw,/nutrition-tracker-shell-v19/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -118,8 +118,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.5\.7/);
- assert.match(html,/id="app-version-header">v0\.5\.7/);
+ assert.match(html,/id="app-version">v0\.5\.8/);
+ assert.match(html,/id="app-version-header">v0\.5\.8/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -250,4 +250,15 @@ test("recipe food selector has a usable width and ingredient defaults follow the
  assert.match(app,/unit\.addEventListener\("change",setDefaultAmount\)/);
  assert.match(css,/\.recipe-ingredient-row \.recipe-food-select\{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;\}/);
  assert.match(css,/\.recipe-ingredient-row \.recipe-food-select\{grid-column:1\/-1;\}/);
+});
+
+
+test("adding a food refreshes existing recipe ingredient dropdowns without losing selections",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/renderFoodOptions\(\);refreshRecipeIngredientOptions\(\);renderFoods\(\)/);
+ assert.match(app,/function refreshRecipeIngredientOptions\(\)/);
+ assert.match(app,/row\.querySelector\("\.recipe-food-select"\),unit=row\.querySelector\("\.recipe-unit-select"\),selectedFoodId=select\.value,selectedUnit=unit\.value/);
+ assert.match(app,/foods\.some\(food=>food\.id===selectedFoodId\)\?selectedFoodId:""/);
+ assert.match(app,/populateQuantityUnits\(unit,food,selectedUnit\)/);
+ assert.match(app,/unit\.className="recipe-unit-select"/);
 });
