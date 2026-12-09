@@ -79,3 +79,12 @@ const weightAddMessages={
  fr:{addWeight:"Ajouter une mesure"}
 };
 for(const [locale,extra] of Object.entries(weightAddMessages))Object.assign(messages[locale],extra);
+
+
+const energyUnitMessages={
+ "en-US":{declaredEnergy:"Declared energy",energyUnit:"Energy unit",energyGraphUnit:"Energy graph unit"},
+ "en-GB":{declaredEnergy:"Declared energy",energyUnit:"Energy unit",energyGraphUnit:"Energy graph unit"},
+ es:{declaredEnergy:"Energía declarada",energyUnit:"Unidad de energía",energyGraphUnit:"Unidad de energía del gráfico"},
+ fr:{declaredEnergy:"Énergie déclarée",energyUnit:"Unité d’énergie",energyGraphUnit:"Unité d’énergie du graphique"}
+};
+for(const [locale,extra] of Object.entries(energyUnitMessages))Object.assign(messages[locale],extra);
