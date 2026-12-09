@@ -119,7 +119,7 @@ test("System language preference falls back to English US for unsupported locale
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
  assert.match(html,/id="app-version">v0\.7\.2/);
- assert.match(html,/id="app-version-header">v0\.7\.1/);
+ assert.match(html,/id="app-version-header">v0\.7\.2/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
