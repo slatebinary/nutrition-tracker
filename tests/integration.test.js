@@ -82,8 +82,8 @@ test("weight and nutrition charts use compact graphics with explicit older/newer
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(app,/const older=document\.createElement\("button"\)/);assert.match(app,/const newer=document\.createElement\("button"\)/);
  assert.match(app,/viewport\.scrollBy\(\{left:-Math\.max/);assert.match(app,/viewport\.scrollBy\(\{left:Math\.max/);
- assert.match(app,/svg\.setAttribute\("height",String\(height\)\)/);assert.match(app,/height=164/);
- assert.match(app,/font-size","10"/);assert.match(css,/\.weight-chart\{[^}]*height:164px/);
+ assert.match(app,/svg\.setAttribute\("height",String\(height\)\)/);assert.match(app,/height=174/);
+ assert.match(app,/font-size","10"/);assert.match(css,/\.weight-chart\{[^}]*height:174px/);
 });
 test("weight and nutrition charts scroll horizontally through full history",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
