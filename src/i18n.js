@@ -12,4 +12,12 @@ es:{transactionHistory:"Historial de movimientos",customUnit:"Nombre de la unida
 fr:{transactionHistory:"Historique des mouvements",customUnit:"Nom de l’unité personnalisée",consumption:"Consommation",reversal:"Annulation",chartNeedsTwo:"Ajoutez au moins deux mesures pour afficher la tendance.",weightTrend:"Évolution du poids",restoreWarning:"La restauration remplace toutes les données actuelles. Exportez une sauvegarde avant de continuer. Continuer ?",dataDescription:"Vos données sont stockées sur cet appareil. Exportez régulièrement une sauvegarde.",privacyNote:"Sans compte, analyse ni base alimentaire distante. Conservez une copie indépendante.",foodInUse:"Cet aliment est utilisé dans le journal ou le stock et ne peut pas être supprimé.",invalidEntry:"Saisissez une quantité, une date et une heure valides.",invalidWeight:"Saisissez un poids et une date valides.",invalidInventory:"Saisissez un aliment, une quantité non nulle et une date.",theme:"Thème",system:"Système",light:"Clair",dark:"Sombre",weightLb:"Poids (lb)"}
 };
 for(const [locale,extra] of Object.entries(extraMessages))Object.assign(messages[locale],extra);
+
+const exportMessages={
+"en-US":{csvDone:"CSV exported.",csvWeight:"Export weight CSV",csvInventory:"Export inventory CSV"},
+"en-GB":{csvDone:"CSV exported.",csvWeight:"Export weight CSV",csvInventory:"Export inventory CSV"},
+es:{csvDone:"CSV exportado.",csvWeight:"Exportar peso CSV",csvInventory:"Exportar inventario CSV"},
+fr:{csvDone:"CSV exporté.",csvWeight:"Exporter le poids CSV",csvInventory:"Exporter le stock CSV"}
+};
+for(const [locale,extra] of Object.entries(exportMessages))Object.assign(messages[locale],extra);
 export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l.startsWith("es"))return"es";if(l.startsWith("fr"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";return"en-US";}
