@@ -145,7 +145,7 @@ function renderScrollableChart(host,data,label,unit,priorScroll=null){
  const wasInitialized=host.dataset.chartInitialized==="true",hasPending=host.dataset.pendingScroll!==undefined,hasPriorScroll=priorScroll!==null&&priorScroll!==undefined||wasInitialized||hasPending,oldScroll=priorScroll??(hasPending?Number(host.dataset.pendingScroll):host.querySelector(".chart-scroll")?.scrollLeft??0);
  host.replaceChildren();host.classList.add("chart-container");
  if(!data.length){host.textContent=t("noAnalyticsData");host.dataset.chartInitialized="false";return;}
- const visibleCount=chartDensity==="all"?Math.max(1,data.length):Math.max(1,Number(chartDensity)||12),spacing=280/visibleCount,width=Math.max(320,56+(data.length-1)*spacing),height=164;
+ const visibleCount=chartDensity==="all"?Math.max(1,data.length):Math.max(1,Number(chartDensity)||12),spacing=(host.clientWidth||320)/visibleCount,width=Math.max(host.clientWidth||320,56+(data.length-1)*spacing),height=164;
  const toolbar=document.createElement("div");toolbar.className="chart-navigation";
  const older=document.createElement("button");older.type="button";older.className="secondary";older.textContent=t("older");
  const range=document.createElement("span");range.className="chart-date-range";range.setAttribute("aria-live","polite");
@@ -158,6 +158,7 @@ function renderScrollableChart(host,data,label,unit,priorScroll=null){
  const axis=document.createElementNS(ns,"path");axis.setAttribute("d",`M${left} ${top} V${bottom} H${right}`);axis.setAttribute("fill","none");axis.setAttribute("stroke","currentColor");axis.setAttribute("opacity",".3");svg.append(axis);
  if(pts.length>1){const line=document.createElementNS(ns,"polyline");line.setAttribute("points",pts.map(point=>point.x+","+point.y).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","currentColor");line.setAttribute("stroke-width","1.8");line.setAttribute("stroke-linejoin","round");svg.append(line);}
  pts.forEach((point,index)=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",point.x);dot.setAttribute("cy",point.y);dot.setAttribute("r","2.7");dot.setAttribute("fill","currentColor");dot.setAttribute("tabindex","0");dot.setAttribute("aria-label",data[index].date+": "+fmt(data[index].value,2)+" "+unit);const title=document.createElementNS(ns,"title");title.textContent=data[index].date+": "+fmt(data[index].value,2)+" "+unit;dot.append(title);svg.append(dot);});
+ const pointSpacing=data.length>1?(right-left)/(data.length-1):spacing;
  const maxLabel=document.createElementNS(ns,"text");maxLabel.setAttribute("x","3");maxLabel.setAttribute("y",String(top+4));maxLabel.setAttribute("font-size","10");maxLabel.textContent=fmt(hi,1);svg.append(maxLabel);
  const minLabel=document.createElementNS(ns,"text");minLabel.setAttribute("x","3");minLabel.setAttribute("y",String(bottom+3));minLabel.setAttribute("font-size","10");minLabel.textContent=fmt(lo,1);svg.append(minLabel);
  const labelEvery=Math.max(1,Math.ceil(data.length/(chartDensity==="all"?8:visibleCount/3)));
@@ -168,7 +169,7 @@ function renderScrollableChart(host,data,label,unit,priorScroll=null){
  older.addEventListener("click",()=>viewport.scrollBy({left:-Math.max(120,viewport.clientWidth*.8),behavior:"smooth"}));
  newer.addEventListener("click",()=>viewport.scrollBy({left:Math.max(120,viewport.clientWidth*.8),behavior:"smooth"}));
  viewport.addEventListener("scroll",updateNavigation,{passive:true});
- if(viewport.clientWidth>0){viewport.scrollLeft=hasPriorScroll?Math.min(oldScroll,Math.max(0,viewport.scrollWidth-viewport.clientWidth)):viewport.scrollWidth;host.dataset.chartInitialized="true";delete host.dataset.pendingScroll;}else{host.dataset.chartInitialized="false";if(wasInitialized||hasPending||priorScroll!==null&&priorScroll!==undefined)host.dataset.pendingScroll=String(oldScroll);}
+ if(viewport.clientWidth>0){viewport.scrollLeft=hasPriorScroll?Math.min(oldScroll,Math.max(0,viewport.scrollWidth-viewport.clientWidth)):viewport.scrollWidth;host.dataset.chartInitialized="true";viewport.dataset.chartInitialized="true";delete host.dataset.pendingScroll;}else{host.dataset.chartInitialized="false";viewport.dataset.chartInitialized="false";if(wasInitialized||hasPending||priorScroll!==null&&priorScroll!==undefined)host.dataset.pendingScroll=String(oldScroll);}
  updateNavigation();
 }
 let weightChartScrollPosition=null;
@@ -229,7 +230,7 @@ $("inventory-form").addEventListener("submit",async e=>{e.preventDefault();const
 $("weight-time").value=localDateTime();
 $("weight-cancel").addEventListener("click",()=>resetWeight(true));
 $("weight-add").addEventListener("click",()=>{resetWeight(false);$("weight-form").hidden=false;$("weight-add").hidden=true;$("weight-form").scrollIntoView({behavior:"smooth",block:"start"});$("weight-value").focus({preventScroll:true});});
-$("weight-range").addEventListener("change",e=>{weightRange=e.target.value;weightChartScrollPosition=null;$("weight-chart").dataset.chartInitialized="false";localStorage.setItem("nutrition-weight-range",weightRange);renderWeights();});
+$("weight-range").addEventListener("change",e=>{weightRange=e.target.value;weightChartScrollPosition=null;$("weight-chart").dataset.chartInitialized="false";$("weight-chart").querySelector(".chart-scroll")?.setAttribute("data-chart-initialized","false");localStorage.setItem("nutrition-weight-range",weightRange);renderWeights();});
 $("weight-history-limit").addEventListener("change",e=>{weightHistoryLimit=e.target.value;localStorage.setItem("nutrition-weight-history-limit",weightHistoryLimit);renderWeights();});
 for(const id of ["entry-food-category","inventory-food-category","recipe-food-category"])populateFoodCategoryFilter($(id));
 for(const id of ["entry-food-search","inventory-food-search"])$(id).addEventListener("input",renderFoodOptions);
