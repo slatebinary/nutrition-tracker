@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.6";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.7";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",weightChartOffset=0,analyticsChartOffsets={},energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
@@ -52,12 +52,17 @@ function editFood(id){const f=foods.find(x=>x.id===id);if(!f)return;showFoodForm
 function resetFood(){$("food-form").reset();$("food-id").value="";$("food-category").value="other";$("food-base").value="100";$("food-energy-unit").value="kcal";$("food-nutrition-basis").value="net";$("food-package-name").value="";$("food-portion-name").value="";$("custom-unit-wrap").hidden=true;$("food-cancel").hidden=true;showFoodForm(false);}
 function addRecipeIngredientRow(ingredient={}){
  const row=document.createElement("div");row.className="recipe-ingredient-row";
- const select=document.createElement("select");select.setAttribute("aria-label",t("food"));select.required=true;
+ const select=document.createElement("select");select.className="recipe-food-select";select.setAttribute("aria-label",t("food"));select.required=true;
  const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");select.append(blank);
  for(const food of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
  select.value=ingredient.foodId??"";
- const amount=document.createElement("input");amount.type="text";amount.inputMode="decimal";amount.pattern="(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})";amount.maxLength=12;amount.value=ingredient.amount??"100";amount.required=true;amount.setAttribute("aria-label",t("amount"));amount.addEventListener("input",()=>constrainDecimalInput(amount));
- const unit=document.createElement("select");unit.setAttribute("aria-label",t("unit"));const syncUnits=()=>{const food=foods.find(f=>f.id===select.value);if(food)populateQuantityUnits(unit,food,ingredient.unit);else unit.replaceChildren();};select.addEventListener("change",syncUnits);syncUnits();
+ const amount=document.createElement("input");amount.type="text";amount.inputMode="decimal";amount.pattern="(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})";amount.maxLength=12;amount.value=ingredient.amount??"1";amount.required=true;amount.setAttribute("aria-label",t("amount"));amount.addEventListener("input",()=>constrainDecimalInput(amount));
+ const unit=document.createElement("select");unit.setAttribute("aria-label",t("unit"));
+ const setDefaultAmount=()=>{amount.value=["g","ml"].includes(unit.value)?"100":"1";};
+ const syncUnits=()=>{const food=foods.find(f=>f.id===select.value);if(food)populateQuantityUnits(unit,food,ingredient.unit);else unit.replaceChildren();};
+ select.addEventListener("change",()=>{syncUnits();setDefaultAmount();});
+ unit.addEventListener("change",setDefaultAmount);
+ syncUnits();if(ingredient.amount==null)setDefaultAmount();
  const remove=actionButton(t("remove"),()=>row.remove());remove.setAttribute("aria-label",t("removeIngredient"));
  row.append(select,amount,unit,remove);$("recipe-ingredients").append(row);
 }
