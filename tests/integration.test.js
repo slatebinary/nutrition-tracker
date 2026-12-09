@@ -268,7 +268,7 @@ test("saved foods can be duplicated into independent editable food records",asyn
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(app,/actionButton\(t\("duplicateFood"\),\(\)=>duplicateFood\(f\.id\)\)/);
- assert.match(app,/function duplicateFood\(id\)[\s\S]*?editFood\(id\);\$\("food-id"\)\.value="";\$\("food-name"\)\.value=f\.name\+" \("\+t\("copySuffix"\)\+"\)"/);
+ assert.ok(app.includes('function duplicateFood(id){const f=foods.find(item=>item.id===id);if(!f)return;editFood(id);$("food-id").value="";$("food-name").value=f.name+" ("+t("copySuffix")+")";$("food-name").focus();}'));
  assert.match(app,/const id=\$\("food-id"\)\.value\|\|uid\(\)/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].duplicateFood,locale);assert.ok(messages[locale].copySuffix,locale);}
  assert.match(i18n,/foodDuplicateMessages/);
