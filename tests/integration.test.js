@@ -30,11 +30,27 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v4/);
+ assert.match(sw,/nutrition-tracker-shell-v5/);
  assert.match(sw,/\.\/src\/analytics\.js/);
+ assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
 });
 test("settings and analytics panels have independent navigation targets",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  for(const id of ["settings","analytics","weight-cancel","weight-id","weight-range","weight-history-limit","analytics-range"])assert.match(html,new RegExp('id="'+id+'"'));
+});
+
+test("recipe module and Open Food Facts lookup are included in the offline app shell",async()=>{
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(sw,/nutrition-tracker-shell-v5/);
+ assert.match(sw,/\.\/src\/recipes\.js/);
+ await readFile(new URL("../src/recipes.js",import.meta.url));
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/world\.openfoodfacts\.org\/api\/v2\/product/);
+});
+test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
+ const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
+ assert.match(core,/DB_VERSION = 3/);
+ assert.match(core,/create\("recipes"/);
+ assert.match(core,/p\.schemaVersion===2/);
 });
