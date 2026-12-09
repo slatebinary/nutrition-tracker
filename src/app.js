@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.5";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.6";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",weightChartOffset=0,analyticsChartOffsets={},energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
@@ -236,4 +236,4 @@ $("reminder-snooze").addEventListener("click",()=>{
 });
 $("theme").addEventListener("change",applyTheme);$("weight-unit").addEventListener("change",e=>{const previous=weightUnit,entered=Number($("weight-value").value);if($("weight-value").value&&Number.isFinite(entered)&&entered>0){const kg=weightToKg(entered,previous);weightUnit=e.target.value;$("weight-value").value=weightFromKg(kg,weightUnit);}else weightUnit=e.target.value;localStorage.setItem("nutrition-weight-unit",weightUnit);$("weight-value-label").textContent=weightUnit==="lb"?t("weightLb"):t("weightKg");renderWeights();});
 weightRange=localStorage.getItem("nutrition-weight-range")||"90";weightHistoryLimit=localStorage.getItem("nutrition-weight-history-limit")||"20";analyticsRange=localStorage.getItem("nutrition-analytics-range")||"30";$("weight-range").value=weightRange;$("weight-history-limit").value=weightHistoryLimit;$("analytics-range").value=analyticsRange;$("analytics-energy-unit").value=energyGraphUnit;applyLocale();applyTheme();loadReminder();await refresh();resetRecipe();$("entry-time").value=localDateTime();scheduleReminder();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker"in navigator){const hadController=!!navigator.serviceWorker.controller;let reloadingForUpdate=false;if(hadController)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloadingForUpdate)return;reloadingForUpdate=true;window.location.reload();});window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch{}});}
