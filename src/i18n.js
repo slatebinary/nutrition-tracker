@@ -53,3 +53,12 @@ const settingsSectionMessages={
 for(const [locale,extra] of Object.entries(settingsSectionMessages))Object.assign(messages[locale],extra);
 
 export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l.startsWith("es"))return"es";if(l.startsWith("fr"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";return"en-US";}
+
+
+const recipeHelpMessages={
+ "en-US":{recipeUnitsHint:"Enter each ingredient amount using the unit shown beside the food name. For example, if the food is listed in grams, enter grams."},
+ "en-GB":{recipeUnitsHint:"Enter each ingredient amount using the unit shown beside the food name. For example, if the food is listed in grams, enter grams."},
+ es:{recipeUnitsHint:"Introduce cada cantidad usando la unidad que aparece junto al alimento. Por ejemplo, si aparece en gramos, introduce gramos."},
+ fr:{recipeUnitsHint:"Saisissez chaque quantité avec l’unité affichée à côté de l’aliment. Par exemple, si l’aliment est indiqué en grammes, saisissez des grammes."}
+};
+for(const [locale,extra] of Object.entries(recipeHelpMessages))Object.assign(messages[locale],extra);
