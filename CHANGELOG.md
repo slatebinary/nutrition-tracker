@@ -3,7 +3,7 @@
 ## v0.4.0 — development milestone (not yet released)
 
 - Kept the application strictly local: removed barcode lookup controls and all Open Food Facts requests. No cloud synchronization is implemented.
-- Improved weight editing: selecting Edit now scrolls the measurement form into view, focuses the value field and clearly switches the form into update/cancel mode.
+- Improved weight editing: selecting Edit now scrolls the measurement form into view, focuses the value field and clearly switches the form into update/cancel mode. The selected kg/lb unit remains consistent when editing or resetting the form.
 - Improved weight and nutrition trend charts with visible date endpoints and accessible chart titles.
 - Added plain-language recipe ingredient-unit guidance in English, Spanish and French.
 - Retained separate protein, fat, carbohydrate and recorded-energy charts with period selection and known-data summaries.
