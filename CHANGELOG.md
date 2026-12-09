@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.0 — development milestone (not yet released)
+
+- Moved language and appearance controls into a dedicated Settings section.
+- Added separate daily trend charts for protein, fat, carbohydrates and recorded energy, with selectable periods.
+- Added known-data averages and recorded-day counts without treating missing values as zero.
+- Reworked Weight with an explicit edit/cancel state, measurement history limits, selectable chart ranges and summary statistics.
+- Added responsive layouts, localized labels, offline precaching and automated analytics tests.
+
+This milestone does not yet include barcode lookup, recipes, reminders or cloud synchronization. Those remain planned subsystems.
+
+
 ## v0.1.0 — initial release candidate
 
 - Added an offline-first installable PWA shell with versioned service-worker caching.
