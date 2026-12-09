@@ -65,3 +65,9 @@ test("gross-only package information remains optional and does not change legacy
  assert.deepEqual(foodQuantityUnits(food),[{value:"piece",label:"piece"}]);
  assert.equal(foodQuantityInBasis(food,2,"piece"),2);
 });
+
+test("recipe calculations convert package and portion units into the nutritional basis",()=>{
+ const foods=[{id:"sardines",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish"}}];
+ const recipe={servings:1,ingredients:[{foodId:"sardines",amount:2,unit:"fish"}]};
+ assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:8.4,fat:3.5,carbs:0,energy:66.5});
+});
