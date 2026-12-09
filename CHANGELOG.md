@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.12 — development patch (not yet released)
+
+- Add saved recipes directly to the Diary food selector in a separate Recipes group; selecting one uses its current per-serving nutrient calculation without requiring a duplicate food-library record.
+- Log and edit recipe diary entries using stable recipe identifiers and immutable nutrient snapshots; retain compatibility with earlier diary entries that referenced generated recipe food records.
+- Disable inventory deduction for recipe servings because a serving is not a stock item; ingredient stock tracking remains separate.
+- Keep generated legacy recipe records out of ordinary food and inventory lists, and refresh the offline cache.
+- Add regression coverage for recipe selection, diary saving/editing, legacy entries and serving snapshots.
+
 ## v0.5.11 — development patch (not yet released)
 
 - Make every saved recipe available as a selectable item in the diary food list as soon as the recipe is saved; keep its calculated per-serving nutrients synchronized when the recipe is edited.
