@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg} from "../src/core.js";
+import {aggregateDaily,summarize} from "../src/analytics.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
@@ -11,3 +12,19 @@ test("diary validation requires positive amount and complete snapshot shape",()=
 test("inventory balance is the sum of ledger deltas",()=>{assert.equal(inventoryBalance([{foodId:"x",delta:4},{foodId:"x",delta:-1},{foodId:"y",delta:8}],"x"),3);});
 
 test("weight values convert to canonical kilograms and back",()=>{const kg=weightToKg(220.46226218,"lb");assert.ok(Math.abs(kg-100)<1e-8);assert.ok(Math.abs(weightFromKg(kg,"lb")-220.46226218)<1e-8);assert.equal(weightToKg(0,"kg"),null);});
+
+test("daily analytics aggregate only known nutrients and preserve unknown days",()=>{
+ const days=aggregateDaily([
+  {date:"2026-12-01",nutrients:{protein:10,fat:null,carbs:4,energy:80}},
+  {date:"2026-12-01",nutrients:{protein:5,fat:2,carbs:null,energy:null}},
+  {date:"2026-12-02",nutrients:{protein:null,fat:null,carbs:null,energy:null}}
+ ]);
+ assert.deepEqual(days,[
+  {date:"2026-12-01",protein:15,fat:2,carbs:4,energy:80},
+  {date:"2026-12-02",protein:null,fat:null,carbs:null,energy:null}
+ ]);
+});
+test("analytics summary calculates count, mean, median and extrema",()=>{
+ assert.deepEqual(summarize([1,2,3,4]),{count:4,average:2.5,median:2.5,min:1,max:4});
+ assert.deepEqual(summarize([null,NaN]),{count:0,average:null,median:null,min:null,max:null});
+});
