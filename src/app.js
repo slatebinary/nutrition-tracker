@@ -58,7 +58,7 @@ function refreshRecipeIngredientOptions(){
  for(const row of $("recipe-ingredients").querySelectorAll(".recipe-ingredient-row")){
   const select=row.querySelector(".recipe-food-select"),unit=row.querySelector(".recipe-unit-select"),selectedFoodId=select.value,selectedUnit=unit.value;
   const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");select.replaceChildren(blank);
-  for(const food of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
+  for(const food of foods.filter(item=>item.sourceType!=="recipe").sort((a,b)=>a.name.localeCompare(b.name,locale))){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
   select.value=foods.some(food=>food.id===selectedFoodId)?selectedFoodId:"";
   const food=foods.find(item=>item.id===select.value);if(food)populateQuantityUnits(unit,food,selectedUnit);else unit.replaceChildren();
  }
@@ -67,7 +67,7 @@ function addRecipeIngredientRow(ingredient={}){
  const row=document.createElement("div");row.className="recipe-ingredient-row";
  const select=document.createElement("select");select.className="recipe-food-select";select.setAttribute("aria-label",t("food"));select.required=true;
  const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");select.append(blank);
- for(const food of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
+ for(const food of foods.filter(item=>item.sourceType!=="recipe").sort((a,b)=>a.name.localeCompare(b.name,locale))){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
  select.value=ingredient.foodId??"";
  const amount=document.createElement("input");amount.type="text";amount.inputMode="decimal";amount.pattern="(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})";amount.maxLength=12;amount.value=ingredient.amount??"1";amount.required=true;amount.setAttribute("aria-label",t("amount"));amount.addEventListener("input",()=>constrainDecimalInput(amount));
  const unit=document.createElement("select");unit.className="recipe-unit-select";unit.setAttribute("aria-label",t("unit"));
