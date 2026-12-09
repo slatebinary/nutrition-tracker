@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.0 — development milestone (not yet released)
+
+- Reorganize navigation into four primary areas: Diary, Library, Progress and More, with contextual sub-navigation for related sections.
+- Reduce visual density with collapsed recipe, inventory and weight-entry forms, plus a compact Diary form whose less-frequent fields are grouped under More details.
+- Make Diary food search filter both ordinary foods and saved recipes; retain separate Food and Recipe groups so large recipe collections remain searchable.
+- Replace chart pagination with horizontally scrollable full-history charts. Charts open at the newest edge, support touch swiping on mobile, retain scroll position on redraw, and use a shared density preference (4, 8, 12, 26, 52 or All points visible).
+- Keep chart range selection, metric visibility, stored nutrition data and existing diary records intact; localize the new interface and add regression coverage.
+
+
 ## v0.6.0 — development milestone (not yet released)
 
 - Add searchable food pickers with category filtering for the Diary, Inventory and recipe ingredient editor; favourite foods are prioritised and recently logged foods are surfaced near the top.
