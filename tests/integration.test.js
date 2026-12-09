@@ -40,13 +40,18 @@ test("settings and analytics panels have independent navigation targets",async()
  for(const id of ["settings","analytics","weight-cancel","weight-id","weight-range","weight-history-limit","analytics-range"])assert.match(html,new RegExp('id="'+id+'"'));
 });
 
-test("recipe module and Open Food Facts lookup are included in the offline app shell",async()=>{
+test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v5/);
+ assert.match(sw,/nutrition-tracker-shell-v6/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/world\.openfoodfacts\.org\/api\/v2\/product/);
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.doesNotMatch(app,/world\.openfoodfacts\.org/);
+ assert.doesNotMatch(app,/barcode-lookup/);
+ assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
+ assert.match(app,/scheduleReminder/);
+ assert.match(app,/showNotification/);
 });
 test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
  const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
