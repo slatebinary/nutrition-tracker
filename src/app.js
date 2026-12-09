@@ -18,6 +18,7 @@ function applyLocale(){
  $("food-submit").textContent=t("foodSave");$("weight-submit").textContent=t("saveWeight");$("inventory-submit").textContent=t("saveTransaction");
  for(const [id,key] of [["inventory-kind","transaction"],["entry-meal","meal"]]){const el=$(id);for(const option of el.options){const k=option.value;option.textContent=t(k)||t(key);}}
  for(const id of ["food-unit"]){const el=$(id);for(const option of el.options)option.textContent=unitName(option.value);}
+ for(const [id,keys] of [["weight-range",{"30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["analytics-range",{"7":"range7","30":"range30","90":"range90","365":"range365","all":"rangeAll"}],["weight-history-limit",{"10":"last10","20":"last20","50":"last50","all":"allRecords"}]]){const el=$(id);for(const option of el.options)option.textContent=t(keys[option.value]||option.value);}
 }
 async function refresh(){const d=await readAll(db);foods=d.foods;entries=d.entries;weights=d.weights;inventory=d.inventory;renderFoodOptions();renderFoods();renderEntries();renderInventory();renderWeights();renderAnalytics();}
 function fillFoodSelect(id){const el=$(id),prior=el.value;el.replaceChildren();const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");el.append(blank);for(const f of [...foods].sort((a,b)=>a.name.localeCompare(b.name,locale))){const o=document.createElement("option");o.value=f.id;o.textContent=f.name+" ("+unitName(f.unit,f.customUnit)+")";el.append(o);}if(foods.some(f=>f.id===prior))el.value=prior;}
