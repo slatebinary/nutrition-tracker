@@ -71,3 +71,11 @@ const chartNavigationMessages={
  fr:{newer:"Plus récents",older:"Plus anciens"}
 };
 for(const [locale,extra] of Object.entries(chartNavigationMessages))Object.assign(messages[locale],extra);
+
+const weightAddMessages={
+ "en-US":{addWeight:"Add measurement"},
+ "en-GB":{addWeight:"Add measurement"},
+ es:{addWeight:"Añadir medición"},
+ fr:{addWeight:"Ajouter une mesure"}
+};
+for(const [locale,extra] of Object.entries(weightAddMessages))Object.assign(messages[locale],extra);
