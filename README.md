@@ -1,29 +1,33 @@
 # Nutrition Tracker
 
-An offline-first, privacy-oriented nutrition and weight diary PWA. This is an independent application; it does not share a codebase or data store with Fasting Tracker.
+An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-## Included in the first release
+## Main features
 
-- **Food library:** reusable food definitions with independently optional protein, fat, carbohydrate and declared-energy values.
-- **Barcode lookup:** optional barcode lookup through Open Food Facts. The lookup sends the barcode to that public service; returned nutrition values can be reviewed before saving.
-- **Flexible serving basis:** per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported (for example, 0.5 can or 1.25 pieces).
-- **Food diary:** dated and timed entries, meal labels, per-entry notes, editing and deletion.
-- **Recipes:** locally stored recipes with ingredient quantities, per-serving nutrient calculations and one-tap diary logging. Foods referenced by recipes cannot be deleted or have their units changed until the recipe is updated or removed. Missing ingredient nutrients remain unknown.
-- **Reminders:** optional daily local notifications for food logging or weight recording. Delivery is best-effort while the PWA is open; it is not guaranteed after the browser is closed.
-- **Historical snapshots:** diary entries preserve the nutrient values used at logging time. Editing a food later does not rewrite previous entries.
+- **Food library:** define foods once and reuse them. Protein, fat, carbohydrate and declared energy are independently optional.
+- **Flexible quantities:** enter nutrition per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported.
+- **Food diary:** dated and timed entries, meal labels, notes, editing and deletion.
+- **Recipes:** save recipes using foods already in the library. Ingredient amounts use the unit displayed beside each food. The app calculates known nutrients per serving and can add a serving to the diary.
+- **Weight tracking:** add, edit and delete measurements; add notes; view a trend chart, latest value, change, average, minimum, maximum and history. Values are stored in kilograms and can be displayed in kg or lb.
+- **Advanced analytics:** separate trend charts for protein, fat, carbohydrates and recorded energy. Select 7 days, 30 days, 3 months, 6 months, 1 year or all time. Summaries include average, median, minimum, maximum and recorded-day count.
+- **Reminders:** optional local daily reminder for food logging or weight recording, with a 30-minute snooze. Delivery is best-effort while the application is open and is not guaranteed if the browser or operating system suspends it.
+- **Inventory:** purchases, adjustments, waste and optional diary-linked consumption deductions. Corrections are appended rather than silently rewriting history.
+- **Historical snapshots:** diary entries preserve the nutrient values used when they were recorded. Editing a food later does not rewrite previous entries.
 - **Energy plausibility check:** compares declared kcal with the 4/9/4 macro estimate only when all three macros are known. It never replaces declared energy.
-- **Inventory ledger:** purchases, signed adjustments, waste and optional diary-linked consumption deductions. Corrections are appended as ledger events rather than silently rewriting history.
-- **Weight records:** multiple editable measurements, notes, selectable chart/history ranges, summary statistics, and kg/lb display. Values are stored canonically in kilograms.
-- **Advanced analytics:** separate daily trend charts and known-data summaries for protein, fat, carbohydrates and declared energy, with selectable reporting periods.
-- **Daily totals:** sums only known nutrient values. Unknown values remain unknown; they are not treated as zero.
-- **Data portability:** SHA-256-verified JSON backup and restore, plus separate diary, weight and inventory CSV exports.
-- **Localization:** English (US), English (UK), Spanish and French. Browser language is detected initially; the manual selection is saved. Food names and notes are never translated.
-- **Settings:** language and system/light/dark appearance are configured in a dedicated section.
-- **Offline PWA:** installable shell, IndexedDB persistence and versioned service-worker cache.
+- **Data portability:** SHA-256-verified JSON backup and restore, plus diary, weight and inventory CSV exports.
+- **Localization:** English (US), English (UK), Spanish and French. The interface detects the browser language initially; a manual choice is saved. Food names and notes are not translated.
+- **Settings:** language and appearance are separate sections. Appearance supports system, light and dark modes.
+- **Offline PWA:** installable application shell with IndexedDB persistence and versioned service-worker caching.
+
+## Deliberate scope limits
+
+- **No barcode lookup.** Foods are entered manually.
+- **No cloud synchronization.** All records stay in the browser's local database on the current device.
+- No account, remote food catalogue, advertising or analytics service is used by the application.
 
 ## Nutrient data model
 
-Each nutrient field is optional and stored independently. A blank value means *unknown*; a recorded 0 means zero. The app does not infer energy from an incomplete macro set.
+Each nutrient field is optional and stored independently. A blank value means *unknown*; a recorded 0 means zero. Unknown values are never silently treated as zero.
 
 The approximate macro estimate is:
 
@@ -35,19 +39,18 @@ Nutrient values are entered per the food's defined basis quantity. Use 100 for g
 
 ## Data storage and privacy
 
-- Records are stored in the browser's IndexedDB on the current device.
-- No account, analytics or advertising is built in. Barcode lookup is an explicit user action that sends the entered barcode to Open Food Facts; food records remain local.
-- Daily reminders use browser notifications and timers while the PWA is open. Browser suspension or closing the app can prevent delivery; reliable closed-app reminders require a push service.
-- Clearing browser/site data can erase records. Export backups and keep a separate copy.
+- Records are stored in IndexedDB in this browser on this device.
+- Clearing browser/site data can erase records. Export backups regularly and keep a separate copy.
 - Restoring a backup replaces the current local dataset after confirmation.
 - JSON backups include a SHA-256 integrity checksum. A checksum detects accidental modification; it is not encryption.
+- Reminders use browser notifications and timers. Browser suspension or closing the app can prevent delivery.
 
 ## Run locally
 
 Requires Node.js 20 or newer for the test suite. Serve the repository root over localhost; opening the HTML file directly does not enable service-worker installation.
 
-    npm test
     npm run check
+    npm test
 
 For example, with Python installed:
 
@@ -59,7 +62,7 @@ Then open http://localhost:8000.
 
 1. Open the repository's **Settings → Pages**.
 2. Select **Deploy from a branch**.
-3. Choose main and the root folder, then save.
+3. Choose `main` and the root folder, then save.
 4. Open the Pages URL over HTTPS. The service worker and install prompt require a secure context.
 
 The manifest and service-worker paths are relative, so the app can be served from a repository subpath.
@@ -68,12 +71,8 @@ The manifest and service-worker paths are relative, so the app can be served fro
 
 GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity checks, HTML element-reference checks, manifest validation and service-worker precache asset checks on pushes and pull requests to main.
 
-## Deliberate first-release exclusions
-
-Meal templates, shopping lists, expiry-date tracking, custom micronutrients and cross-device synchronization remain planned. Cloud synchronization will require a separately secured sync service and user-configured backend credentials. The weight chart is a simple chronological trend, not a clinical analysis tool.
-
 ## Release status
 
-**Current development milestone:** v0.3.0 (not yet released). The initial v0.1.0 candidate remains superseded by ongoing development.
+**Current development milestone:** v0.4.0 (not yet released). Automated and practical acceptance testing are required before a formal release.
 
-See CHANGELOG.md for the release scope and changes.
+See CHANGELOG.md for the development history.
