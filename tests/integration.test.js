@@ -80,7 +80,7 @@ test("recipe editor explains ingredient measurement units",async()=>{
 
 test("weight and nutrition charts expose readable labels in a horizontally scrollable SVG",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/svg\.setAttribute\("viewBox",\`0 0 \\+width\+ 280\`\)/);
+ assert.match(app,/svg\.setAttribute\("width",String\(width\)\)/);
  assert.match(app,/min\.setAttribute\("font-size","22"\)/);assert.match(app,/max\.setAttribute\("font-size","22"\)/);
  assert.match(app,/tick\.setAttribute\("font-size","18"\)/);assert.match(css,/\.weight-chart\{[^}]*max-width:none/);
 });
