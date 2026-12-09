@@ -78,6 +78,17 @@ test("recipe editor explains ingredient measurement units",async()=>{
  assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
 });
 
+test("weight and nutrition charts expose readable axis and date labels",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(app,/viewBox","0 0 640 280/);
+ assert.match(app,/min\.setAttribute\("font-size","22"\)/);
+ assert.match(app,/max\.setAttribute\("font-size","22"\)/);
+ assert.match(app,/first\.setAttribute\("font-size","18"\)/);
+ assert.match(app,/last\.setAttribute\("font-size","18"\)/);
+ assert.match(css,/\.weight-chart\{[^}]*max-height:320px\}/);
+ assert.match(css,/\.weight-chart text\[font-size="22"\]\{font-size:22px\}/);
+});
 test("weight and nutrition charts expose working newer and older pagination",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
