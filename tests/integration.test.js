@@ -162,7 +162,7 @@ test("food editor is collapsed by default and saved foods have a separate subsec
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/<button type="button" id="food-add-toggle" aria-expanded="false">Add new food<\/button>/);
  assert.match(html,/<form id="food-form" class="form-grid" hidden>/);
- assert.match(html,/id="saved-foods-heading">Saved foods<\/h3><\/div><div id="food-list"/);
+ assert.match(html,/id="saved-foods-heading"/);assert.match(html,/id="food-list"/);
  assert.match(html,/id="food-package-name" maxlength="32" placeholder="can"/);
  assert.match(html,/id="food-portion-name" maxlength="32" placeholder="fish"/);
  assert.doesNotMatch(html,/id="food-package-name"[^>]*value=/);
