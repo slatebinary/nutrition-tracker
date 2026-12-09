@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v14/);
+ assert.match(sw,/nutrition-tracker-shell-v15/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v14/);
+ assert.match(sw,/nutrition-tracker-shell-v15/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -163,8 +163,8 @@ test("food editor is collapsed by default and saved foods have a separate subsec
  assert.match(html,/<button type="button" id="food-add-toggle" aria-expanded="false">Add new food<\/button>/);
  assert.match(html,/<form id="food-form" class="form-grid" hidden>/);
  assert.match(html,/id="saved-foods-heading"/);assert.match(html,/id="food-list"/);
- assert.match(html,/id="food-package-name" maxlength="32" placeholder="can"/);
- assert.match(html,/id="food-portion-name" maxlength="32" placeholder="fish"/);
+ assert.match(html,/id="food-package-name" maxlength="32" placeholder="For example, can"/);
+ assert.match(html,/id="food-portion-name" maxlength="32" placeholder="For example, fish"/);
  assert.doesNotMatch(html,/id="food-package-name"[^>]*value=/);
  assert.doesNotMatch(html,/id="food-portion-name"[^>]*value=/);
  assert.match(app,/function showFoodForm\(open\)/);
@@ -208,4 +208,18 @@ test("food category selector always builds the complete 11-category list for edi
  assert.match(html,/id="food-category"/);
  for(const locale of Object.keys(messages))for(const category of categories)assert.ok(messages[locale]["category_"+category],locale+":"+category);
  assert.match(i18n,/category_fish-seafood/);
+});
+
+
+test("package and portion unit examples are localized placeholders, not input values",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(html,/id="food-package-name" maxlength="32" placeholder="For example, can"/);
+ assert.match(html,/id="food-portion-name" maxlength="32" placeholder="For example, fish"/);
+ assert.doesNotMatch(html,/id="food-package-name"[^>]*value=/);
+ assert.doesNotMatch(html,/id="food-portion-name"[^>]*value=/);
+ assert.ok(app.includes('$("food-package-name").placeholder=t("packageNameExample")'));
+ assert.ok(app.includes('$("food-portion-name").placeholder=t("portionNameExample")'));
+ for(const key of ["packageNameExample","portionNameExample"])assert.equal((i18n.match(new RegExp(key+':',"g"))||[]).length,4,key);
 });
