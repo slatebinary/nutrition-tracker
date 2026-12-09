@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.1 — development patch (not yet released)
+
+- Close the weight editor after a measurement is updated or an edit is cancelled; show a clearly labelled **Add measurement** action to reopen it.
+- Keep all eight main navigation sections visible in a multi-row layout, eliminating horizontal tab scrolling.
+- Add **Newer** and **Older** controls to the weight chart and each nutrition chart. Charts show up to 14 recorded points per page, display the visible range, and disable navigation at the ends.
+- Localize the new controls in English (US), English (UK), Spanish and French.
+- Add regression tests for editor closure, chart pagination and visible navigation.
+
 ## v0.4.0 — development milestone (not yet released)
 
 - Kept the application strictly local: removed barcode lookup controls and all Open Food Facts requests. No cloud synchronization is implemented.
