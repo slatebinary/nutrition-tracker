@@ -2,7 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.12";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.5.13";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",weightChartOffset=0,analyticsChartOffsets={},energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
@@ -139,14 +139,14 @@ function renderWeights(){
 }
 function renderLineChart(host,data,label,unit){
  host.replaceChildren();if(!data.length){host.textContent=t("noAnalyticsData");return;}
- const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 640 250");svg.setAttribute("role","img");svg.setAttribute("aria-label",label);svg.setAttribute("class","weight-chart");const chartTitle=document.createElementNS(ns,"title");chartTitle.textContent=label+" — "+data[0].date+" to "+data.at(-1).date;svg.append(chartTitle);
- const vals=data.map(x=>x.value),lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||Math.max(Math.abs(hi)*.02,1),left=42,right=606,top=24,bottom=182;
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 640 280");svg.setAttribute("role","img");svg.setAttribute("aria-label",label);svg.setAttribute("class","weight-chart");const chartTitle=document.createElementNS(ns,"title");chartTitle.textContent=label+" — "+data[0].date+" to "+data.at(-1).date;svg.append(chartTitle);
+ const vals=data.map(x=>x.value),lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||Math.max(Math.abs(hi)*.02,1),left=48,right=600,top=32,bottom=194;
  const pts=data.map((x,i)=>({x:data.length===1?(left+right)/2:left+i*(right-left)/(data.length-1),y:bottom-((x.value-lo)/range)*(bottom-top)}));
  const axis=document.createElementNS(ns,"path");axis.setAttribute("d",`M${left} ${top} V${bottom} H${right}`);axis.setAttribute("fill","none");axis.setAttribute("stroke","currentColor");axis.setAttribute("opacity",".35");svg.append(axis);
  if(pts.length>1){const line=document.createElementNS(ns,"polyline");line.setAttribute("points",pts.map(p=>p.x+","+p.y).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","currentColor");line.setAttribute("stroke-width","2.5");line.setAttribute("stroke-linejoin","round");svg.append(line);}
  pts.forEach((p,i)=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","4");dot.setAttribute("fill","currentColor");const title=document.createElementNS(ns,"title");title.textContent=data[i].date+": "+fmt(data[i].value,2)+" "+unit;dot.append(title);svg.append(dot);});
- const min=document.createElementNS(ns,"text");min.setAttribute("x",left);min.setAttribute("y",bottom+22);min.setAttribute("font-size","12");min.textContent=fmt(lo,2)+" "+unit;svg.append(min);
- const max=document.createElementNS(ns,"text");max.setAttribute("x",right);max.setAttribute("y",top-7);max.setAttribute("text-anchor","end");max.setAttribute("font-size","12");max.textContent=fmt(hi,2)+" "+unit;svg.append(max);const first=document.createElementNS(ns,"text");first.setAttribute("x",left);first.setAttribute("y","238");first.setAttribute("font-size","11");first.textContent=new Date(data[0].date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(first);const last=document.createElementNS(ns,"text");last.setAttribute("x",right);last.setAttribute("y","238");last.setAttribute("text-anchor","end");last.setAttribute("font-size","11");last.textContent=new Date(data.at(-1).date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(last);host.append(svg);
+ const min=document.createElementNS(ns,"text");min.setAttribute("x",left);min.setAttribute("y",bottom+27);min.setAttribute("font-size","22");min.textContent=fmt(lo,2)+" "+unit;svg.append(min);
+ const max=document.createElementNS(ns,"text");max.setAttribute("x",right);max.setAttribute("y",top-10);max.setAttribute("text-anchor","end");max.setAttribute("font-size","22");max.textContent=fmt(hi,2)+" "+unit;svg.append(max);const first=document.createElementNS(ns,"text");first.setAttribute("x",left);first.setAttribute("y","267");first.setAttribute("font-size","18");first.textContent=new Date(data[0].date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(first);const last=document.createElementNS(ns,"text");last.setAttribute("x",right);last.setAttribute("y","267");last.setAttribute("text-anchor","end");last.setAttribute("font-size","18");last.textContent=new Date(data.at(-1).date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric"});svg.append(last);host.append(svg);
 }
 function renderPagedChart(host,data,label,unit,offset,onPageChange){
  host.replaceChildren();
