@@ -82,7 +82,11 @@ export function storeRequest(db,name,mode,action,value) {
   });
 }
 export async function readAll(db) {
-  const data={};for(const name of STORES)data[name]=await storeRequest(db,name,"readonly","all");return data;
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORES,"readonly"),data={};
+    for(const name of STORES){const req=tx.objectStore(name).getAll();req.onsuccess=()=>{data[name]=req.result;};req.onerror=()=>reject(req.error);}
+    tx.oncomplete=()=>resolve(data);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??new Error("Backup read transaction aborted."));
+  });
 }
 export async function checksum(text) {
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
@@ -99,10 +103,12 @@ export async function restoreBackup(db,raw) {
   const p=wrapper.payload;
   if(p.format!=="nutrition-tracker-backup"||p.schemaVersion!==DB_VERSION)throw new Error("This backup version is not supported.");
   for(const name of STORES)if(!Array.isArray(p.data?.[name]))throw new Error("Backup is missing "+name+".");
+  for(const name of STORES){const ids=new Set();for(const item of p.data[name]){if(!item||typeof item.id!=="string"||!item.id||ids.has(item.id))throw new Error("Invalid or duplicate record ID in "+name+".");ids.add(item.id);}}
   for(const f of p.data.foods)validateFood(f);
-  for(const e of p.data.entries)validateEntry(e);
-  for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0)throw new Error("Invalid weight record in backup.");
-  for(const x of p.data.inventory)if(!Number.isFinite(x.delta)||!x.foodId)throw new Error("Invalid inventory record in backup.");
+  const foodIds=new Set(p.data.foods.map(f=>f.id));
+  for(const e of p.data.entries){validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
+  for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0||!w.timestamp)throw new Error("Invalid weight record in backup.");
+  for(const x of p.data.inventory)if(!Number.isFinite(x.delta)||!x.foodId||!foodIds.has(x.foodId))throw new Error("Invalid inventory record in backup.");
   await new Promise((resolve,reject)=>{
     const tx=db.transaction(STORES,"readwrite");
     for(const name of STORES){const s=tx.objectStore(name);s.clear();for(const item of p.data[name])s.put(item);}
