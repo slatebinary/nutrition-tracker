@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
+import {defaultFoodQuantity} from "../src/core.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -274,6 +275,21 @@ test("saved foods can be duplicated into independent editable food records",asyn
  assert.match(i18n,/foodDuplicateMessages/);
 });
 
+
+test("default diary and recipe quantities follow the food reference unit and basis quantity",()=>{
+ const grams={unit:"g",baseQuantity:100},millilitres={unit:"ml",baseQuantity:250},pieces={unit:"piece",baseQuantity:3},serving={unit:"serving",baseQuantity:2};
+ assert.equal(defaultFoodQuantity(grams,"g"),100);assert.equal(defaultFoodQuantity(grams,"piece"),1);assert.equal(defaultFoodQuantity(millilitres,"ml"),250);assert.equal(defaultFoodQuantity(millilitres,"g"),100);assert.equal(defaultFoodQuantity(pieces,"piece"),3);assert.equal(defaultFoodQuantity(pieces,"g"),100);assert.equal(defaultFoodQuantity(serving,"serving"),2);assert.equal(defaultFoodQuantity(serving,"package"),1);
+});
+
+test("saved recipes are mirrored into selectable food records and refreshed when edited",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/function makeRecipeFood\(recipe\)/);assert.match(app,/sourceType:"recipe",recipeId:recipe\.id/);assert.match(app,/await storeRequest\(db,"recipes","readwrite","put",recipe\);await storeRequest\(db,"foods","readwrite","put",makeRecipeFood\(recipe\)\)/);assert.match(app,/renderFoodOptions\(\);refreshRecipeIngredientOptions\(\);renderFoods\(\)/);assert.match(app,/const activeRecipe=f\.sourceType==="recipe"&&recipes\.some/);
+});
+
+test("diary amount defaults update on food and unit selection without affecting saved entries",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)/);assert.match(app,/entry-food"\)\.addEventListener\("change",\(\)=>\{const f=foods\.find\(x=>x\.id===\$\("entry-food"\)\.value\);if\(f\)\{populateQuantityUnits\(\$\("entry-unit"\),f\);setEntryDefaultAmount\(f\);\}\}\)/);assert.match(app,/entry-unit"\)\.addEventListener\("change"/);assert.match(app,/function editEntry\(id\)[\s\S]*?\$\("entry-amount"\)\.value=e\.amount/);
+});
 
 test("all destructive actions require two confirmations in every supported language",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
