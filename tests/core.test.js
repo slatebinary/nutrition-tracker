@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance} from "../src/core.js";
+import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg} from "../src/core.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
@@ -9,3 +9,5 @@ test("daily sums ignore unknown values but include recorded zero",()=>{assert.eq
 test("food validation rejects missing names and nonpositive basis quantity",()=>{assert.throws(()=>validateFood({name:"",unit:"g",baseQuantity:100}));assert.throws(()=>validateFood({name:"Egg",unit:"g",baseQuantity:0}));});
 test("diary validation requires positive amount and complete snapshot shape",()=>{assert.throws(()=>validateEntry({foodName:"Egg",date:"2026-01-01",time:"12:00",amount:0,nutrients:{}}));});
 test("inventory balance is the sum of ledger deltas",()=>{assert.equal(inventoryBalance([{foodId:"x",delta:4},{foodId:"x",delta:-1},{foodId:"y",delta:8}],"x"),3);});
+
+test("weight values convert to canonical kilograms and back",()=>{const kg=weightToKg(220.46226218,"lb");assert.ok(Math.abs(kg-100)<1e-8);assert.ok(Math.abs(weightFromKg(kg,"lb")-220.46226218)<1e-8);assert.equal(weightToKg(0,"kg"),null);});
