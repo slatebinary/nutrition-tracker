@@ -52,7 +52,7 @@ const settingsSectionMessages={
 };
 for(const [locale,extra] of Object.entries(settingsSectionMessages))Object.assign(messages[locale],extra);
 
-export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l.startsWith("es"))return"es";if(l.startsWith("fr"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";return"en-US";}
+export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&s!=="system"&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l==="es"||l.startsWith("es-"))return"es";if(l==="fr"||l.startsWith("fr-"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";if(l==="en-us")return"en-US";return"en-US";}
 
 
 const recipeHelpMessages={
@@ -88,3 +88,12 @@ const energyUnitMessages={
  fr:{declaredEnergy:"Énergie déclarée",energyUnit:"Unité d’énergie",energyGraphUnit:"Unité d’énergie du graphique"}
 };
 for(const [locale,extra] of Object.entries(energyUnitMessages))Object.assign(messages[locale],extra);
+
+
+const applicationSettingsMessages={
+ "en-US":{system:"System",applicationInfo:"Application information",appVersion:"Application version"},
+ "en-GB":{system:"System",applicationInfo:"Application information",appVersion:"Application version"},
+ es:{system:"Sistema",applicationInfo:"Información de la aplicación",appVersion:"Versión de la aplicación"},
+ fr:{system:"Système",applicationInfo:"Informations sur l’application",appVersion:"Version de l’application"}
+};
+for(const [locale,extra] of Object.entries(applicationSettingsMessages))Object.assign(messages[locale],extra);
