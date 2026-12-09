@@ -36,6 +36,7 @@ export function localDateTime(date=new Date()) {
 export function validateFood(food) {
   if (!food.name?.trim()) throw new Error("Food name is required.");
   if (!["g","ml","piece","serving","custom"].includes(food.unit)) throw new Error("Invalid food unit.");
+  if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
   for(const key of ["protein","fat","carbs","energy"]) if(food[key]!==null&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
   return food;
