@@ -71,3 +71,10 @@ test("recipe calculations convert package and portion units into the nutritional
  const recipe={servings:1,ingredients:[{foodId:"sardines",amount:2,unit:"fish"}]};
  const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,energy:66.5});
 });
+
+test("package validation rejects inconsistent gross, net and drained weights",()=>{
+ const base={name:"Fish",unit:"g",baseQuantity:100,protein:10,fat:5,carbs:0,energy:85};
+ assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:90,netWeight:100,drainedWeight:70,nutritionBasis:"drained"}}),/Gross weight/);
+ assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:110,nutritionBasis:"drained"}}),/Drained weight/);
+ assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:null,drainedWeight:null,nutritionBasis:"net"}}),/Enter net weight/);
+});
