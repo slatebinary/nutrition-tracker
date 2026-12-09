@@ -20,4 +20,12 @@ es:{csvDone:"CSV exportado.",csvWeight:"Exportar peso CSV",csvInventory:"Exporta
 fr:{csvDone:"CSV exporté.",csvWeight:"Exporter le poids CSV",csvInventory:"Exporter le stock CSV"}
 };
 for(const [locale,extra] of Object.entries(exportMessages))Object.assign(messages[locale],extra);
+
+const uiMessages={
+"en-US":{subtitle:"Private nutrition and weight diary"},
+"en-GB":{subtitle:"Private nutrition and weight diary"},
+es:{subtitle:"Diario privado de nutrición y peso"},
+fr:{subtitle:"Journal privé de nutrition et de poids"}
+};
+for(const [locale,extra] of Object.entries(uiMessages))Object.assign(messages[locale],extra);
 export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l.startsWith("es"))return"es";if(l.startsWith("fr"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";return"en-US";}
