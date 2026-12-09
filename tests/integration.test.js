@@ -31,7 +31,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v25/);
+ assert.match(sw,/nutrition-tracker-shell-v26/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -43,7 +43,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v25/);
+ assert.match(sw,/nutrition-tracker-shell-v26/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -65,7 +65,7 @@ test("weight edit action brings the update form into view and trend charts show 
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/function editWeight\(id\)[\s\S]*?scrollIntoView/);
  assert.match(app,/function resetWeight\(closeForm=false\)/);
- assert.match(app,/resetWeight\(wasEditing\)/);
+ assert.match(app,/resetWeight(true)/);
  assert.match(app,/weight-add/);
  assert.match(app,/focus\(\{preventScroll:true\}\)/);
  assert.match(app,/\$\("weight-unit"\)\.value=weightUnit/);
@@ -81,7 +81,7 @@ test("recipe editor explains ingredient measurement units",async()=>{
 test("weight and nutrition charts expose readable axis and date labels",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/viewBox","0 0 640 280/);
+ assert.match(app,/viewBox","0 0 \\${width} 280/);
  assert.match(app,/min\.setAttribute\("font-size","22"\)/);
  assert.match(app,/max\.setAttribute\("font-size","22"\)/);
  assert.match(app,/first\.setAttribute\("font-size","18"\)/);
