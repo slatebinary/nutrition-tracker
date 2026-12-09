@@ -43,4 +43,13 @@ for(const [locale,extra] of Object.entries(privacyMessages))Object.assign(messag
 const foodRecipeSafetyMessages={"en-US":{"barcodeExisting":"This barcode is already in your food library.","foodInUse":"This food is referenced by diary entries, inventory history or a recipe and cannot be deleted.","unitLocked":"The unit cannot be changed while inventory history or a saved recipe uses this food."},"en-GB":{"barcodeExisting":"This barcode is already in your food library.","foodInUse":"This food is referenced by diary entries, inventory history or a recipe and cannot be deleted.","unitLocked":"The unit cannot be changed while inventory history or a saved recipe uses this food."},"es":{"barcodeExisting":"Este código ya existe en tu biblioteca de alimentos.","foodInUse":"Este alimento aparece en el diario, el inventario o una receta y no se puede eliminar.","unitLocked":"No se puede cambiar la unidad mientras el inventario o una receta utilice este alimento."},"fr":{"barcodeExisting":"Ce code-barres existe déjà dans votre bibliothèque alimentaire.","foodInUse":"Cet aliment est utilisé dans le journal, le stock ou une recette et ne peut pas être supprimé.","unitLocked":"L’unité ne peut pas être modifiée tant que le stock ou une recette utilise cet aliment."}};
 for(const [locale,extra] of Object.entries(foodRecipeSafetyMessages))Object.assign(messages[locale],extra);
 
+
+const settingsSectionMessages={
+ "en-US":{languageSection:"Language",appearanceSection:"Appearance",latest:"Latest",change:"Change"},
+ "en-GB":{languageSection:"Language",appearanceSection:"Appearance",latest:"Latest",change:"Change"},
+ es:{languageSection:"Idioma",appearanceSection:"Apariencia",latest:"Último",change:"Cambio"},
+ fr:{languageSection:"Langue",appearanceSection:"Apparence",latest:"Dernière mesure",change:"Écart"}
+};
+for(const [locale,extra] of Object.entries(settingsSectionMessages))Object.assign(messages[locale],extra);
+
 export function detectLocale(){const s=localStorage.getItem("nutrition-locale");if(s&&messages[s])return s;const l=(navigator.language||"en-US").toLowerCase();if(l.startsWith("es"))return"es";if(l.startsWith("fr"))return"fr";if(l==="en-gb"||l==="en-ie")return"en-GB";return"en-US";}
