@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.3 — development patch (not yet released)
+
+- Build the food-category selector from one canonical list of all 11 categories instead of relying on the static HTML options.
+- Rebuild and translate the complete selector whenever the interface language changes; preserve the selected category when editing a saved food.
+- Expand regression checks to verify every category translation in all four supported languages and confirm the selector's complete category list.
+- Refresh the offline service-worker cache.
+
 ## v0.5.2 — development patch (not yet released)
 
 - Add a food-category selector with translated categories for vegetables, fruit, meat, fish and seafood, dairy, eggs, fats and oils, nuts and seeds, grains and legumes, prepared foods, and other.
