@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg} from "../src/core.js";
+import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
 import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
@@ -41,4 +41,27 @@ test("recipe validation requires a name, positive servings and ingredients",()=>
  assert.throws(()=>validateRecipe({name:"Soup",servings:0,ingredients:[{foodId:"a",amount:1}]}));
  assert.throws(()=>validateRecipe({name:"Soup",servings:1,ingredients:[]}));
  assert.doesNotThrow(()=>validateRecipe({name:"Soup",servings:2,ingredients:[{foodId:"a",amount:100}]}));
+});
+
+test("package weights distinguish gross, net and drained quantities without using gross for nutrition",()=>{
+ const food=validateFood({id:"sardines",name:"Sardines",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish",portionWeight:null}});
+ assert.equal(foodQuantityInBasis(food,1,"can"),70);
+ assert.equal(foodQuantityInBasis(food,2,"fish"),35);
+ assert.equal(foodQuantityInBasis(food,35,"g"),35);
+ assert.deepEqual(foodQuantityUnits(food).map(x=>x.value),["g","can","fish"]);
+ assert.equal(scaleNutrients(food,foodQuantityInBasis(food,2,"fish")).protein,8.4);
+});
+test("explicit average portion weight overrides the equal-share estimate",()=>{
+ const food={unit:"g",baseQuantity:100,packageInfo:{grossWeight:160,netWeight:110,drainedWeight:80,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish",portionWeight:18}};
+ assert.equal(foodQuantityInBasis(food,2,"fish"),36);
+});
+test("net-basis packages do not offer fish portions or use drained weight",()=>{
+ const food={unit:"g",baseQuantity:100,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"net",packageName:"can",portionsPerPackage:4,portionName:"fish"}};
+ assert.equal(foodQuantityInBasis(food,1,"can"),100);
+ assert.deepEqual(foodQuantityUnits(food).map(x=>x.value),["g","can"]);
+});
+test("gross-only package information remains optional and does not change legacy units",()=>{
+ const food=validateFood({name:"Packaged food",unit:"piece",baseQuantity:1,protein:1,fat:1,carbs:1,energy:17,packageInfo:{grossWeight:150,netWeight:null,drainedWeight:null,nutritionBasis:"net",packageName:"can",portionsPerPackage:null,portionName:"fish",portionWeight:null}});
+ assert.deepEqual(foodQuantityUnits(food),[{value:"piece",label:"piece"}]);
+ assert.equal(foodQuantityInBasis(food,2,"piece"),2);
 });
