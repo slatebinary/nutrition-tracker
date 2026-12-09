@@ -25,5 +25,5 @@ test("all service-worker precache assets exist",async()=>{
  const match=sw.match(/const ASSETS=(\[[^;]+\]);/);
  assert.ok(match,"precache asset list is present");
  const assets=JSON.parse(match[1]);
- for(const asset of assets){const path=asset.replace(/^\.\//,"");await readFile(new URL("../"+path,import.meta.url));}
+ for(const asset of assets){const path=asset.replace(/^\.\//,"")||"index.html";await readFile(new URL("../"+path,import.meta.url));}
 });
