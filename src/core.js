@@ -52,11 +52,17 @@ export function inventoryBalance(events,foodId) {
 export function openDatabase() {
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open(DB_NAME,DB_VERSION);
-    req.onupgradeneeded=()=>{
-      const db=req.result;
+    req.onupgradeneeded=(event)=>{
+      const db=req.result,tx=req.transaction;
       const create=(name,indexes=[])=>{if(!db.objectStoreNames.contains(name)){const s=db.createObjectStore(name,{keyPath:"id"});for(const [key,path] of indexes)s.createIndex(key,path,{unique:false});}};
       create("foods",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);
-      if(req.oldVersion<2 && db.objectStoreNames.contains("meta")) db.deleteObjectStore("meta");
+      // Preserve prototype v1 records if the early build was already opened.
+      if(event.oldVersion===1){
+        const foodCursor=tx.objectStore("foods").openCursor();
+        foodCursor.onsuccess=()=>{const cur=foodCursor.result;if(!cur)return;const f=cur.value;f.unit??="g";f.baseQuantity??=100;f.customUnit??="";cur.update(f);cur.continue();};
+        const entryCursor=tx.objectStore("entries").openCursor();
+        entryCursor.onsuccess=()=>{const cur=entryCursor.result;if(!cur)return;const e=cur.value;e.unit??="g";e.customUnit??="";e.baseQuantity??=100;if(!e.sourceSnapshot){const factor=(Number(e.amount)>0?Number(e.amount):100)/100;e.sourceSnapshot={baseQuantity:100,protein:e.nutrients?.protein==null?null:e.nutrients.protein/factor,fat:e.nutrients?.fat==null?null:e.nutrients.fat/factor,carbs:e.nutrients?.carbs==null?null:e.nutrients.carbs/factor,energy:e.nutrients?.energy==null?null:e.nutrients.energy/factor};}cur.update(e);cur.continue();};
+      }
     };
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
     req.onerror=()=>reject(req.error);
