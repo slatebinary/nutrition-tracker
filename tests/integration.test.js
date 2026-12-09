@@ -177,3 +177,20 @@ test("food editor is collapsed by default and saved foods have a separate subsec
   assert.ok(messages[locale].savedFoods);
  }
 });
+
+
+test("food categories are saved, legacy foods default to Other, and library supports alphabetical views",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="food-category"/);
+ assert.match(html,/id="food-sort"/);
+ assert.match(app,/category:\$\("food-category"\)\.value/);
+ assert.match(app,/food-category"\)\.value=f\.category\|\|"other"/);
+ assert.match(app,/const category=f\.category\|\|"other"/);
+ assert.match(app,/categoryName\(a\)\.localeCompare\(categoryName\(b\)/);
+ assert.match(app,/byName\(a,b\)/);
+ assert.match(app,/food-sort"\)\.addEventListener\("change",renderFoods\)/);
+ for(const locale of Object.keys(messages)){
+  for(const key of ["foodCategory","sortFoods","sortName","sortCategory","category_fruits","category_other","category_vegetables"])assert.ok(messages[locale][key],locale+":"+key);
+ }
+});
