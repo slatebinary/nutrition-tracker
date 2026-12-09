@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.6 — development patch (not yet released)
+
+- Explicitly check for service-worker updates on app startup with HTTP cache bypass for the worker script.
+- Reload the app once the updated service worker takes control, so the visible interface and version change together.
+- Bump the offline shell cache and add regression coverage for update detection and controller-change reloads.
+
 ## v0.5.5 — development patch (not yet released)
 
 - Hide the package-unit and portion-unit example placeholders as soon as the corresponding field receives focus, without changing or pre-filling either field. The placeholder reappears if the field is still empty when focus leaves it.
