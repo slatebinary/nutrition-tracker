@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.4 — development patch (not yet released)
+
+- Change diary and recipe ingredient amount fields to accept digits and either decimal separator (comma or period), with up to three meaningful fractional digits.
+- Preserve thousandths precision in diary and recipe ingredient displays instead of formatting amounts to tenths.
+- Make the application version visible in the always-visible header as well as in Settings, and synchronize both displays with the application version constant.
+- Refresh the offline service-worker cache and add regression coverage for decimal input and persistent version visibility.
+
 ## v0.4.3 — development patch (not yet released)
 
 - Add **System** to the language selector. The app follows the device/browser language, maps supported regional Spanish/French and English UK variants, and falls back to English (US) when the system locale is unsupported.
