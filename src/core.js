@@ -56,7 +56,7 @@ export function openDatabase() {
     const req=indexedDB.open(DB_NAME,DB_VERSION);
     req.onupgradeneeded=(event)=>{
       const db=req.result,tx=req.transaction;
-      const create=(name,indexes=[])=>{if(!db.objectStoreNames.contains(name)){const s=db.createObjectStore(name,{keyPath:"id"});for(const [key,path] of indexes)s.createIndex(key,path,{unique:false});}};
+      const create=(name,indexes=[])=>{const s=db.objectStoreNames.contains(name)?tx.objectStore(name):db.createObjectStore(name,{keyPath:"id"});for(const [key,path] of indexes)if(!s.indexNames.contains(key))s.createIndex(key,path,{unique:false});};
       create("foods",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);
       // Preserve prototype v1 records if the early build was already opened.
       if(event.oldVersion===1){
