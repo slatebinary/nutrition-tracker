@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.0 — development milestone (not yet released)
+
+- Add searchable food pickers with category filtering for the Diary, Inventory and recipe ingredient editor; favourite foods are prioritised and recently logged foods are surfaced near the top.
+- Add a unified nutrition overview with period totals, daily averages and recorded-day counts for protein, fat, carbohydrates and energy, retaining separate units rather than mixing grams and kcal on a shared axis.
+- Add independent metric visibility preferences in Settings. Hidden charts do not delete, suppress or stop calculating underlying nutrition data.
+- Localize the new controls and preferences, retain choices locally, refresh the offline cache, and add regression coverage.
+
 ## v0.5.13 — development patch (not yet released)
 
 - Increase chart endpoint values from 12 to 22 SVG units and date labels from 11 to 18 units, with stronger label weight and additional chart height for improved readability on mobile and desktop.

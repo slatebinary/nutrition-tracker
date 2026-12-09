@@ -31,7 +31,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v24/);
+ assert.match(sw,/nutrition-tracker-shell-v25/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -43,7 +43,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v24/);
+ assert.match(sw,/nutrition-tracker-shell-v25/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -316,3 +316,6 @@ test("all destructive actions require two confirmations in every supported langu
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].confirmAgain,locale);assert.ok(messages[locale].confirmRestoreAgain,locale);}
  assert.match(i18n,/destructiveConfirmationMessages/);
 });
+
+test("food pickers support name search and category filters in diary, inventory and recipes",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const id of ["entry-food-search","entry-food-category","inventory-food-search","inventory-food-category","recipe-food-search","recipe-food-category"])assert.match(html,new RegExp('id="'+id+'"'));assert.match(app,/function filteredFoods\(query="",category="all"\)/);assert.match(app,/nutrition-favourite-foods/);assert.match(app,/nutrition-recent-foods/);});
+test("analytics provides unified totals and daily averages with independent visibility preferences",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const key of ["protein","fat","carbs","energy"])assert.match(html,new RegExp('id="analytics-visible-'+key+'"'));assert.match(app,/nutrition-analytics-visibility/);assert.match(app,/nutrition-overview/);assert.match(app,/dailyAverage/);});
