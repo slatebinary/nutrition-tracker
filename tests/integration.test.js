@@ -83,6 +83,7 @@ test("weight and nutrition charts expose working newer and older pagination",asy
  assert.match(app,/function renderPagedChart\(/);
  assert.match(app,/newer\.disabled=page===0/);
  assert.match(app,/older\.disabled=end===0/);
+ assert.match(app,/if\(!data\.length\)[\s\S]*?renderLineChart\(chart,data,label,unit\)/);
  assert.match(app,/pageSize=14/);
  assert.match(app,/renderPagedChart\(host,data,t\("weightTrend"\)/);
  assert.match(app,/analyticsChartOffsets\[key\]/);
@@ -95,4 +96,17 @@ test("navigation wraps into visible rows instead of horizontal scrolling",async(
  assert.match(css,/\.tabs\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(css,/\.tabs\{display:flex;gap:[^}]*overflow-x:auto/);
+});
+
+
+test("diary defaults to one unit and Lunch; declared energy supports kcal and kJ",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="entry-amount"[^>]*value="1"/);
+ assert.match(html,/option value="lunch" selected/);
+ assert.match(html,/id="food-energy-unit"/);
+ assert.match(html,/id="analytics-energy-unit"/);
+ assert.match(app,/enteredEnergyUnit==="kJ"\?energyInput\/4\.184:energyInput/);
+ assert.match(app,/energyUnit==="kJ"\?4\.184:1/);
+ assert.match(app,/localStorage\.setItem\("nutrition-energy-graph-unit",energyGraphUnit\)/);
 });
