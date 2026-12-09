@@ -31,7 +31,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v22/);
+ assert.match(sw,/nutrition-tracker-shell-v23/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -43,7 +43,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v22/);
+ assert.match(sw,/nutrition-tracker-shell-v23/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -281,9 +281,13 @@ test("default diary and recipe quantities follow the food reference unit and bas
  assert.equal(defaultFoodQuantity(grams,"g"),100);assert.equal(defaultFoodQuantity(grams,"piece"),1);assert.equal(defaultFoodQuantity(millilitres,"ml"),250);assert.equal(defaultFoodQuantity(millilitres,"g"),100);assert.equal(defaultFoodQuantity(pieces,"piece"),3);assert.equal(defaultFoodQuantity(pieces,"g"),100);assert.equal(defaultFoodQuantity(serving,"serving"),2);assert.equal(defaultFoodQuantity(serving,"package"),1);
 });
 
-test("saved recipes are mirrored into selectable food records and refreshed when edited",async()=>{
+test("diary food selector includes saved recipes as direct serving options",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/function makeRecipeFood\(recipe\)/);assert.match(app,/sourceType:"recipe",recipeId:recipe\.id/);assert.match(app,/await storeRequest\(db,"recipes","readwrite","put",recipe\);await storeRequest\(db,"foods","readwrite","put",makeRecipeFood\(recipe\)\)/);assert.match(app,/renderFoodOptions\(\);refreshRecipeIngredientOptions\(\);renderFoods\(\)/);assert.match(app,/const activeRecipe=f\.sourceType==="recipe"&&recipes\.some/);assert.match(app,/foods\.filter\(item=>item\.sourceType!=="recipe"\)/);
+ assert.match(app,/function recipeDiaryFood\(recipe\)/);assert.match(app,/function resolveDiaryFood\(id\)/);assert.match(app,/fillFoodSelect\("entry-food",true\)/);assert.match(app,/group\.label=t\("recipes"\)/);assert.match(app,/o\.value="recipe:"\+recipe\.id/);assert.match(app,/const food=resolveDiaryFood\(\$\("entry-food"\)\.value\)/);assert.match(app,/foodId:food\.id,foodName:food\.name/);assert.match(app,/sourceSnapshot:source/);assert.match(app,/food\.sourceType!=="recipe"/);
+});
+test("recipe logging and editing use serving snapshots without requiring a food-library mirror",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/const food=recipeDiaryFood\(recipe\),nutrients=recipeNutrients\(recipe\),foodId=food\.id/);assert.match(app,/const food=resolveDiaryFood\(e\.foodId\)/);assert.match(app,/legacyRecipe=recipes\.find\(recipe=>recipe\.id===recipeId\)/);assert.doesNotMatch(app,/makeRecipeFood\(recipe\)/);
 });
 
 test("diary amount defaults update on food and unit selection without affecting saved entries",async()=>{
