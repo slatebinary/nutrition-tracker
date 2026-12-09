@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.5 — development patch (not yet released)
+
+- Hide the package-unit and portion-unit example placeholders as soon as the corresponding field receives focus, without changing or pre-filling either field. The placeholder reappears if the field is still empty when focus leaves it.
+- Refresh the offline service-worker cache and add a regression check for the focus behaviour.
+
 ## v0.5.4 — development patch (not yet released)
 
 - Clarify package-unit and portion-unit placeholders as examples (“For example, can” and “For example, fish”).
