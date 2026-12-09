@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v16/);
+ assert.match(sw,/nutrition-tracker-shell-v17/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v16/);
+ assert.match(sw,/nutrition-tracker-shell-v17/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -118,8 +118,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.5\.5/);
- assert.match(html,/id="app-version-header">v0\.5\.5/);
+ assert.match(html,/id="app-version">v0\.5\.6/);
+ assert.match(html,/id="app-version-header">v0\.5\.6/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -228,4 +228,13 @@ test("package and portion unit examples are localized placeholders, not input va
 test("package and portion example placeholders are hidden on focus",async()=>{
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/#food-package-name:focus::placeholder,#food-portion-name:focus::placeholder\{color:transparent;\}/);
+});
+
+
+test("PWA explicitly checks for service-worker updates and reloads after controller replacement",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/register\("\.\/sw\.js",\{updateViaCache:"none"\}\)/);
+ assert.match(app,/await registration\.update\(\)/);
+ assert.match(app,/navigator\.serviceWorker\.addEventListener\("controllerchange"/);
+ assert.match(app,/window\.location\.reload\(\)/);
 });
