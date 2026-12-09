@@ -86,7 +86,7 @@ test("weight and nutrition charts expose readable labels in a horizontally scrol
 });
 test("weight and nutrition charts scroll horizontally through full history",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/host\.scrollLeft=hasPriorScroll\?/);
+ assert.match(app,/host\.scrollLeft=hasPriorScroll\?/);assert.match(app,/chartDensity==="all"/);assert.match(app,/renderScrollableChart\(host,data,t\("weightTrend"\)/);assert.match(app,/analyticsChartScrollPositions\[key\]/);assert.match(html,/id="chart-density"/);assert.match(html,/id="analytics-chart-density"/);assert.match(css,/\.chart-wrap\{[^}]*overflow-x:auto/);assert.doesNotMatch(app,/function renderPagedChart\(/);
 });
 test("navigation groups related sections and avoids an eight-item primary tab bar",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
