@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v10/);
+ assert.match(sw,/nutrition-tracker-shell-v11/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v10/);
+ assert.match(sw,/nutrition-tracker-shell-v11/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -118,8 +118,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.4\.4/);
- assert.match(html,/id="app-version-header">v0\.4\.4/);
+ assert.match(html,/id="app-version">v0\.5\.0/);
+ assert.match(html,/id="app-version-header">v0\.5\.0/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -141,4 +141,17 @@ test("diary and recipe amounts accept decimal separators with up to three fracti
  assert.match(app,/fmt\(e\.amount,3\)/);
  assert.match(app,/fmt\(i\.amount,3\)/);
  assert.match(app,/amount\.type="text"/);
+});
+
+test("package metadata, quantity selectors and version-copy controls are present",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
+ for(const id of ["food-gross","food-net","food-drained","food-nutrition-basis","food-package-name","food-portions","food-portion-name","food-portion-weight","entry-unit","inventory-unit","app-version-copy","app-version-copy-settings"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(app,/navigator\.clipboard\?\.writeText/);
+ assert.match(app,/foodQuantityInBasis/);
+ assert.match(app,/sort\(\(a,b\)=>b\.time\.localeCompare\(a\.time\)/);
+ assert.match(app,/b\.date\+b\.time\)\.localeCompare\(a\.date\+a\.time/);
+ assert.match(core,/Gross weight cannot be less than net weight/);
+ assert.match(core,/Drained weight cannot exceed net weight/);
 });
