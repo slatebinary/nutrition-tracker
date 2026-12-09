@@ -31,7 +31,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v27/);
+ assert.match(sw,/nutrition-tracker-shell-v28/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -43,7 +43,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v27/);
+ assert.match(sw,/nutrition-tracker-shell-v28/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -315,4 +315,24 @@ test("Diary provides previous day, next day and a Today shortcut",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="diary-prev-day"/);assert.match(html,/id="diary-next-day"/);assert.match(html,/id="diary-today"/);
  assert.match(app,/function shiftDiaryDate\(days\)/);assert.match(app,/shiftDiaryDate\(-1\)/);assert.match(app,/shiftDiaryDate\(1\)/);assert.match(app,/setDiaryDate\(dateKey\(\)\)/);
+});
+
+test("chart data points are selectable by touch, mouse and keyboard",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(app,/setAttribute\("role","button"\)/);
+ assert.match(app,/hit\.addEventListener\("click"/);
+ assert.match(app,/hit\.addEventListener\("keydown"/);
+ assert.match(app,/selectPoint\(index\)/);
+ assert.match(app,/chart-selected-point/);
+ assert.match(css,/\.chart-selected-point/);
+});
+test("diary places the selected date between day arrows and uses a compact four-metric summary",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(html,/id="diary-prev-day"[^]*class="diary-date-control"[^]*id="diary-date"[^]*id="diary-next-day"/);
+ assert.match(app,/className="metric diary-metric"/);
+ assert.match(app,/proteinShort/);
+ assert.match(css,/#day-totals\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
