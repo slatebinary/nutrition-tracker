@@ -155,3 +155,25 @@ test("package metadata, quantity selectors and version-copy controls are present
  assert.match(core,/Gross weight cannot be less than net weight/);
  assert.match(core,/Drained weight cannot exceed net weight/);
 });
+
+
+test("food editor is collapsed by default and saved foods have a separate subsection",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/<button type="button" id="food-add-toggle" aria-expanded="false">Add new food<\/button>/);
+ assert.match(html,/<form id="food-form" class="form-grid" hidden>/);
+ assert.match(html,/<h3 id="saved-foods-heading">Saved foods<\/h3><div id="food-list"/);
+ assert.match(html,/id="food-package-name" maxlength="32" placeholder="can"/);
+ assert.match(html,/id="food-portion-name" maxlength="32" placeholder="fish"/);
+ assert.doesNotMatch(html,/id="food-package-name"[^>]*value=/);
+ assert.doesNotMatch(html,/id="food-portion-name"[^>]*value=/);
+ assert.match(app,/function showFoodForm\(open\)/);
+ assert.match(app,/function editFood\(id\)[\s\S]*?showFoodForm\(true\)/);
+ assert.match(app,/function resetFood\(\)[\s\S]*?showFoodForm\(false\)/);
+ assert.match(app,/food-add-toggle"\)\.addEventListener\("click"/);
+ for(const locale of Object.keys(messages)){
+  assert.ok(messages[locale].addNewFood);
+  assert.ok(messages[locale].closeFoodForm);
+  assert.ok(messages[locale].savedFoods);
+ }
+});
