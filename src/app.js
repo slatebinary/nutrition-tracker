@@ -209,7 +209,7 @@ $("reminder-save").addEventListener("click",async()=>{
  localStorage.setItem("nutrition-reminder",JSON.stringify(config));scheduleReminder();$("reminder-status").textContent=config.enabled?t("reminderSaved"):t("reminderDisabled");
 });
 $("reminder-snooze").addEventListener("click",()=>{
- if(!localStorage.getItem("nutrition-reminder")||typeof Notification==="undefined"||Notification.permission!=="granted"){$("reminder-status").textContent=t("reminderPermissionNeeded");return;}
+ if(!$("reminder-enabled").checked||typeof Notification==="undefined"||Notification.permission!=="granted"){$("reminder-status").textContent=t("reminderPermissionNeeded");return;}
  if(reminderTimer)clearTimeout(reminderTimer);if(reminderSnoozeTimer)clearTimeout(reminderSnoozeTimer);
  reminderSnoozeTimer=setTimeout(()=>{showReminder();scheduleReminder();},30*60*1000);$("reminder-status").textContent=t("reminderSnoozed");
 });
