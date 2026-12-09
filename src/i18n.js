@@ -133,3 +133,12 @@ const foodDuplicateMessages={
  fr:{duplicateFood:"Dupliquer",copySuffix:"copie"}
 };
 for(const [locale,extra] of Object.entries(foodDuplicateMessages))Object.assign(messages[locale],extra);
+
+
+const destructiveConfirmationMessages={
+ "en-US":{confirmAgain:"This deletion cannot be undone. Confirm deletion?",confirmRestoreAgain:"This will replace all existing records. Confirm restoration?"},
+ "en-GB":{confirmAgain:"This deletion cannot be undone. Confirm deletion?",confirmRestoreAgain:"This will replace all existing records. Confirm restoration?"},
+ es:{confirmAgain:"Esta eliminación no se puede deshacer. ¿Confirmas la eliminación?",confirmRestoreAgain:"Esto sustituirá todos los registros existentes. ¿Confirmas la restauración?"},
+ fr:{confirmAgain:"Cette suppression est irréversible. Confirmez-vous la suppression ?",confirmRestoreAgain:"Cela remplacera tous les enregistrements existants. Confirmez-vous la restauration ?"}
+};
+for(const [locale,extra] of Object.entries(destructiveConfirmationMessages))Object.assign(messages[locale],extra);
