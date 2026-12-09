@@ -49,3 +49,9 @@ html[data-theme="dark"] .package-section{border-color:#43515a}
 
 /* Hide example hints while the package/portion unit field is active. */
 #food-package-name:focus::placeholder,#food-portion-name:focus::placeholder{color:transparent;}
+
+
+/* Keep the recipe food selector wide enough to show its full prompt and food names. */
+.recipe-ingredient-row{grid-template-columns:minmax(12rem,2fr) minmax(5rem,.6fr) minmax(7rem,.8fr) auto;}
+.recipe-ingredient-row .recipe-food-select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+@media(max-width:620px){.recipe-ingredient-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;}.recipe-ingredient-row .recipe-food-select{grid-column:1/-1;}}
