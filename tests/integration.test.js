@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v12/);
+ assert.match(sw,/nutrition-tracker-shell-v13/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v12/);
+ assert.match(sw,/nutrition-tracker-shell-v13/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -162,7 +162,7 @@ test("food editor is collapsed by default and saved foods have a separate subsec
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/<button type="button" id="food-add-toggle" aria-expanded="false">Add new food<\/button>/);
  assert.match(html,/<form id="food-form" class="form-grid" hidden>/);
- assert.match(html,/<h3 id="saved-foods-heading">Saved foods<\/h3><div id="food-list"/);
+ assert.match(html,/id="saved-foods-heading">Saved foods<\/h3><\/div><div id="food-list"/);
  assert.match(html,/id="food-package-name" maxlength="32" placeholder="can"/);
  assert.match(html,/id="food-portion-name" maxlength="32" placeholder="fish"/);
  assert.doesNotMatch(html,/id="food-package-name"[^>]*value=/);
