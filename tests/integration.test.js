@@ -30,7 +30,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v17/);
+ assert.match(sw,/nutrition-tracker-shell-v18/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -42,7 +42,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v17/);
+ assert.match(sw,/nutrition-tracker-shell-v18/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -237,4 +237,17 @@ test("PWA explicitly checks for service-worker updates and reloads after control
  assert.match(app,/await registration\.update\(\)/);
  assert.match(app,/navigator\.serviceWorker\.addEventListener\("controllerchange"/);
  assert.match(app,/window\.location\.reload\(\)/);
+});
+
+
+test("recipe food selector has a usable width and ingredient defaults follow the selected quantity unit",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(app,/recipe-food-select/);
+ assert.match(app,/amount\.value=ingredient\.amount\?\?"1"/);
+ assert.match(app,/\["g","ml"\]\.includes\(unit\.value\)\?"100":"1"/);
+ assert.match(app,/select\.addEventListener\("change",\(\)=>\{syncUnits\(\);setDefaultAmount\(\);\}\)/);
+ assert.match(app,/unit\.addEventListener\("change",setDefaultAmount\)/);
+ assert.match(css,/\.recipe-ingredient-row \.recipe-food-select\{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;\}/);
+ assert.match(css,/\.recipe-ingredient-row \.recipe-food-select\{grid-column:1\/-1;\}/);
 });
