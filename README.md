@@ -5,8 +5,11 @@ An offline-first, privacy-oriented nutrition and weight diary PWA. This is an in
 ## Included in the first release
 
 - **Food library:** reusable food definitions with independently optional protein, fat, carbohydrate and declared-energy values.
+- **Barcode lookup:** optional barcode lookup through Open Food Facts. The lookup sends the barcode to that public service; returned nutrition values can be reviewed before saving.
 - **Flexible serving basis:** per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported (for example, 0.5 can or 1.25 pieces).
 - **Food diary:** dated and timed entries, meal labels, per-entry notes, editing and deletion.
+- **Recipes:** locally stored recipes with ingredient quantities, per-serving nutrient calculations and one-tap diary logging. Missing ingredient nutrients remain unknown.
+- **Reminders:** optional daily local notifications for food logging or weight recording. Delivery is best-effort while the PWA is open; it is not guaranteed after the browser is closed.
 - **Historical snapshots:** diary entries preserve the nutrient values used at logging time. Editing a food later does not rewrite previous entries.
 - **Energy plausibility check:** compares declared kcal with the 4/9/4 macro estimate only when all three macros are known. It never replaces declared energy.
 - **Inventory ledger:** purchases, signed adjustments, waste and optional diary-linked consumption deductions. Corrections are appended as ledger events rather than silently rewriting history.
@@ -66,10 +69,10 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Deliberate first-release exclusions
 
-Barcode lookup, remote nutrition catalogue, recipes, meal templates, shopping lists, expiry-date tracking, reminders, custom micronutrients and cross-device synchronization remain planned. Cloud synchronization will require a separately secured sync service. The weight chart is a simple chronological trend, not a clinical analysis tool.
+Meal templates, shopping lists, expiry-date tracking, custom micronutrients and cross-device synchronization remain planned. Cloud synchronization will require a separately secured sync service and user-configured backend credentials. The weight chart is a simple chronological trend, not a clinical analysis tool.
 
 ## Release status
 
-**Current development milestone:** v0.2.0 (not yet released). The initial v0.1.0 candidate remains superseded by ongoing development.
+**Current development milestone:** v0.3.0 (not yet released). The initial v0.1.0 candidate remains superseded by ongoing development.
 
 See CHANGELOG.md for the release scope and changes.
