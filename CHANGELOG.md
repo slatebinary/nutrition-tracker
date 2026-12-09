@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.1 — development patch (not yet released)
+
+- Leave the package-unit and portion-unit fields empty by default. Show “can” and “fish” as placeholders only; they are not saved unless the user enters them. Existing saved values remain visible when editing existing foods.
+- Collapse the food-entry form by default behind an **Add new food** button, reducing the initial height of the Food Library tab.
+- Add a separate **Saved foods** subsection beneath the editor so every added food remains visible and manageable independently of the collapsed form.
+- Open the editor automatically when adding or editing a food; close and reset it after saving or cancelling. Localize the new controls in all four supported languages.
+- Refresh the offline service-worker cache and add regression coverage for the collapsed form, blank placeholder fields and saved-food list.
+
+
 ## v0.5.0 — development milestone (not yet released)
 
 - Add optional package metadata that distinguishes gross weight (container included), net weight (container excluded, packing liquid included) and drained weight (solid food after draining). Gross weight is informational only and is never used in nutrient calculations.
