@@ -137,7 +137,7 @@ $("food-cancel").addEventListener("click",resetFood);
 $("barcode-lookup").addEventListener("click",async()=>{
  const rawCode=$("food-barcode").value.trim(),code=rawCode.replace(/[\s-]/g,"");$("barcode-status").textContent="";
  const existing=code?foods.find(food=>food.barcode===code):null;if(existing){editFood(existing.id);$("barcode-status").textContent=t("barcodeExisting");return;}
- if(!/^\d{8,14}$/.test(code)||!/[0-9]/.test(rawCode)||/[^0-9\\s-]/.test(rawCode)){$("barcode-status").textContent=t("barcodeInvalid");return;}
+ if(!/^\d{8,14}$/.test(code)||!/[0-9]/.test(rawCode)||/[^0-9\s-]/.test(rawCode)){$("barcode-status").textContent=t("barcodeInvalid");return;}
  $("barcode-lookup").disabled=true;$("barcode-status").textContent=t("barcodeSearching");
  try{
   const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,code");
