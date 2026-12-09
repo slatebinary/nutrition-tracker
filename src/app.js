@@ -1,10 +1,10 @@
-import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,checkEnergy,scaleNutrients,sumKnown,dateKey,localDateTime,validateFood,validateEntry,inventoryBalance} from "./core.js";
+import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,checkEnergy,scaleNutrients,sumKnown,dateKey,localDateTime,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg} from "./core.js";
 import {messages,detectLocale} from "./i18n.js";
 const $=id=>document.getElementById(id), db=await openDatabase();
 let locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],editingEntry=null,editingWeight=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const fmt=(n,d=1)=>n==null?t("unknown"):new Intl.NumberFormat(locale,{maximumFractionDigits:d}).format(n);
-const displayWeight=kg=>weightUnit==="lb"?kg*2.2046226218:kg;
+const displayWeight=kg=>weightFromKg(kg,weightUnit);
 const unitName=(u,custom)=>u==="custom"?(custom||t("unit_custom")):t("unit_"+u)||u;
 function applyTheme(){document.documentElement.dataset.theme=$("theme").value;localStorage.setItem("nutrition-theme",$("theme").value);}
 function status(s){$("data-status").textContent=s;}
@@ -75,7 +75,7 @@ $("entry-cancel").addEventListener("click",resetEntry);
 $("inventory-time").value=localDateTime();
 $("inventory-form").addEventListener("submit",async e=>{e.preventDefault();const foodId=$("inventory-food").value,kind=$("inventory-kind").value,qty=Number($("inventory-delta").value),dt=$("inventory-time").value;if(!foodId||!Number.isFinite(qty)||qty===0||!dt){alert(t("invalidInventory"));return;}const delta=kind==="waste"?-Math.abs(qty):qty;await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId,delta,kind,date:dt.slice(0,10),time:dt.slice(11,16),note:$("inventory-note").value.trim(),createdAt:new Date().toISOString()});$("inventory-note").value="";$("inventory-delta").value="";await refresh();status(t("saved"));});
 $("weight-time").value=localDateTime();
-$("weight-form").addEventListener("submit",async e=>{e.preventDefault();const entered=Number($("weight-value").value),dt=$("weight-time").value;if(!Number.isFinite(entered)||entered<=0||!dt){alert(t("invalidWeight"));return;}const value=weightUnit==="lb"?entered/2.2046226218:entered;const timestamp=new Date(dt).toISOString(),id=editingWeight?.id??uid();await storeRequest(db,"weights","readwrite","put",{id,timestamp,date:dt.slice(0,10),value,note:$("weight-note").value.trim(),createdAt:editingWeight?.createdAt??new Date().toISOString()});editingWeight=null;e.target.reset();$("weight-time").value=localDateTime();$("weight-submit").textContent=t("saveWeight");await refresh();status(t("saved"));});
+$("weight-form").addEventListener("submit",async e=>{e.preventDefault();const entered=Number($("weight-value").value),dt=$("weight-time").value;if(!Number.isFinite(entered)||entered<=0||!dt){alert(t("invalidWeight"));return;}const value=weightToKg(entered,weightUnit);const timestamp=new Date(dt).toISOString(),id=editingWeight?.id??uid();await storeRequest(db,"weights","readwrite","put",{id,timestamp,date:dt.slice(0,10),value,note:$("weight-note").value.trim(),createdAt:editingWeight?.createdAt??new Date().toISOString()});editingWeight=null;e.target.reset();$("weight-time").value=localDateTime();$("weight-submit").textContent=t("saveWeight");await refresh();status(t("saved"));});
 $("export-backup").addEventListener("click",async()=>download("nutrition-tracker-backup.json",await makeBackup(db),"application/json"));
 $("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirm(t("restoreWarning")))return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
 const csvCell=value=>{let s=String(value??"");if(typeof value==="string"&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
