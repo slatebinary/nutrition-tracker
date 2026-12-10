@@ -1,3 +1,11 @@
+## v0.8.7 — development patch (not yet released)
+
+- Keep the daily JSON backup reminder enabled by default for new or unconfigured installations, while preserving any saved user preference.
+- Add an independently configurable weekly backup freshness check, enabled by default for Saturday at 10:00. It only notifies when the last successful JSON export is more than seven days old.
+- Record exact JSON export timestamps while retaining compatibility with the earlier export-date marker. Exporting a backup suppresses the daily reminder for that local day and refreshes the weekly freshness window.
+- Provide independent 30-minute snoozes, configurable weekday/time, overdue checks on app return, and localized controls/messages in all four supported languages.
+- Keep notification delivery explicitly best-effort when the app is not running; refresh the offline cache and add scheduling regression tests.
+
 ## v0.8.6 — development patch (not yet released)
 
 - Add a separate daily JSON backup reminder, independent of the existing food-diary and weight reminders, with a default time of 20:00 and an adjustable schedule.

@@ -1,0 +1,30 @@
+export const BACKUP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function backupIsFresh(lastExportAt, now = Date.now(), maxAgeMs = BACKUP_MAX_AGE_MS) {
+  if (lastExportAt == null || lastExportAt === "") return false;
+  const timestamp = typeof lastExportAt === "number" ? lastExportAt : Date.parse(lastExportAt);
+  return Number.isFinite(timestamp) && timestamp <= now && now - timestamp < maxAgeMs;
+}
+
+function atLocalTime(date, time) {
+  const [hour, minute] = String(time || "10:00").split(":").map(Number);
+  const result = new Date(date);
+  result.setHours(hour, minute, 0, 0);
+  return result;
+}
+
+export function mostRecentScheduledOccurrence(now = new Date(), weekday = 6, time = "10:00") {
+  const result = new Date(now);
+  result.setDate(result.getDate() - ((result.getDay() - weekday + 7) % 7));
+  const due = atLocalTime(result, time);
+  if (due > now) due.setDate(due.getDate() - 7);
+  return due;
+}
+
+export function nextScheduledOccurrence(now = new Date(), weekday = 6, time = "10:00") {
+  const result = new Date(now);
+  result.setDate(result.getDate() + ((weekday - result.getDay() + 7) % 7));
+  const next = atLocalTime(result, time);
+  if (next <= now) next.setDate(next.getDate() + 7);
+  return next;
+}
