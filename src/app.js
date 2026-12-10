@@ -1,8 +1,8 @@
 import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,checkEnergy,scaleNutrients,sumKnown,dateKey,localDateTime,localDateTimeSnapshot,validateFood,validateEntry,validateRecipe,inventoryBalance,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits,defaultFoodQuantity} from "./core.js";
 import {messages,detectLocale} from "./i18n.js";
-import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries} from "./analytics.js";
+import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.4",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.5",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const timeZoneMessages={
@@ -204,11 +204,11 @@ function renderScrollableChart(host,data,label,unit){
  const detail=document.createElement("p");detail.className="chart-selected-point hint";detail.setAttribute("role","status");detail.setAttribute("aria-live","polite");
  const viewport=document.createElement("div");viewport.className="chart-wrap chart-scroll";viewport.setAttribute("role","region");viewport.setAttribute("aria-label",t("chartHistory")+" "+label);viewport.tabIndex=0;viewport.style.width="100%";viewport.style.minWidth="0";viewport.style.overflowX="auto";
  host.append(toolbar,detail,viewport);toolbar.append(older,position,newer);
- const viewportWidth=viewport.clientWidth||host.clientWidth||320,visibleCount=chartDensity==="all"?Math.max(1,data.length):Math.max(1,Number(chartDensity)||12),pointGap=Math.max(34,viewportWidth/visibleCount),width=Math.max(viewportWidth,64+(data.length-1)*pointGap),height=174;
+ const viewportWidth=viewport.clientWidth||host.clientWidth||320,visibleCount=chartDensity==="all"?Math.max(1,data.length):Math.max(1,Number(chartDensity)||12),pointGap=Math.max(34,viewportWidth/visibleCount),timeline=data.map(point=>Number.isFinite(point.timeValue)?point.timeValue:Date.parse(point.date+"T00:00:00Z")),elapsedDays=Math.max(0,(Math.max(...timeline)-Math.min(...timeline))/86400000),width=Math.max(viewportWidth,64+elapsedDays*pointGap),height=174;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("width",String(width));svg.setAttribute("height",String(height));svg.setAttribute("role","img");svg.setAttribute("aria-label",label);svg.setAttribute("class","weight-chart");svg.style.width=width+"px";svg.style.minWidth=width+"px";svg.style.maxWidth="none";
  const chartTitle=document.createElementNS(ns,"title");chartTitle.textContent=label+" — "+data[0].date+" to "+data.at(-1).date;svg.append(chartTitle);
  const vals=data.map(x=>x.value),lo=Math.min(...vals),hi=Math.max(...vals),valueRange=hi-lo||Math.max(Math.abs(hi)*.02,1),left=42,right=width-12,top=18,bottom=122;
- const pts=data.map((x,i)=>({x:data.length===1?(left+right)/2:left+i*(right-left)/(data.length-1),y:bottom-((x.value-lo)/valueRange)*(bottom-top)}));
+ const xPositions=timeScalePositions(data,left,right),pts=data.map((x,i)=>({x:xPositions[i],y:bottom-((x.value-lo)/valueRange)*(bottom-top)}));
  const dateLabel=date=>new Date(date+"T12:00:00").toLocaleDateString(locale,{month:"short",day:"numeric",year:"numeric"});
  const pointDots=[],pointHits=[];let selectedIndex=data.length-1;
  const updateSelection=(index,ensureVisible=false,focusPoint=false)=>{
@@ -232,7 +232,7 @@ function renderScrollableChart(host,data,label,unit){
  viewport.append(svg);older.addEventListener("click",()=>updateSelection(selectedIndex-1,true));newer.addEventListener("click",()=>updateSelection(selectedIndex+1,true));updateSelection(selectedIndex,true);host.dataset.chartInitialized="true";viewport.dataset.chartInitialized="true";
 }
 function renderWeightChart(){
- const host=$("weight-chart");if(!host)return;const cutoff=cutoffDate(weightRange),raw=[...weights].sort((a,b)=>(a.timestamp||"").localeCompare(b.timestamp||"")).filter(w=>!cutoff||(w.date||dateKey(new Date(w.timestamp)))>=cutoff).map(w=>({date:w.date||dateKey(new Date(w.timestamp)),value:displayWeight(w.value),timeLabel:w.timestamp?new Date(w.timestamp).toLocaleString(locale,w.timeZone?{timeZone:w.timeZone}:{}):w.time||null})),data=buildChartSeries(raw,true);
+ const host=$("weight-chart");if(!host)return;const cutoff=cutoffDate(weightRange),raw=[...weights].sort((a,b)=>(a.timestamp||"").localeCompare(b.timestamp||"")).filter(w=>!cutoff||(w.date||dateKey(new Date(w.timestamp)))>=cutoff).map(w=>({date:w.date||dateKey(new Date(w.timestamp)),value:displayWeight(w.value),timeValue:w.timestamp?Date.parse(w.timestamp):undefined,timeLabel:w.timestamp?new Date(w.timestamp).toLocaleString(locale,w.timeZone?{timeZone:w.timeZone}:{}):w.time||null})),data=buildChartSeries(raw,true);
  renderScrollableChart(host,data,t("weightTrend"),weightUnit);
 }
 function renderAnalytics(){
