@@ -35,7 +35,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.8.10");assert.match(app,/APP_VERSION="v0.8.10"/);assert.match(html,/v0.8.10/);
+ assert.equal(pkg.version,"0.8.11");assert.match(app,/APP_VERSION="v0.8.11"/);assert.match(html,/v0.8.11/);
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
@@ -61,6 +61,16 @@ test("recipes and reminders remain local-only; barcode lookup is absent",async()
  assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
  assert.match(app,/scheduleReminder/);
  assert.match(app,/showNotification/);
+});
+test("daily reminder settings are loaded before the initial data refresh",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/function loadReminder\\(\\)/);
+ assert.match(app,/localStorage\\.getItem\\("nutrition-reminder"\\)/);
+ for(const id of ["reminder-enabled","reminder-kind","reminder-time","reminder-status"])assert.match(html,new RegExp('id="'+id+'"'));
+ const loadIndex=app.indexOf('startupStage="startup: loading reminders";loadReminder()');
+ const refreshIndex=app.indexOf('startupStage="startup: initial data refresh";await refresh()');
+ assert.ok(loadIndex>=0&&refreshIndex>loadIndex,"reminder settings load before the initial database refresh");
 });
 test("daily JSON backup reminder is independent, localized and exportable from notification actions",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
