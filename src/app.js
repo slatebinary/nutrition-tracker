@@ -425,7 +425,8 @@ function loadReminder(){
  if(!config||typeof config!=="object")config={enabled:false,kind:"diary",time:"13:00"};
  $("reminder-enabled").checked=config.enabled===true;
  $("reminder-kind").value=config.kind==="weight"?"weight":"diary";
- $("reminder-time").value=/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(config.time||"")?config.time:"13:00";
+ const timeParts=String(config.time||"").split(":").map(Number),validTime=timeParts.length===2&&Number.isInteger(timeParts[0])&&Number.isInteger(timeParts[1])&&timeParts[0]>=0&&timeParts[0]<=23&&timeParts[1]>=0&&timeParts[1]<=59;
+ $("reminder-time").value=validTime?config.time:"13:00";
  $("reminder-status").textContent=typeof Notification==="undefined"?t("reminderUnsupported"):Notification.permission==="granted"?t("reminderReady"):t("reminderPermissionNeeded");
 }
 function reminderMessage(){
