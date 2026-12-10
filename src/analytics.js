@@ -79,7 +79,7 @@ export function timeScalePositions(data,left,right){
  if(!data.length)return[];
  const values=data.map(point=>Number.isFinite(point.timeValue)?point.timeValue:Date.parse(point.date+"T00:00:00Z"));
  if(values.some(value=>!Number.isFinite(value)))throw new RangeError("Every chart point must have a valid date or timestamp");
- const first=Math.min(...values),last=Math.max(...values);
+ const first=values.reduce((minimum,value)=>Math.min(minimum,value),Infinity),last=values.reduce((maximum,value)=>Math.max(maximum,value),-Infinity);
  if(first===last)return values.map(()=> (left+right)/2);
  return values.map(value=>left+((value-first)/(last-first))*(right-left));
 }
