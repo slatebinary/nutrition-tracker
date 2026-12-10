@@ -20,12 +20,25 @@ dt{font-weight:650;margin-top:.7rem}dd{margin-left:0;overflow-wrap:anywhere}
 <section class="panel">
 <p id="status" role="status">Checking browser storage…</p>
 <dl id="results"></dl>
+<button type="button" id="copy-results">Copy diagnostic results</button>
+<p id="copy-status" class="note" role="status" aria-live="polite"></p>
 </section>
 <p class="note">When finished, send us the results shown here. Do not use any browser storage-management or clear-data controls.</p>
 <script>
 (async()=>{
  const status=document.getElementById("status");
  const results=document.getElementById("results");
+ const copyButton=document.getElementById("copy-results");
+ const copyStatus=document.getElementById("copy-status");
+ const copyResults=async()=>{
+  const text=[status.textContent,...Array.from(results.querySelectorAll("dt")).map(dt=>dt.textContent+": "+dt.nextElementSibling.textContent)].join("\n");
+  try{
+   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+   else{const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Clipboard unavailable");}
+   copyStatus.textContent="Diagnostic results copied.";
+  }catch{copyStatus.textContent="Copy failed. Please select and copy the results manually.";}
+ };
+ copyButton.addEventListener("click",copyResults);
  const add=(label,value)=>{
   const dt=document.createElement("dt"),dd=document.createElement("dd");
   dt.textContent=label;dd.textContent=String(value);
