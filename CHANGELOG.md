@@ -1,3 +1,9 @@
+## v0.8.12 — weekly reminder startup fix
+
+- Remove a stale reference to the undefined `initialized` variable from the weekly backup reminder scheduler. When notification permission was granted and the configured weekly reminder time had already passed, this reference could throw during startup finalization.
+- Preserve overdue-reminder behavior: notify on app startup when the scheduled occurrence has passed, the last successful backup is older than seven days, and that occurrence has not already been shown. A fresh backup or an already-shown reminder continues to suppress the notification.
+- Add regression coverage for the overdue weekly reminder path, keep all database records and schema untouched, and refresh the offline cache.
+
 ## v0.8.11 — startup repair
 
 - Restore the missing `loadReminder()` function used during application startup and when the interface language changes. Read the existing local reminder preference and populate its enabled state, reminder type and time without overwriting saved settings.
