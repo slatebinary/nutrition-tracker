@@ -32,7 +32,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v32/);
+ assert.match(sw,/nutrition-tracker-shell-v33/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -44,7 +44,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v32/);
+ assert.match(sw,/nutrition-tracker-shell-v33/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -445,11 +445,18 @@ test("Weight and Analytics share Daily, Rolling and Fixed graph controls and per
  assert.match(app,/function buildChartSeries\(data,extendToToday=false\)/);assert.match(app,/rollingAverageSeries\(data,Number\(chartPeriod\),extendToToday\?dateKey\(\):null\)/);assert.match(app,/fixedAverageSeries\(data,/);
  assert.match(app,/nutrition-chart-mode/);assert.match(app,/nutrition-chart-period/);
 });
-test("chart navigation uses one scroll viewport, direct clamped scrolling and actual SVG width",async()=>{
+test("chart uses one horizontal touch viewport while Older/Newer select adjacent points",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8"),html=await readFile(new URL("../index.html",import.meta.url),"utf8"),css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/host\.classList\.remove\("chart-wrap"\)/);assert.match(app,/viewport\.scrollLeft=target/);assert.match(app,/svg\.style\.width=width\+"px"/);assert.doesNotMatch(app,/viewport\.scrollBy\(/);
- assert.match(html,/id="weight-chart" class="chart-container"/);assert.match(css,/\.chart-wrap\.chart-scroll\{[^}]*overflow-x:auto/);
+ assert.match(app,/viewport\.className="chart-wrap chart-scroll"/);
+ assert.match(app,/older\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex-1,true\)\)/);
+ assert.match(app,/newer\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex\+1,true\)\)/);
+ assert.match(app,/position\.textContent=t\("chartPoint"\)/);
+ assert.match(app,/viewport\.scrollLeft=Math\.max\(0,x-24\)/);
+ assert.doesNotMatch(app,/const move=direction=>|viewport\.scrollBy\(/);
+ assert.match(html,/id="weight-chart" class="chart-container"/);
+ assert.match(css,/\.chart-wrap\.chart-scroll\{[^}]*overflow-x:auto/);
 });
+
 test("Diary date navigation has accessible 44px minimum touch targets and themed full-viewport backgrounds",async()=>{
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/\.diary-day-navigation>button\{[^}]*min-width:44px;min-height:44px/);assert.match(css,/html\[data-theme="dark"\]\{background:#11191e\}/);
@@ -469,4 +476,17 @@ test("header share action shares only the public application address and has a c
  assert.match(app,/\$\("app-share"\)\.addEventListener\("click",shareApplication\)/);
  assert.match(css,/\.share-app-button/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].shareApp);assert.ok(messages[locale].shareAppText);assert.ok(messages[locale].shareCopied);assert.ok(messages[locale].shareFailed);}
+});
+
+
+test("Older and Newer navigate exactly one chart point and display its date/time and value",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/older\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex-1,true\)\)/);
+ assert.match(app,/newer\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex\+1,true\)\)/);
+ assert.match(app,/detail\.textContent=period\+when\+" · "\+fmt\(point\.value,2\)\+" "\+unit/);
+ assert.match(app,/older\.disabled=selectedIndex===0;newer\.disabled=selectedIndex===data\.length-1/);
+ assert.match(app,/updateSelection\(index-1,true,true\)/);
+ assert.match(app,/updateSelection\(index\+1,true,true\)/);
+ assert.match(app,/timeLabel:w\.timestamp\?new Date\(w\.timestamp\)\.toLocaleString\(locale,w\.timeZone\?\{timeZone:w\.timeZone\}:\{\}\)/);
+ assert.doesNotMatch(app,/const move=direction=>|older\.addEventListener\("click",\(\)=>move\(-1\)\)/);
 });
