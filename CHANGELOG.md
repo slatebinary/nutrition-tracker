@@ -1,3 +1,11 @@
+## v0.8.6 — development patch (not yet released)
+
+- Add a separate daily JSON backup reminder, independent of the existing food-diary and weight reminders, with a default time of 20:00 and an adjustable schedule.
+- Provide an Export JSON action from the backup notification where notification actions are supported, plus a 30-minute snooze while the app remains open.
+- Mark the day complete after a JSON backup is exported; suppress further backup reminders that day and resume the next day.
+- Keep reminder settings and completion state local to the device; preserve the existing diary/weight reminder configuration and all stored nutrition records.
+- Localize the new controls and messages in all four languages, refresh the offline cache, and add regression coverage.
+
 ## v0.8.5 — development patch (not yet released)
 
 - Use a true elapsed-time horizontal axis for Weight and all Analytics metric charts. Missing dates occupy proportional gaps; no synthetic points or interpolated values are created.
