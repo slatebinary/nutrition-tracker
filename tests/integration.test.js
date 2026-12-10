@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
 import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js";
-import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries} from "../src/analytics.js";
+import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "../src/analytics.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -32,7 +32,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v33/);
+ assert.match(sw,/nutrition-tracker-shell-v34/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -44,7 +44,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v33/);
+ assert.match(sw,/nutrition-tracker-shell-v34/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -489,4 +489,38 @@ test("Older and Newer navigate exactly one chart point and display its date/time
  assert.match(app,/updateSelection\(index\+1,true,true\)/);
  assert.match(app,/timeLabel:w\.timestamp\?new Date\(w\.timestamp\)\.toLocaleString\(locale,w\.timeZone\?\{timeZone:w\.timeZone\}:\{\}\)/);
  assert.doesNotMatch(app,/const move=direction=>|older\.addEventListener\("click",\(\)=>move\(-1\)\)/);
+});
+
+
+test("daily nutrient totals are unknown when any diary food lacks that nutrient",()=>{
+ const daily=aggregateDaily([
+  {date:"2026-12-10",nutrients:{protein:12,fat:null,carbs:null,energy:null}},
+  {date:"2026-12-10",nutrients:{protein:8,fat:5,carbs:3,energy:80}},
+  {date:"2026-12-11",nutrients:{protein:10,fat:0,carbs:0,energy:40}}
+ ]);
+ assert.equal(daily[0].protein,20);
+ assert.equal(daily[0].fat,null);
+ assert.equal(daily[0].carbs,null);
+ assert.equal(daily[0].energy,null);
+ assert.equal(daily[1].fat,0);
+ assert.equal(daily[1].carbs,0);
+ assert.equal(daily[1].energy,40);
+});
+
+test("chart X positions preserve actual calendar gaps rather than spacing recorded points equally",()=>{
+ const data=[{date:"2026-12-01",value:10},{date:"2026-12-02",value:20},{date:"2026-12-05",value:30}];
+ const [first,second,third]=timeScalePositions(data,0,400);
+ assert.ok(Math.abs((second-first)-100)<1e-8);
+ assert.ok(Math.abs((third-second)-300)<1e-8);
+ assert.equal((third-second)/(second-first),3);
+ const timed=[{date:"2026-12-01",timeValue:Date.parse("2026-12-01T08:00:00Z")},{date:"2026-12-01",timeValue:Date.parse("2026-12-01T12:00:00Z")},{date:"2026-12-02",timeValue:Date.parse("2026-12-02T00:00:00Z")}];
+ const positions=timeScalePositions(timed,0,400);
+ assert.ok(positions[0]<positions[1]&&positions[1]<positions[2]);
+});
+
+test("charts size their timeline by elapsed dates and pass exact Weight timestamps",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/elapsedDays=Math\.max\(0,\(Math\.max\(\.\.\.timeline\)-Math\.min\(\.\.\.timeline\)\)\/86400000\)/);
+ assert.match(app,/timeScalePositions\(data,left,right\)/);
+ assert.match(app,/timeValue:w\.timestamp\?Date\.parse\(w\.timestamp\):undefined/);
 });
