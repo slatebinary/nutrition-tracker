@@ -581,3 +581,17 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(html,/id="storage-diagnostic-output"/);
  assert.match(sw,/nutrition-tracker-shell-v37/);
 });
+
+
+test("both storage diagnostics provide copy controls and the in-app report compares database, memory and rendered state",async()=>{
+ const page=await readFile(new URL("../diagnostics.html",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(page,/id="copy-results"/);assert.match(page,/navigator\.clipboard\?\.writeText/);
+ assert.match(html,/id="storage-diagnostic-copy"/);assert.match(html,/id="storage-diagnostic-copy-status"/);
+ assert.match(app,/async function copyStorageDiagnostic\(\)/);
+ for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
+ for(const id of ["food-list","recipe-list","weight-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").children.length"));
+ assert.match(sw,/nutrition-tracker-shell-v38/);
+});
