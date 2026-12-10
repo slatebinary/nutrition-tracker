@@ -520,7 +520,7 @@ test("chart X positions preserve actual calendar gaps rather than spacing record
 
 test("charts size their timeline by elapsed dates and pass exact Weight timestamps",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/elapsedDays=Math\.max\(0,\(Math\.max\(\.\.\.timeline\)-Math\.min\(\.\.\.timeline\)\)\/86400000\)/);
+ assert.match(app,/averageInterval=elapsedMs>0&&data\.length>1\?elapsedMs\/\(data\.length-1\):86400000/);
  assert.match(app,/timeScalePositions\(data,left,right\)/);
  assert.match(app,/timeValue:w\.timestamp\?Date\.parse\(w\.timestamp\):undefined/);
 });
