@@ -1,4 +1,4 @@
-const CACHE="nutrition-tracker-shell-v37";
+const CACHE="nutrition-tracker-shell-v38";
 const ASSETS=["./","./index.html","./styles.css","./manifest.webmanifest","./src/app.js","./src/core.js","./src/i18n.js","./src/analytics.js","./src/recipes.js","./src/backup-reminders.js","./icons/icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("nutrition-tracker-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

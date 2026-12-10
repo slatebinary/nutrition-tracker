@@ -3,7 +3,7 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.8",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.9",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 const timeZoneMessages={
@@ -54,11 +54,32 @@ async function inspectCurrentStorage(){
    "Known databases in this storage context:",
    knownDatabases,
    "Object stores: "+storeNames.join(", "),
-   ...storeNames.map(name=>"Records in "+name+": "+counts[name])
+   ...storeNames.map(name=>"Records in "+name+": "+counts[name]),
+   "Records loaded into application memory:",
+   "Foods array: "+foods.length,
+   "Diary entries array: "+entries.length,
+   "Inventory array: "+inventory.length,
+   "Recipes array: "+recipes.length,
+   "Weight records array: "+weights.length,
+   "Rendered Food list items: "+$("food-list").children.length,
+   "Rendered Recipe list items: "+$("recipe-list").children.length,
+   "Rendered Weight list items: "+$("weight-list").children.length,
+   "Rendered Food list text: "+$("food-list").textContent.trim().slice(0,160),
+   "Rendered Recipe list text: "+$("recipe-list").textContent.trim().slice(0,160),
+   "Rendered Weight list text: "+$("weight-list").textContent.trim().slice(0,160)
   ];
   output.textContent=lines.join(String.fromCharCode(10));state.textContent="Read-only inspection completed successfully.";
  }catch(error){state.textContent="Inspection failed: "+error.message;output.textContent="No records were changed. Please send this error message.";}
  finally{button.disabled=false;}
+}
+async function copyStorageDiagnostic(){
+ const output=$("storage-diagnostic-output"),state=$("storage-diagnostic-copy-status"),text=output.textContent.trim();
+ if(!text){state.textContent="Run the diagnostic before copying.";return;}
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+  else{const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Clipboard unavailable");}
+  state.textContent="Diagnostic results copied.";
+ }catch{state.textContent="Copy failed. Please select and copy the results manually.";}
 }
 function confirmDelete(){return confirm(t("confirm"))&&confirm(t("confirmAgain"));}
 function confirmRestore(){return confirm(t("restoreWarning"))&&confirm(t("confirmRestoreAgain"));}
@@ -372,6 +393,7 @@ async function exportJsonBackup(){
  scheduleBackupReminder();
 }
 $("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());
+$("storage-diagnostic-copy").addEventListener("click",()=>copyStorageDiagnostic());
 $("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
 $("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirmRestore())return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
 const csvCell=value=>{let s=String(value??"");if(typeof value==="string"&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
