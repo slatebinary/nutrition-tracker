@@ -380,3 +380,9 @@ test("Analytics exposes weekly, monthly, quarterly, half-year and yearly average
  assert.match(app,/const newer=document\.createElement\("button"\)/);
  assert.match(html,/id="analytics-summary"/);
 });
+
+test("Diary closes the optional search filters after a food is selected or an entry is reset",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/\$\("diary-search-tools"\)\.open=false/);
+ assert.match(app,/entry-food"\)\.addEventListener\("change"[\s\S]*?diary-search-tools"\)\.open=false/);
+});
