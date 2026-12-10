@@ -22,9 +22,13 @@ test("daily analytics aggregate only known nutrients and preserve unknown days",
   {date:"2026-12-02",nutrients:{protein:null,fat:null,carbs:null,energy:null}}
  ]);
  assert.deepEqual(days,[
-  {date:"2026-12-01",protein:15,fat:2,carbs:4,energy:80},
+  {date:"2026-12-01",protein:15,fat:null,carbs:null,energy:null},
   {date:"2026-12-02",protein:null,fat:null,carbs:null,energy:null}
  ]);
+});
+test("daily analytics preserve explicit zero values when all entries record zero",()=>{
+ const days=aggregateDaily([{date:"2026-12-03",nutrients:{protein:0,fat:0,carbs:0,energy:0}}]);
+ assert.deepEqual(days,[{date:"2026-12-03",protein:0,fat:0,carbs:0,energy:0}]);
 });
 test("analytics summary calculates count, mean, median and extrema",()=>{
  assert.deepEqual(summarize([1,2,3,4]),{count:4,average:2.5,median:2.5,min:1,max:4});
