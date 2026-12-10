@@ -581,10 +581,10 @@ test("weekly backup reminder has independent settings, snooze and localized labe
 
 test("overdue weekly backup reminders do not reference an undefined startup timestamp",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- const match=app.match(/function scheduleWeeklyBackupReminder\\(\\)\\{([\\s\\S]*?)\\nfunction loadBackupReminder/);
+ const match=app.match(/function scheduleWeeklyBackupReminder\(\)\{([\s\S]*?)\nfunction loadBackupReminder/);
  assert.ok(match,"weekly reminder scheduler is present");
- assert.doesNotMatch(match[1],/\\binitialized\\b/);
- assert.match(match[1],/due<=now&&!backupIsFresh\\(lastBackupTimestamp\\(\\),now\\.getTime\\(\\)\\)/);
+ assert.doesNotMatch(match[1],/\binitialized\b/);
+ assert.match(match[1],/due<=now&&!backupIsFresh\(lastBackupTimestamp\(\),now\.getTime\(\)\)/);
  assert.match(match[1],/nutrition-weekly-backup-reminder-shown-date/);
 });
 
