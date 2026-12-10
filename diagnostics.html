@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nutrition Tracker — Read-only storage diagnostic</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{max-width:42rem;margin:0 auto;padding:1.25rem}
+h1{font-size:1.4rem} .panel{border:1px solid #8886;border-radius:12px;padding:1rem;margin:1rem 0}
+dt{font-weight:650;margin-top:.7rem}dd{margin-left:0;overflow-wrap:anywhere}
+.note{font-size:.92rem;opacity:.85}
+#status{font-weight:650}
+</style>
+</head>
+<body>
+<h1>Nutrition Tracker — Storage diagnostic</h1>
+<p class="note">Read-only check. This page does not create, modify, clear, export, or delete database records. It displays database names, schema versions and record counts only.</p>
+<section class="panel">
+<p id="status" role="status">Checking browser storage…</p>
+<dl id="results"></dl>
+</section>
+<p class="note">When finished, send us the results shown here. Do not use any browser storage-management or clear-data controls.</p>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ const results=document.getElementById("results");
+ const add=(label,value)=>{
+  const dt=document.createElement("dt"),dd=document.createElement("dd");
+  dt.textContent=label;dd.textContent=String(value);
+  results.append(dt,dd);
+ };
+ add("Page origin",location.origin);
+ add("Diagnostic build","read-only-1");
+ add("Browser time",new Date().toISOString());
+ if(!("indexedDB" in window)){status.textContent="IndexedDB is unavailable in this browser.";return;}
+ if(typeof indexedDB.databases!=="function"){
+  status.textContent="This browser does not expose the safe database-listing API. No database was opened.";
+  add("Result","Unable to inspect safely; no changes made.");
+  return;
+ }
+ try{
+  const list=await indexedDB.databases();
+  add("Databases found",list.length);
+  for(const item of list){
+   add("Database",item.name||"(unnamed)");
+   add("Database version",item.version??"unknown");
+  }
+  const target=list.find(x=>x.name==="nutrition-tracker");
+  if(!target){
+   status.textContent="The expected Nutrition Tracker database was not listed.";
+   add("Nutrition Tracker database","Not found; no database was created.");
+   return;
+  }
+  const db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open("nutrition-tracker");
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error("Database open failed"));
+   request.onblocked=()=>reject(new Error("Database open was blocked"));
+  });
+  add("Opened database version",db.version);
+  add("Object stores",Array.from(db.objectStoreNames).join(", ")||"(none)");
+  const names=Array.from(db.objectStoreNames);
+  if(!names.length){db.close();status.textContent="Database exists but has no object stores.";return;}
+  const tx=db.transaction(names,"readonly");
+  const counts={};
+  await new Promise((resolve,reject)=>{
+   let remaining=names.length;
+   for(const name of names){
+    const request=tx.objectStore(name).count();
+    request.onsuccess=()=>{counts[name]=request.result;remaining--;if(remaining===0)resolve();};
+    request.onerror=()=>reject(request.error||new Error("Count failed for "+name));
+   }
+   tx.onerror=()=>reject(tx.error||new Error("Read-only transaction failed"));
+   tx.onabort=()=>reject(tx.error||new Error("Read-only transaction aborted"));
+  });
+  for(const name of names)add("Records in "+name,counts[name]);
+  db.close();
+  status.textContent="Read-only inspection completed successfully.";
+ }catch(error){
+  status.textContent="Inspection could not be completed.";
+  add("Error",error&&error.message?error.message:String(error));
+ }
+})();
+</script>
+</body>
+</html>
