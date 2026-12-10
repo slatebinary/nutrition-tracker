@@ -4,6 +4,7 @@ import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
 import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js";
 import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "../src/analytics.js";
+import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "../src/backup-reminders.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -538,4 +539,32 @@ test("charts size their timeline by elapsed dates and pass exact Weight timestam
  assert.match(app,/averageInterval=elapsedMs>0&&data\.length>1\?elapsedMs\/\(data\.length-1\):86400000/);
  assert.match(app,/timeScalePositions\(data,left,right\)/);
  assert.match(app,/timeValue:w\.timestamp\?Date\.parse\(w\.timestamp\):undefined/);
+});
+
+test("backup freshness uses an exact seven-day window and treats missing exports as stale",()=>{
+ const now=new Date("2026-12-10T12:00:00").getTime(),week=7*24*60*60*1000;
+ assert.equal(backupIsFresh(null,now),false);
+ assert.equal(backupIsFresh(now-week+1,now),true);
+ assert.equal(backupIsFresh(now-week,now),false);
+ assert.equal(backupIsFresh(now+1000,now),false);
+});
+test("weekly backup schedule finds the latest and next configured local weekday",()=>{
+ const now=new Date(2026,11,10,12,0,0);
+ const last=mostRecentScheduledOccurrence(now,6,"10:00");
+ const next=nextScheduledOccurrence(now,6,"10:00");
+ assert.equal(last.getDay(),6);assert.equal(last.getHours(),10);
+ assert.equal(next.getDay(),6);assert.equal(next.getHours(),10);
+ assert.ok(last<now);assert.ok(next>now);
+});
+test("weekly backup reminder has independent settings, snooze and localized labels",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(app,/nutrition-weekly-backup-reminder/);
+ assert.match(app,/nutrition-backup-exported-at/);
+ assert.match(app,/function scheduleWeeklyBackupReminder/);
+ assert.match(html,/id="weekly-backup-reminder-weekday"/);
+ assert.match(html,/id="weekly-backup-reminder-snooze"/);
+ assert.match(sw,/nutrition-tracker-shell-v36/);
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
