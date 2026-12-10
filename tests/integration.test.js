@@ -82,13 +82,13 @@ test("recipe editor explains ingredient measurement units",async()=>{
 test("weight and nutrition charts use compact graphics with explicit older/newer navigation",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(app,/const older=document\.createElement\("button"\)/);assert.match(app,/const newer=document\.createElement\("button"\)/);
- assert.match(app,/viewport\.scrollLeft=target/);assert.match(app,/const move=direction/);assert.doesNotMatch(app,/viewport\.scrollBy\(/);
+ assert.match(app,/older\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex-1,true\)\)/);assert.match(app,/newer\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex\+1,true\)\)/);assert.doesNotMatch(app,/const move=direction/);
  assert.match(app,/svg\.setAttribute\("height",String\(height\)\)/);assert.match(app,/height=174/);
  assert.match(app,/font-size","10"/);assert.match(css,/\.weight-chart\{[^}]*height:174px/);
 });
 test("weight and nutrition charts scroll horizontally through full history",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(app,/viewport\.scrollLeft=hasPriorScroll\?/);assert.match(app,/chartDensity==="all"/);assert.match(app,/renderScrollableChart\(host,data,t\("weightTrend"\)/);assert.match(app,/analyticsChartScrollPositions\[key\]/);assert.match(html,/id="chart-density"/);assert.match(html,/id="analytics-chart-density"/);assert.match(css,/\.chart-wrap\{[^}]*overflow-x:auto/);assert.doesNotMatch(app,/function renderPagedChart\(/);
+ assert.match(app,/svg\.style\.width=width\+"px"/);assert.match(app,/chartDensity==="all"/);assert.match(app,/renderScrollableChart\(host,data,t\("weightTrend"\)/);assert.match(app,/renderScrollableChart\(chart,buildChartSeries\(raw,false\),label,unit\)/);assert.match(html,/id="chart-density"/);assert.match(html,/id="analytics-chart-density"/);assert.match(css,/\.chart-wrap\{[^}]*overflow-x:auto/);assert.doesNotMatch(app,/function renderPagedChart\(/);
 });
 test("navigation groups related sections and avoids an eight-item primary tab bar",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -324,7 +324,7 @@ test("chart data points are selectable by touch, mouse and keyboard",async()=>{
  assert.match(app,/setAttribute\("role","button"\)/);
  assert.match(app,/hit\.addEventListener\("click"/);
  assert.match(app,/hit\.addEventListener\("keydown"/);
- assert.match(app,/selectPoint\(index\)/);
+ assert.match(app,/updateSelection\(index\)/);
  assert.match(app,/chart-selected-point/);
  assert.match(css,/\.chart-selected-point/);
 });
