@@ -464,7 +464,7 @@ test("header share action shares only the public application address and has a c
  assert.match(html,/id="app-share"/);assert.match(html,/id="share-status"[^>]*aria-live="polite"/);
  assert.match(app,/APP_URL="https:\/\/slatebinary\.github\.io\/nutrition-tracker\//);
  assert.match(app,/navigator\.share\(\{title:"Nutrition Tracker",text:t\("shareAppText"\),url:APP_URL\}\)/);
- assert.match(app,/navigator\.clipboard\?\.writeText\(APP_URL\)/);
+ assert.match(app,/navigator\\.clipboard\\?\\.writeText\(APP_URL\)/);
  assert.match(app,/error\?\.name==="AbortError"/);
  assert.match(app,/\$\("app-share"\)\.addEventListener\("click",shareApplication\)/);
  assert.match(css,/\.share-app-button/);
