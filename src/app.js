@@ -393,6 +393,7 @@ async function exportJsonBackup(){
  scheduleBackupReminder();
 }
 $("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());
+$("storage-diagnostic-copy").addEventListener("click",()=>copyStorageDiagnostic());
 $("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
 $("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirmRestore())return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
 const csvCell=value=>{let s=String(value??"");if(typeof value==="string"&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
