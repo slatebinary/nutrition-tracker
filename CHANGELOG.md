@@ -1,3 +1,10 @@
+## v0.8.5 — development patch (not yet released)
+
+- Use a true elapsed-time horizontal axis for Weight and all Analytics metric charts. Missing dates occupy proportional gaps; no synthetic points or interpolated values are created.
+- Preserve exact observation timestamps for Weight positioning while date-only nutrition and average series remain calendar-date based. Older/Newer continues to move between actual points only.
+- Treat a daily nutrient total as unknown when any diary entry that day lacks that nutrient. Explicit zero remains a valid recorded value; unknown values are excluded from metric-specific graphs and averages rather than silently undercounted.
+- Add regression tests for incomplete daily nutrient totals, explicit zero values, irregular date spacing and timestamp-based Weight spacing; refresh the offline cache.
+
 ## v0.8.4 — development patch (not yet released)
 
 - Change Weight and Analytics **Older / Newer** controls from horizontal page scrolling to point-by-point selection. Each click selects exactly one adjacent observation, updates the selected-point highlight, and displays its value and date/time or averaging period.
