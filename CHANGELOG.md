@@ -1,3 +1,10 @@
+## v0.8.10 — diagnostic patch (not a routine feature release)
+
+- Extend the in-app read-only diagnostic with a direct test of the same `readAll()` function used by normal application startup, reporting record counts without exposing record contents.
+- Capture uncaught JavaScript errors and unhandled promise rejections, and report the last startup stage reached. Track refresh progress through database read, in-memory assignment and rendering.
+- Keep all diagnostic operations read-only; do not modify, migrate, clear, restore or export any records.
+- Refresh the offline cache and add regression checks for startup instrumentation and direct read diagnostics.
+
 ## v0.8.8 — diagnostic build (not a routine feature release)\n\n- Add an in-app, read-only storage inspection action under More → Data & backup. It reports the database opened by the current app instance, launch mode, schema version, object stores and record counts.\n- List database names already visible to the current storage context when the browser supports that API; never open or create additional databases.\n- Do not read record contents, write records, clear stores, change backups or alter the database schema.\n- Refresh the offline service-worker shell and add regression checks for the diagnostic's read-only transaction and UI entry point.\n\n## v0.8.7 — development patch (not yet released)
 
 - Keep the daily JSON backup reminder enabled by default for new or unconfigured installations, while preserving any saved user preference.

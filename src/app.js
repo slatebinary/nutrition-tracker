@@ -3,9 +3,12 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.9",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.10",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
+let startupStage="module evaluation / event wiring",startupError="";
+window.addEventListener("error",event=>{startupError=(event.message||"Uncaught error")+(event.filename?" · "+event.filename.split("/").pop():"")+(event.lineno?":"+event.lineno:"");});
+window.addEventListener("unhandledrejection",event=>{const reason=event.reason;startupError="Unhandled rejection: "+(reason?.message??String(reason));});
 const timeZoneMessages={
  "en-US":{foodSearchTools:"Find or add food or recipes",timeZoneLabel:"Current device time zone",invalidLocalTime:"That local time does not exist because the clocks move forward for daylight saving time. Choose another time.",storageDiagnosticButton:"Inspect this app’s storage",storageDiagnosticTitle:"Storage diagnostic",storageDiagnosticHelp:"Read-only inspection of the database used by this app instance. No records are changed."},
  "en-GB":{foodSearchTools:"Find or add food or recipes",timeZoneLabel:"Current device time zone",invalidLocalTime:"That local time does not exist because the clocks move forward for daylight saving time. Choose another time.",storageDiagnosticButton:"Inspect this app’s storage",storageDiagnosticTitle:"Storage diagnostic",storageDiagnosticHelp:"Read-only inspection of the database used by this app instance. No records are changed."},
@@ -37,6 +40,9 @@ async function inspectCurrentStorage(){
    for(const name of storeNames){const request=tx.objectStore(name).count();request.onsuccess=()=>{counts[name]=request.result;};request.onerror=()=>reject(request.error);}
    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??new Error("Read-only transaction aborted."));
   });
+  let directReadReport;
+  try{const data=await readAll(db);directReadReport=storeNames.map(name=>name+": "+(Array.isArray(data[name])?data[name].length:"unavailable")).join(" · ");}
+  catch(error){directReadReport="FAILED: "+(error?.message??String(error));}
   let knownDatabases;
   if(typeof indexedDB.databases==="function"){
    try{knownDatabases=(await indexedDB.databases()).map(item=>item.name+" (version "+(item.version??"unknown")+")").join(" · ")||"None reported";}
@@ -55,6 +61,9 @@ async function inspectCurrentStorage(){
    knownDatabases,
    "Object stores: "+storeNames.join(", "),
    ...storeNames.map(name=>"Records in "+name+": "+counts[name]),
+   "Direct application readAll() test: "+directReadReport,
+   "Startup stage: "+startupStage,
+   "Last captured startup error: "+(startupError||"None captured"),
    "Records loaded into application memory:",
    "Foods array: "+foods.length,
    "Diary entries array: "+entries.length,
@@ -136,7 +145,7 @@ function applyLocale(){
   for(const id of ["food-unit"]){const el=$(id);for(const option of el.options)option.textContent=unitName(option.value);}
  for(const [id,keys] of [["weight-range",{"30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["analytics-range",{"7":"range7","30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["weight-history-limit",{"10":"last10","20":"last20","50":"last50","all":"allRecords"}]]){const el=$(id);for(const option of el.options)option.textContent=t(keys[option.value]||option.value);}for(const id of ["chart-density","analytics-chart-density"])$(id).querySelector('option[value="all"]').textContent=t("allPoints");
 }
-async function refresh(){const d=await readAll(db);foods=d.foods;entries=d.entries;weights=d.weights;inventory=d.inventory;recipes=d.recipes??[];renderFoodOptions();refreshRecipeIngredientOptions();renderFoods();renderRecipes();renderEntries();renderInventory();renderWeights();renderAnalytics();}
+async function refresh(){startupStage="refresh: reading IndexedDB";const d=await readAll(db);startupStage="refresh: assigning records";foods=d.foods;entries=d.entries;weights=d.weights;inventory=d.inventory;recipes=d.recipes??[];startupStage="refresh: rendering lists";renderFoodOptions();refreshRecipeIngredientOptions();renderFoods();renderRecipes();renderEntries();renderInventory();renderWeights();renderAnalytics();startupStage="refresh: complete";}
 function recipeDiaryFood(recipe){return{id:"recipe:"+recipe.id,name:recipe.name,unit:"serving",customUnit:"",baseQuantity:1,...recipeNutrients(recipe),sourceType:"recipe",recipeId:recipe.id};}
 function resolveDiaryFood(id){const food=foods.find(item=>item.id===id);if(food)return food;const recipeId=String(id).startsWith("recipe:")?String(id).slice(7):String(id).startsWith("recipe-")?String(id).slice(7):null;const recipe=recipes.find(item=>item.id===recipeId);return recipe?recipeDiaryFood(recipe):null;}
 function fillFoodSelect(id,includeRecipes=false,query="",category="all"){const el=$(id),prior=el.value;el.replaceChildren();const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");el.append(blank);const baseFoods=filteredFoods(query,category);if(baseFoods.length){const group=document.createElement("optgroup");group.label=t("food");for(const f of baseFoods){const o=document.createElement("option");o.value=f.id;o.textContent=f.name+" ("+unitName(f.unit,f.customUnit)+")";group.append(o);}el.append(group);}if(includeRecipes){const q=query.trim().toLocaleLowerCase(locale),matchingRecipes=recipes.filter(recipe=>!q||recipe.name.toLocaleLowerCase(locale).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,locale));if(matchingRecipes.length){const group=document.createElement("optgroup");group.label=t("recipes");for(const recipe of matchingRecipes){const o=document.createElement("option");o.value="recipe:"+recipe.id;o.textContent=recipe.name+" ("+t("perServing").toLowerCase()+")";group.append(o);}el.append(group);}}if(resolveDiaryFood(prior)){if(![...el.options].some(option=>option.value===prior)){const recipeId=String(prior).startsWith("recipe-")?String(prior).slice(7):null;const legacyRecipe=recipes.find(recipe=>recipe.id===recipeId);const selected=resolveDiaryFood(prior);const legacy=document.createElement("option");legacy.value=prior;legacy.textContent=legacyRecipe?legacyRecipe.name+" ("+t("perServing").toLowerCase()+")":selected.name+" ("+(selected.sourceType==="recipe"?t("perServing").toLowerCase():unitName(selected.unit,selected.customUnit))+")";legacy.hidden=true;el.append(legacy);}el.value=prior;}}
@@ -314,7 +323,9 @@ function renderAnalytics(){
 function editWeight(id){const w=weights.find(x=>x.id===id);if(!w)return;$("weight-form").hidden=false;$("weight-add").hidden=true;editingWeight=w;$("weight-id").value=w.id;const recordedLocal=w.utcOffsetMinutes!=null?new Date(new Date(w.timestamp).getTime()+w.utcOffsetMinutes*60000).toISOString().slice(0,16):localDateTime(new Date(w.timestamp));$("weight-time").value=recordedLocal;$("weight-value").value=displayWeight(w.value);$("weight-unit").value=weightUnit;$("weight-note").value=w.note??"";$("weight-submit").textContent=t("update");$("weight-cancel").hidden=false;$("weight-form").scrollIntoView({behavior:"smooth",block:"start"});$("weight-value").focus({preventScroll:true});}
 function resetWeight(closeForm=false){$("weight-form").reset();$("weight-id").value="";editingWeight=null;$("weight-form").hidden=closeForm;$("weight-add").hidden=!closeForm;$("weight-unit").value=weightUnit;$("weight-time").value=localDateTime();$("weight-submit").textContent=t("saveWeight");$("weight-cancel").hidden=true;}
 function showTab(id){const group=id==="diary"?"diary":["foods","recipes","inventory"].includes(id)?"library":["weight","analytics"].includes(id)?"progress":"more";document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".main-tab").forEach(b=>b.classList.toggle("active",b.dataset.group===group));document.querySelectorAll(".subtab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));$("library-subnav").hidden=group!=="library";$("progress-subnav").hidden=group!=="progress";$("more-subnav").hidden=group!=="more";if(id==="weight")renderWeightChart();if(id==="analytics")renderAnalytics();}
+startupStage="startup: navigation listeners";
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab||({library:"foods",progress:"weight",more:"data"}[b.dataset.group]))));
+startupStage="startup: locale and version listeners";
 $("locale").addEventListener("change",async e=>{languagePreference=e.target.value;localStorage.setItem("nutrition-locale",languagePreference);locale=detectLocale();applyLocale();loadReminder();loadBackupReminder();await refresh();});
 $("app-version-copy").addEventListener("click",copyVersion);$("app-version-copy-settings").addEventListener("click",copyVersion);$("app-share").addEventListener("click",shareApplication);
 window.addEventListener("languagechange",async()=>{if(languagePreference!=="system")return;locale=detectLocale();applyLocale();loadReminder();loadBackupReminder();await refresh();});
@@ -332,15 +343,18 @@ window.addEventListener("pageshow",refreshLocalClockContext);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshLocalClockContext();});
 function setDiaryDate(date){const current=$("entry-time").value||localDateTime();$("diary-date").value=date;$("entry-time").value=date+"T"+current.slice(11,16);renderEntries();$("diary-today").disabled=date===dateKey();}
 function shiftDiaryDate(days){const selected=$("diary-date").value||dateKey(),day=new Date(selected+"T12:00:00");day.setDate(day.getDate()+days);setDiaryDate([day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-"));}
+startupStage="startup: diary date controls";
 $("diary-date").value=dateKey();$("diary-today").disabled=true;
 $("diary-date").addEventListener("change",()=>setDiaryDate($("diary-date").value));
 $("diary-prev-day").addEventListener("click",()=>shiftDiaryDate(-1));
 $("diary-next-day").addEventListener("click",()=>shiftDiaryDate(1));
 $("diary-today").addEventListener("click",()=>setDiaryDate(dateKey()));
+startupStage="startup: food and diary controls";
 $("food-unit").addEventListener("change",()=>{$("food-base").value=["g","ml"].includes($("food-unit").value)?"100":"1";$("custom-unit-wrap").hidden=$("food-unit").value!=="custom";});
 $("entry-food").addEventListener("change",()=>{const f=resolveDiaryFood($("entry-food").value);if(f){populateQuantityUnits($("entry-unit"),f);setEntryDefaultAmount(f);const isRecipe=f.sourceType==="recipe";$("deduct-inventory").checked=false;$("deduct-inventory").disabled=isRecipe;}});
 $("entry-unit").addEventListener("change",()=>{const f=foods.find(x=>x.id===$("entry-food").value);if(f)setEntryDefaultAmount(f);});
 $("inventory-food").addEventListener("change",()=>{const f=foods.find(x=>x.id===$("inventory-food").value);if(f)populateQuantityUnits($("inventory-unit"),f);});
+startupStage="startup: food form listeners";
 $("food-form").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("food-id").value||uid(),old=foods.find(x=>x.id===id),energyInput=numberOrNull($("food-energy").value),enteredEnergyUnit=$("food-energy-unit").value;const rawPackage={grossWeight:numberOrNull($("food-gross").value),netWeight:numberOrNull($("food-net").value),drainedWeight:numberOrNull($("food-drained").value),nutritionBasis:$("food-nutrition-basis").value,packageName:$("food-package-name").value.trim(),portionsPerPackage:$("food-portions").value?Number($("food-portions").value):null,portionName:$("food-portion-name").value.trim(),portionWeight:numberOrNull($("food-portion-weight").value)};const hasPackage=rawPackage.grossWeight!==null||rawPackage.netWeight!==null||rawPackage.drainedWeight!==null||rawPackage.portionsPerPackage!==null||rawPackage.portionWeight!==null;const packageInfo=hasPackage?rawPackage:null;const food=validateFood({id,name:$("food-name").value.trim(),category:$("food-category").value,unit:$("food-unit").value,customUnit:$("food-custom-unit").value.trim(),baseQuantity:Number($("food-base").value),protein:numberOrNull($("food-protein").value),fat:numberOrNull($("food-fat").value),carbs:numberOrNull($("food-carbs").value),energy:energyInput===null?null:(enteredEnergyUnit==="kJ"?energyInput/4.184:energyInput),energyUnit:enteredEnergyUnit,packageInfo,note:$("food-note").value.trim(),createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});if(old&&(inventory.some(x=>x.foodId===id)||recipes.some(r=>r.ingredients.some(i=>i.foodId===id)))&&(old.unit!==food.unit||old.customUnit!==food.customUnit))throw new Error(t("unitLocked"));await storeRequest(db,"foods","readwrite","put",food);resetFood();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
 $("food-cancel").addEventListener("click",resetFood);
 $("food-sort").addEventListener("change",renderFoods);
@@ -350,6 +364,7 @@ $("recipe-add-ingredient").addEventListener("click",()=>addRecipeIngredientRow()
 $("recipe-add-toggle").addEventListener("click",()=>{if($("recipe-form").hidden){resetRecipe();showRecipeForm(true);$("recipe-name").focus({preventScroll:true});}else resetRecipe();});
 $("inventory-add-toggle").addEventListener("click",()=>{$("inventory-form").hidden=!$("inventory-form").hidden;$("inventory-add-toggle").textContent=$("inventory-form").hidden?t("addInventoryTransaction"):t("closeForm");$("inventory-add-toggle").setAttribute("aria-expanded",String(!$("inventory-form").hidden));if(!$("inventory-form").hidden)$("inventory-form").scrollIntoView({behavior:"smooth",block:"start"});});
 $("recipe-cancel").addEventListener("click",resetRecipe);
+startupStage="startup: recipe form listener";
 $("recipe-form").addEventListener("submit",async e=>{
  e.preventDefault();
  try{
@@ -361,6 +376,7 @@ $("recipe-form").addEventListener("submit",async e=>{
   await storeRequest(db,"recipes","readwrite","put",recipe);resetRecipe();await refresh();status(t("saved"));
  }catch(error){alert(error.message);}
 });
+startupStage="startup: diary and inventory listeners";
 $("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{const food=resolveDiaryFood($("entry-food").value);if(!food)throw new Error(t("selectFood"));const amount=decimalNumber($("entry-amount").value),enteredUnit=$("entry-unit").value,dt=$("entry-time").value;if(!Number.isFinite(amount)||amount<=0||!dt)throw new Error(t("invalidEntry"));const zone=localDateTimeMetadata(dt),date=dt.slice(0,10),time=dt.slice(11,16),sameFood=editingEntry&&editingEntry.foodId===food.id,source=sameFood?{...(editingEntry.sourceSnapshot??{}),packageInfo:editingEntry.sourceSnapshot?.packageInfo??food.packageInfo}:{protein:food.protein,fat:food.fat,carbs:food.carbs,energy:food.energy,baseQuantity:food.baseQuantity,packageInfo:food.packageInfo};const canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);const nutrients=scaleNutrients(source,canonicalAmount);const entry=validateEntry({id:editingEntry?.id??uid(),foodId:food.id,foodName:food.name,amount,unit:enteredUnit,canonicalAmount,customUnit:food.customUnit,baseQuantity:source.baseQuantity,sourceSnapshot:source,date,time,...zone,meal:$("entry-meal").value,note:$("entry-note").value.trim(),nutrients,createdAt:editingEntry?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});const hadDeduction=editingEntry&&inventory.filter(x=>x.entryId===editingEntry.id).reduce((sum,x)=>sum+x.delta,0)<-1e-9;if(editingEntry)await reverseConsumption(editingEntry.id);await storeRequest(db,"entries","readwrite","put",entry);if(food.sourceType!=="recipe"){recentFoods=[food.id,...recentFoods.filter(id=>id!==food.id)].slice(0,12);localStorage.setItem("nutrition-recent-foods",JSON.stringify(recentFoods));}if(food.sourceType!=="recipe"&&((!editingEntry&&$("deduct-inventory").checked)||hadDeduction))await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId:food.id,foodName:food.name,unit:food.unit,customUnit:food.customUnit,entryId:entry.id,delta:-canonicalAmount,enteredAmount:amount,enteredUnit,kind:"consumption",date,time,note:"Diary-linked consumption",createdAt:new Date().toISOString()});resetEntry();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
 $("entry-amount").addEventListener("input",()=>constrainDecimalInput($("entry-amount")));
 $("entry-cancel").addEventListener("click",resetEntry);
@@ -371,6 +387,7 @@ $("weight-cancel").addEventListener("click",()=>resetWeight(true));
 $("weight-add").addEventListener("click",()=>{resetWeight(false);$("weight-form").hidden=false;$("weight-add").hidden=true;$("weight-form").scrollIntoView({behavior:"smooth",block:"start"});$("weight-value").focus({preventScroll:true});});
 $("weight-range").addEventListener("change",e=>{weightRange=e.target.value;$("weight-chart").dataset.chartInitialized="false";$("weight-chart").querySelector(".chart-scroll")?.setAttribute("data-chart-initialized","false");localStorage.setItem("nutrition-weight-range",weightRange);renderWeights();});
 $("weight-history-limit").addEventListener("change",e=>{weightHistoryLimit=e.target.value;localStorage.setItem("nutrition-weight-history-limit",weightHistoryLimit);renderWeights();});
+startupStage="startup: food filters and analytics listeners";
 for(const id of ["entry-food-category","inventory-food-category","recipe-food-category"])populateFoodCategoryFilter($(id));
 for(const id of ["entry-food-search","inventory-food-search"])$(id).addEventListener("input",renderFoodOptions);
 for(const id of ["entry-food-category","inventory-food-category"])$(id).addEventListener("change",renderFoodOptions);
@@ -382,6 +399,7 @@ $("chart-density").value=chartDensity;$("analytics-chart-density").value=chartDe
  for(const id of ["weight-chart-mode","analytics-chart-mode"])$(id).addEventListener("change",e=>{chartMode=e.target.value;localStorage.setItem("nutrition-chart-mode",chartMode);for(const other of ["weight-chart-mode","analytics-chart-mode"])$(other).value=chartMode;applyChartControlLabels();renderWeights();renderAnalytics();});
  for(const id of ["weight-chart-period","analytics-chart-period"])$(id).addEventListener("change",e=>{chartPeriod=e.target.value;localStorage.setItem("nutrition-chart-period",chartPeriod);for(const other of ["weight-chart-period","analytics-chart-period"])$(other).value=chartPeriod;renderWeights();renderAnalytics();});
  for(const id of ["chart-density","analytics-chart-density"])$(id).addEventListener("change",e=>{chartDensity=e.target.value;localStorage.setItem("nutrition-chart-density",chartDensity);$("chart-density").value=chartDensity;$("analytics-chart-density").value=chartDensity;renderWeights();renderAnalytics();});
+startupStage="startup: weight form listener";
 $("weight-form").addEventListener("submit",async e=>{e.preventDefault();const entered=Number($("weight-value").value),dt=$("weight-time").value;if(!Number.isFinite(entered)||entered<=0||!dt){alert(t("invalidWeight"));return;}let zone;try{zone=localDateTimeMetadata(dt);}catch(error){alert(error.message);return;}const value=weightToKg(entered,weightUnit),id=$("weight-id").value||uid();await storeRequest(db,"weights","readwrite","put",{id,...zone,date:dt.slice(0,10),value,note:$("weight-note").value.trim(),createdAt:editingWeight?.createdAt??new Date().toISOString()});resetWeight(true);await refresh();status(t("saved"));});
 async function exportJsonBackup(){
  const backup=await makeBackup(db);
@@ -392,6 +410,7 @@ async function exportJsonBackup(){
  $("backup-reminder-status").textContent=t("backupExported");
  scheduleBackupReminder();
 }
+startupStage="startup: backup and diagnostic listeners";
 $("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());
 $("storage-diagnostic-copy").addEventListener("click",()=>copyStorageDiagnostic());
 $("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
@@ -458,7 +477,14 @@ $("reminder-snooze").addEventListener("click",()=>{
  reminderSnoozeTimer=setTimeout(()=>{showReminder();scheduleReminder();},30*60*1000);$("reminder-status").textContent=t("reminderSnoozed");
 });
 $("theme").addEventListener("change",applyTheme);$("weight-unit").addEventListener("change",e=>{const previous=weightUnit,entered=Number($("weight-value").value);if($("weight-value").value&&Number.isFinite(entered)&&entered>0){const kg=weightToKg(entered,previous);weightUnit=e.target.value;$("weight-value").value=weightFromKg(kg,weightUnit);}else weightUnit=e.target.value;localStorage.setItem("nutrition-weight-unit",weightUnit);$("weight-value-label").textContent=weightUnit==="lb"?t("weightLb"):t("weightKg");renderWeights();});
-weightRange=localStorage.getItem("nutrition-weight-range")||"90";weightHistoryLimit=localStorage.getItem("nutrition-weight-history-limit")||"20";analyticsRange=localStorage.getItem("nutrition-analytics-range")||"30";chartDensity=localStorage.getItem("nutrition-chart-density")||"12";chartMode=localStorage.getItem("nutrition-chart-mode")||"daily";chartPeriod=localStorage.getItem("nutrition-chart-period")||"7";$("weight-range").value=weightRange;$("weight-history-limit").value=weightHistoryLimit;$("analytics-range").value=analyticsRange;$("analytics-energy-unit").value=energyGraphUnit;$("chart-density").value=chartDensity;$("analytics-chart-density").value=chartDensity;resetWeight(true);applyLocale();applyTheme();loadReminder();loadBackupReminder();await refresh();resetRecipe();$("entry-time").value=localDateTime();updateTimeZoneInfo();scheduleReminder();scheduleBackupReminder();scheduleWeeklyBackupReminder();
+startupStage="startup: restoring preferences";
+weightRange=localStorage.getItem("nutrition-weight-range")||"90";weightHistoryLimit=localStorage.getItem("nutrition-weight-history-limit")||"20";analyticsRange=localStorage.getItem("nutrition-analytics-range")||"30";chartDensity=localStorage.getItem("nutrition-chart-density")||"12";chartMode=localStorage.getItem("nutrition-chart-mode")||"daily";chartPeriod=localStorage.getItem("nutrition-chart-period")||"7";$("weight-range").value=weightRange;$("weight-history-limit").value=weightHistoryLimit;$("analytics-range").value=analyticsRange;$("analytics-energy-unit").value=energyGraphUnit;$("chart-density").value=chartDensity;$("analytics-chart-density").value=chartDensity;
+startupStage="startup: resetting forms";resetWeight(true);
+startupStage="startup: applying locale";applyLocale();
+startupStage="startup: applying theme";applyTheme();
+startupStage="startup: loading reminders";loadReminder();loadBackupReminder();
+startupStage="startup: initial data refresh";await refresh();
+startupStage="startup: finalizing";resetRecipe();$("entry-time").value=localDateTime();updateTimeZoneInfo();scheduleReminder();scheduleBackupReminder();scheduleWeeklyBackupReminder();startupStage="ready";
 if("serviceWorker"in navigator){const hadController=!!navigator.serviceWorker.controller;let reloadingForUpdate=false;if(hadController)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloadingForUpdate)return;reloadingForUpdate=true;window.location.reload();});window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch{}});}
 
 if("serviceWorker"in navigator){
