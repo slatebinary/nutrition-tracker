@@ -371,7 +371,8 @@ async function exportJsonBackup(){
  $("backup-reminder-status").textContent=t("backupExported");
  scheduleBackupReminder();
 }
-$("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());\n$("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
+$("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());
+$("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
 $("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirmRestore())return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
 const csvCell=value=>{let s=String(value??"");if(typeof value==="string"&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
 const exportCSV=(filename,columns,rows)=>{const csv=[columns,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");download(filename,"\uFEFF"+csv,"text/csv;charset=utf-8");status(t("csvDone"));};
