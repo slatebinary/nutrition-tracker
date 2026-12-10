@@ -3,11 +3,11 @@ export function aggregateDaily(entries){
  const days=new Map();
  for(const entry of entries){
   if(!entry?.date)continue;
-  if(!days.has(entry.date))days.set(entry.date,{date:entry.date,protein:null,fat:null,carbs:null,energy:null});
+  if(!days.has(entry.date))days.set(entry.date,{date:entry.date,totals:Object.fromEntries(NUTRIENTS.map(key=>[key,0])),missing:new Set()});
   const day=days.get(entry.date);
-  for(const key of NUTRIENTS){const value=entry.nutrients?.[key];if(value!==null&&value!==undefined&&Number.isFinite(value))day[key]=(day[key]??0)+value;}
+  for(const key of NUTRIENTS){const value=entry.nutrients?.[key];if(value!==null&&value!==undefined&&Number.isFinite(value))day.totals[key]+=value;else day.missing.add(key);}
  }
- return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(day=>({date:day.date,...Object.fromEntries(NUTRIENTS.map(key=>[key,day.missing.has(key)?null:day.totals[key]]))}));
 }
 export function summarize(values){
  const data=values.filter(v=>Number.isFinite(v)).slice().sort((a,b)=>a-b);
@@ -72,4 +72,14 @@ export function fixedAverageSeries(data,period){
   const bucket=buckets.get(key)||{date:start,periodKey:key,sum:0,count:0};bucket.sum+=point.value;bucket.count++;buckets.set(key,bucket);
  }
  return[...buckets.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(bucket=>({date:bucket.date,value:bucket.sum/bucket.count,count:bucket.count,periodKey:bucket.periodKey}));
+}
+
+
+export function timeScalePositions(data,left,right){
+ if(!data.length)return[];
+ const values=data.map(point=>Number.isFinite(point.timeValue)?point.timeValue:Date.parse(point.date+"T00:00:00Z"));
+ if(values.some(value=>!Number.isFinite(value)))throw new RangeError("Every chart point must have a valid date or timestamp");
+ const first=Math.min(...values),last=Math.max(...values);
+ if(first===last)return values.map(()=> (left+right)/2);
+ return values.map(value=>left+((value-first)/(last-first))*(right-left));
 }
