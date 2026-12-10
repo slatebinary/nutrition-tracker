@@ -63,7 +63,7 @@ export function dateKey(date=new Date()) {
   return `${p.year}-${p.month}-${p.day}`;
 }
 export function localDateTime(date=new Date()) {
-  const d=new Date(date); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16);
+  const instant=new Date(date),local=new Date(instant.getTime()-instant.getTimezoneOffset()*60000); return local.toISOString().slice(0,16);
 }
 export function localDateTimeSnapshot(value) {
   if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new RangeError("Invalid local date and time.");

@@ -5,7 +5,7 @@
 - Move the food selector, amount/unit controls and Add/Cancel actions into the collapsed Diary **Find or add food or recipes** disclosure. Keep it open while a food is selected so the user can enter the amount; open it automatically when editing an entry.
 - Increase chart Older/Newer controls to a minimum 44 px touch height with clearer spacing and larger labels.
 - Use the device's IANA time zone for new local date/time entries. Save the event instant, IANA time-zone identifier and UTC offset alongside the existing local date/time fields for Diary, Inventory, Weight and recipe quick-logs; retain the existing date/time fields for backward compatibility.
-- Reject nonexistent local wall times during the spring daylight-saving transition instead of silently shifting the event. For repeated autumn times, use the browser's standard earlier-occurrence disambiguation and retain the chosen UTC offset.
+- Use UTC arithmetic when converting instants to local date/time fields, avoiding setter-induced errors around daylight-saving transitions. Reject nonexistent local wall times during the spring transition instead of silently shifting the event. For repeated autumn times, use the browser's standard earlier-occurrence disambiguation and retain the chosen UTC offset.
 - Display the current device time zone in Settings, refresh reminder scheduling when the app returns to the foreground or the device time zone/date changes, and use stored local dates rather than UTC date slices for weight chart grouping.
 - Do not rewrite existing diary dates or historical records when the device time zone changes. Add regression tests for Sofia's daylight-saving transitions, local offsets, diary disclosure layout and chart touch targets; refresh the offline cache.
 
