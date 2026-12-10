@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
 import {defaultFoodQuantity} from "../src/core.js";
+import {aggregateDaily,summarizePeriodAverages} from "../src/analytics.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -31,7 +32,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v28/);
+ assert.match(sw,/nutrition-tracker-shell-v29/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -43,7 +44,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v28/);
+ assert.match(sw,/nutrition-tracker-shell-v29/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -118,8 +119,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.7\.2/);
- assert.match(html,/id="app-version-header">v0\.7\.2/);
+ assert.match(html,/id="app-version">v0\.8\.0/);
+ assert.match(html,/id="app-version-header">v0\.8\.0/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -335,4 +336,47 @@ test("diary places the selected date between day arrows and uses a compact four-
  assert.match(app,/className="metric diary-metric"/);
  assert.match(app,/proteinShort/);
  assert.match(css,/#day-totals\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});
+
+test("period analytics averages aggregate calendar totals without treating missing values as zero",()=>{
+ const daily=aggregateDaily([
+  {date:"2026-01-05",nutrients:{protein:10,fat:4,carbs:2,energy:100}},
+  {date:"2026-01-06",nutrients:{protein:20,fat:6,carbs:3,energy:200}},
+  {date:"2026-01-12",nutrients:{protein:30,fat:null,carbs:5,energy:300}},
+  {date:"2026-02-02",nutrients:{protein:40,fat:8,carbs:7,energy:400}}
+ ]);
+ const weekly=summarizePeriodAverages(daily,"week");
+ assert.equal(weekly.periods,3);
+ assert.equal(weekly.metrics.protein.count,3);
+ assert.ok(Math.abs(weekly.metrics.protein.average-100/3)<1e-10);
+ assert.equal(weekly.metrics.fat.count,2);
+ assert.equal(weekly.metrics.fat.average,9);
+ assert.equal(summarizePeriodAverages(daily,"month").metrics.protein.count,2);
+ assert.equal(summarizePeriodAverages(daily,"quarter").metrics.protein.count,1);
+ assert.equal(summarizePeriodAverages(daily,"halfYear").metrics.protein.count,1);
+ assert.equal(summarizePeriodAverages(daily,"year").metrics.protein.count,1);
+ assert.throws(()=>summarizePeriodAverages(daily,"day"),RangeError);
+});
+test("Diary search filters are collapsed, Today is attached to date control, and macros have stable metric colours",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(html,/<details class="diary-search-tools wide" id="diary-search-tools"/);
+ assert.match(html,/id="food-search-summary"/);
+ assert.match(html,/diary-date-control[^]*id="diary-today"/);
+ assert.match(app,/box\.dataset\.metric=key/);
+ for(const metric of ["protein","fat","carbs","energy"])assert.match(css,new RegExp('data-metric="'+metric+'"'));
+});
+test("Analytics exposes weekly, monthly, quarterly, half-year and yearly averages and retains daily statistics",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const analytics=await readFile(new URL("../src/analytics.js",import.meta.url),"utf8");
+ for(const period of ["week","month","quarter","halfYear","year"])assert.ok(app.includes('"'+period+'"'));
+ assert.match(app,/summarizePeriodAverages\(daily,period\)/);
+ assert.match(app,/dailyAverage/);
+ assert.match(analytics,/export function summarizePeriodAverages/);
+ assert.match(app,/root\.append\(card\);renderScrollableChart\(chart/);
+ assert.match(app,/const older=document\.createElement\("button"\)/);
+ assert.match(app,/const newer=document\.createElement\("button"\)/);
+ assert.match(html,/id="analytics-summary"/);
 });
