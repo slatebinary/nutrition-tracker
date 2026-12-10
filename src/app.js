@@ -39,7 +39,7 @@ async function inspectCurrentStorage(){
   });
   let knownDatabases;
   if(typeof indexedDB.databases==="function"){
-   try{knownDatabases=(await indexedDB.databases()).map(item=>item.name+" (version "+(item.version??"unknown")+")").join("\\n")||"None reported";}
+   try{knownDatabases=(await indexedDB.databases()).map(item=>item.name+" (version "+(item.version??"unknown")+")").join(" · ")||"None reported";}
    catch(error){knownDatabases="Listing unavailable: "+error.message;}
   }else knownDatabases="Not supported by this browser";
   const standalone=navigator.standalone===true||Boolean(window.matchMedia?.("(display-mode: standalone)").matches);
@@ -56,7 +56,7 @@ async function inspectCurrentStorage(){
    "Object stores: "+storeNames.join(", "),
    ...storeNames.map(name=>"Records in "+name+": "+counts[name])
   ];
-  output.textContent=lines.join("\\n");state.textContent="Read-only inspection completed successfully.";
+  output.textContent=lines.join(String.fromCharCode(10));state.textContent="Read-only inspection completed successfully.";
  }catch(error){state.textContent="Inspection failed: "+error.message;output.textContent="No records were changed. Please send this error message.";}
  finally{button.disabled=false;}
 }
