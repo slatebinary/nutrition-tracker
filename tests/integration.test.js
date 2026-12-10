@@ -30,9 +30,15 @@ test("all service-worker precache assets exist",async()=>{
  for(const asset of assets){const path=asset.replace(/^\.\//,"")||"index.html";await readFile(new URL("../"+path,import.meta.url));}
 });
 
+test("application version is synchronized across package, HTML and runtime",async()=>{
+ const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.equal(pkg.version,"0.8.6");assert.match(app,/APP_VERSION="v0.8.6"/);assert.match(html,/v0.8.6/);
+});
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v34/);
+ assert.match(sw,/nutrition-tracker-shell-v35/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -44,7 +50,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v34/);
+ assert.match(sw,/nutrition-tracker-shell-v35/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -54,6 +60,15 @@ test("recipes and reminders remain local-only; barcode lookup is absent",async()
  assert.doesNotMatch(html,/barcode-lookup|food-barcode/);
  assert.match(app,/scheduleReminder/);
  assert.match(app,/showNotification/);
+});
+test("daily JSON backup reminder is independent, localized and exportable from notification actions",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(html,/id="backup-reminder-enabled"/);assert.match(html,/id="backup-reminder-time"[^>]*value="20:00"/);
+ assert.match(app,/nutrition-backup-reminder/);assert.match(app,/nutrition-backup-exported-date/);assert.match(app,/function scheduleBackupReminder/);assert.match(app,/EXPORT_JSON_BACKUP/);
+ assert.match(sw,/export-backup/);
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].backupReminderBody,locale);assert.ok(messages[locale].backupReminderAction,locale);}
 });
 test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
  const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
