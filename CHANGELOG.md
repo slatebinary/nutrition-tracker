@@ -1,4 +1,4 @@
-## v0.8.7 — development patch (not yet released)
+## v0.8.8 — diagnostic build (not a routine feature release)\n\n- Add an in-app, read-only storage inspection action under More → Data & backup. It reports the database opened by the current app instance, launch mode, schema version, object stores and record counts.\n- List database names already visible to the current storage context when the browser supports that API; never open or create additional databases.\n- Do not read record contents, write records, clear stores, change backups or alter the database schema.\n- Refresh the offline service-worker shell and add regression checks for the diagnostic's read-only transaction and UI entry point.\n\n## v0.8.7 — development patch (not yet released)
 
 - Keep the daily JSON backup reminder enabled by default for new or unconfigured installations, while preserving any saved user preference.
 - Add an independently configurable weekly backup freshness check, enabled by default for Saturday at 10:00. It only notifies when the last successful JSON export is more than seven days old.
