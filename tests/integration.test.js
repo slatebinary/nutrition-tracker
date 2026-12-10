@@ -32,7 +32,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v31/);
+ assert.match(sw,/nutrition-tracker-shell-v32/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -44,7 +44,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v31/);
+ assert.match(sw,/nutrition-tracker-shell-v32/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -454,4 +454,19 @@ test("Diary date navigation has accessible 44px minimum touch targets and themed
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/\.diary-day-navigation>button\{[^}]*min-width:44px;min-height:44px/);assert.match(css,/html\[data-theme="dark"\]\{background:#11191e\}/);
  assert.match(css,/body\{min-height:100vh;min-height:100dvh;background:inherit\}/);assert.match(css,/html\[data-theme="system"\]\{background:#11191e\}/);
+});
+
+
+test("header share action shares only the public application address and has a clipboard fallback",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(html,/id="app-share"/);assert.match(html,/id="share-status"[^>]*aria-live="polite"/);
+ assert.match(app,/APP_URL="https:\/\/slatebinary\.github\.io\/nutrition-tracker\//);
+ assert.match(app,/navigator\.share\(\{title:"Nutrition Tracker",text:t\("shareAppText"\),url:APP_URL\}\)/);
+ assert.match(app,/navigator\.clipboard\?\.writeText\(APP_URL\)/);
+ assert.match(app,/error\?\.name==="AbortError"/);
+ assert.match(app,/\$\("app-share"\)\.addEventListener\("click",shareApplication\)/);
+ assert.match(css,/\.share-app-button/);
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].shareApp);assert.ok(messages[locale].shareAppText);assert.ok(messages[locale].shareCopied);assert.ok(messages[locale].shareFailed);}
 });

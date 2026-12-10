@@ -124,3 +124,8 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 .chart-navigation button{min-width:5.5rem;min-height:48px;padding:.7rem .9rem;font-size:.95rem}
 .chart-display-controls{grid-template-columns:repeat(2,minmax(0,1fr));margin:.4rem 0 .8rem}
 @media(max-width:620px){.diary-day-navigation{width:100%;grid-template-columns:44px minmax(0,1fr) 44px}.diary-date-control input{width:100%}.chart-display-controls{grid-template-columns:1fr}}
+
+.share-app-button{font-size:.78rem;line-height:1;padding:.28rem .6rem;min-height:1.9rem;vertical-align:middle;background:#31414d;color:#fff;border-color:#60717d}
+.share-app-button:hover{background:#405462}
+.share-status{display:inline-block;font-size:.75rem;color:#d4dde2}
+@media(max-width:620px){.app-version-line{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.share-status{flex-basis:100%}}

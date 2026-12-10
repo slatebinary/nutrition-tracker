@@ -1,3 +1,10 @@
+## v0.8.3 — development patch (not yet released)
+
+- Add a **Share app** action in the always-visible header. It shares the canonical public application URL through the device's native share sheet when available.
+- Fall back to copying the application URL to the clipboard on browsers without native sharing; provide localized status feedback and leave diary/backup data out of the shared content.
+- Correct the static version labels in the HTML shell so the initial display agrees with the runtime version.
+- Refresh the offline service-worker cache and add regression coverage for sharing, localization and version consistency.
+
 # Changelog
 
 ## v0.8.2 — development patch (not yet released)
