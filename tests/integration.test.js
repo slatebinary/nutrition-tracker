@@ -68,7 +68,7 @@ test("daily JSON backup reminder is independent, localized and exportable from n
  assert.match(html,/id="backup-reminder-enabled"/);assert.match(html,/id="backup-reminder-time"[^>]*value="20:00"/);
  assert.match(app,/nutrition-backup-reminder/);assert.match(app,/nutrition-backup-exported-date/);assert.match(app,/function scheduleBackupReminder/);assert.match(app,/EXPORT_JSON_BACKUP/);
  assert.match(sw,/export-backup/);
- for(const locale of Object.keys(messages)){assert.ok(messages[locale].backupReminderBody,locale);assert.ok(messages[locale].backupReminderAction,locale);}
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].backupReminderBody,locale);assert.ok(messages[locale].reminderBackupAction,locale);}
 });
 test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
  const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
@@ -134,8 +134,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.8\.4/);
- assert.match(html,/id="app-version-header">v0\.8\.4/);
+ assert.match(html,/id="app-version">v0\.8\.6/);
+ assert.match(html,/id="app-version-header">v0\.8\.6/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
