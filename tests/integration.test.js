@@ -430,13 +430,13 @@ test("CSV exports preserve recorded timestamps, IANA zones and UTC offsets",asyn
 
 test("rolling chart averages use trailing calendar windows and actual observations only",()=>{
  const data=[{date:"2026-01-01",value:10},{date:"2026-01-03",value:20},{date:"2026-01-08",value:30},{date:"2026-01-09",value:40}];
- const result=rollingAverageSeries(data,7);assert.deepEqual(result.map(x=>x.count),[1,2,2,2]);assert.deepEqual(result.map(x=>x.value),[10,15,25,35]);
+ const result=rollingAverageSeries(data,7);assert.deepEqual(result.map(x=>x.count),[1,2,2,3]);assert.deepEqual(result.map(x=>x.value),[10,15,25,30]);
  const extended=rollingAverageSeries(data,7,"2026-01-10");assert.equal(extended.at(-1).date,"2026-01-10");assert.equal(extended.at(-1).count,2);
 });
 test("fixed chart averages group observations by calendar week, month, quarter, half-year and year",()=>{
  const data=[{date:"2026-01-01",value:10},{date:"2026-01-03",value:20},{date:"2026-02-01",value:30},{date:"2026-04-01",value:50},{date:"2026-07-01",value:70}];
  const weekly=fixedAverageSeries(data,"week");assert.equal(weekly[0].value,15);assert.equal(weekly[0].count,2);
- const monthly=fixedAverageSeries(data,"month");assert.equal(monthly[0].value,15);assert.equal(monthly.length,5);
+ const monthly=fixedAverageSeries(data,"month");assert.equal(monthly[0].value,15);assert.equal(monthly.length,4);
  assert.equal(fixedAverageSeries(data,"quarter").length,3);assert.equal(fixedAverageSeries(data,"halfYear").length,2);assert.equal(fixedAverageSeries(data,"year").length,1);assert.throws(()=>fixedAverageSeries(data,"day"),RangeError);
 });
 test("Weight and Analytics share Daily, Rolling and Fixed graph controls and period selection",async()=>{
