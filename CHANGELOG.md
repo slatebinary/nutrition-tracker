@@ -1,3 +1,10 @@
+## v0.8.11 — startup repair
+
+- Restore the missing `loadReminder()` function used during application startup and when the interface language changes. Read the existing local reminder preference and populate its enabled state, reminder type and time without overwriting saved settings.
+- Show the appropriate notification-permission status and safely fall back to default values if the stored preference is absent or malformed.
+- Prevent the startup exception from blocking the initial IndexedDB refresh, so existing foods, recipes, diary entries, inventory and weight records load into the interface again.
+- Add a regression test that verifies reminder settings are loaded before the initial data refresh; update the application version and offline cache.
+
 ## v0.8.10 — diagnostic patch (not a routine feature release)
 
 - Extend the in-app read-only diagnostic with a direct test of the same `readAll()` function used by normal application startup, reporting record counts without exposing record contents.
