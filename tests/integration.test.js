@@ -569,7 +569,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
-\ntest("in-app storage diagnostic is read-only and reports this launch context",async()=>{
+test("in-app storage diagnostic is read-only and reports this launch context",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
