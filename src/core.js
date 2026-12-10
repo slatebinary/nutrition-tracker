@@ -65,6 +65,12 @@ export function dateKey(date=new Date()) {
 export function localDateTime(date=new Date()) {
   const d=new Date(date); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16);
 }
+export function localDateTimeSnapshot(value) {
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new RangeError("Invalid local date and time.");
+  const instant=new Date(value);
+  if(!Number.isFinite(instant.getTime())||localDateTime(instant)!==value) throw new RangeError("This local time does not exist because the clocks move forward for daylight saving time.");
+  return {timestamp:instant.toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",utcOffsetMinutes:-instant.getTimezoneOffset()};
+}
 export function validateFood(food) {
   if (!food.name?.trim()) throw new Error("Food name is required.");
   if (!["g","ml","piece","serving","custom"].includes(food.unit)) throw new Error("Invalid food unit.");

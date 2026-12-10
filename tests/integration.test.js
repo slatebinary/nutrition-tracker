@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
-import {defaultFoodQuantity} from "../src/core.js";
+import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js";
 import {aggregateDaily,summarizePeriodAverages} from "../src/analytics.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
@@ -381,8 +381,35 @@ test("Analytics exposes weekly, monthly, quarterly, half-year and yearly average
  assert.match(html,/id="analytics-summary"/);
 });
 
-test("Diary closes the optional search filters after a food is selected or an entry is reset",async()=>{
- const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/\$\("diary-search-tools"\)\.open=false/);
- assert.match(app,/entry-food"\)\.addEventListener\("change"[\s\S]*?diary-search-tools"\)\.open=false/);
+test("Diary keeps food and amount controls inside the Find or add disclosure until entry submission or cancellation",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const details=html.slice(html.indexOf('id="diary-search-tools"'),html.indexOf('id="entry-advanced"'));
+ for(const id of ["entry-food-search","entry-food-category","entry-food","entry-amount","entry-unit","entry-submit","entry-cancel"])assert.ok(details.includes('id="'+id+'"'),id);
+ assert.match(html,/Find or add food or recipes/);
+ const changeHandler=app.match(/\$\("entry-food"\)\.addEventListener\("change",\(\)=>\{[\s\S]*?\}\);/)[0];
+ assert.doesNotMatch(changeHandler,/diary-search-tools"\)\.open=false/);
+ assert.match(app,/function resetEntry\(\)[\s\S]*?diary-search-tools"\)\.open=false/);
+ assert.match(app,/function editEntry\(id\)[\s\S]*?diary-search-tools"\)\.open=true/);
 });
+
+test("local date-time conversion records IANA zone and UTC offset and rejects nonexistent DST wall times",()=>{
+ const previous=process.env.TZ;
+ try{
+  process.env.TZ="Europe/Sofia";
+  const ordinary=localDateTimeSnapshot("2026-02-10T12:30");
+  assert.equal(ordinary.timeZone,"Europe/Sofia");assert.equal(ordinary.utcOffsetMinutes,120);assert.equal(ordinary.timestamp,"2026-02-10T10:30:00.000Z");
+  const summer=localDateTimeSnapshot("2026-07-10T12:30");assert.equal(summer.utcOffsetMinutes,180);
+  assert.throws(()=>localDateTimeSnapshot("2026-03-29T03:30"),RangeError);
+  const repeated=localDateTimeSnapshot("2026-10-25T03:30");assert.equal(repeated.utcOffsetMinutes,180);assert.equal(repeated.timestamp,"2026-10-25T00:30:00.000Z");
+  assert.equal(dateKey(new Date("2026-03-29T02:30:00Z")),"2026-03-29");
+ }finally{if(previous===undefined)delete process.env.TZ;else process.env.TZ=previous;}
+});
+test("new diary, inventory, weight and recipe records capture local time-zone metadata",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8"),html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/localDateTimeMetadata\(dt\)/);assert.match(app,/sourceSnapshot:source,date,time,\.\.\.zone/);
+ assert.match(app,/kind,date:dt\.slice\(0,10\),time:dt\.slice\(11,16\),\.\.\.zone/);
+ assert.match(app,/await storeRequest\(db,"weights","readwrite","put",\{id,\.\.\.zone,date:dt\.slice\(0,10\)/);
+ assert.match(app,/sourceSnapshot:\{baseQuantity:1,\.\.\.nutrients\},date,time,\.\.\.zone/);
+ assert.match(app,/function updateTimeZoneInfo\(\)/);assert.match(app,/resolvedOptions\(\)\.timeZone/);assert.match(html,/id="timezone-info"/);
+});
+test("chart navigation buttons have larger mobile-friendly touch targets",async()=>{const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");assert.match(css,/\.chart-navigation button\{[^}]*min-height:44px/);});
