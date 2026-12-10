@@ -413,3 +413,10 @@ test("new diary, inventory, weight and recipe records capture local time-zone me
  assert.match(app,/function updateTimeZoneInfo\(\)/);assert.match(app,/resolvedOptions\(\)\.timeZone/);assert.match(html,/id="timezone-info"/);
 });
 test("chart navigation buttons have larger mobile-friendly touch targets",async()=>{const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");assert.match(css,/\.chart-navigation button\{[^}]*min-height:44px/);});
+
+test("weight records display and edit in the time zone captured when they were recorded",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/recordedLocal=w\.utcOffsetMinutes!=null\?new Date\(new Date\(w\.timestamp\)\.getTime\(\)\+w\.utcOffsetMinutes\*60000\)/);
+ assert.match(app,/toLocaleString\(locale,w\.timeZone\?\{timeZone:w\.timeZone\}:\{\}\)/);
+ assert.match(app,/w\.date\|\|dateKey\(new Date\(w\.timestamp\)\)/);
+});
