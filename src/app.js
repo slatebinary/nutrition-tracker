@@ -49,7 +49,7 @@ const chartAverageMessages={
  "en-US":{chartMode:"Graph view",chartPeriod:"Average period",dailyMode:"Daily values",rollingMode:"Rolling average",fixedMode:"Calendar average",averageCount:"measurements / recorded days",period7:"Weekly (7 days)",period30:"Monthly (30 days)",period90:"3 months",period180:"6 months",period365:"1 year"},
  "en-GB":{chartMode:"Graph view",chartPeriod:"Average period",dailyMode:"Daily values",rollingMode:"Rolling average",fixedMode:"Calendar average",averageCount:"measurements / recorded days",period7:"Weekly (7 days)",period30:"Monthly (30 days)",period90:"3 months",period180:"6 months",period365:"1 year"},
  es:{chartMode:"Vista del gráfico",chartPeriod:"Período medio",dailyMode:"Valores diarios",rollingMode:"Promedio móvil",fixedMode:"Promedio natural",averageCount:"mediciones / días registrados",period7:"Semanal (7 días)",period30:"Mensual (30 días)",period90:"3 meses",period180:"6 meses",period365:"1 año"},
- fr:{chartMode:"Vue du graphique",chartPeriod:"Période de moyenne",dailyMode:"Valeurs quotidiennes",rollingMode:"Moyenne glissante",fixedMode:"Moyenne calendaire",averageCount:"mesures / jours enregistrés",period7:"Hebdomadaire (7 jours)",period30:"Mensuel (30 jours)",period90:"6 mois",period180:"6 mois",period365:"1 an"}
+ fr:{chartMode:"Vue du graphique",chartPeriod:"Période de moyenne",dailyMode:"Valeurs quotidiennes",rollingMode:"Moyenne glissante",fixedMode:"Moyenne calendaire",averageCount:"mesures / jours enregistrés",period7:"Hebdomadaire (7 jours)",period30:"Mensuel (30 jours)",period90:"3 mois",period180:"6 mois",period365:"1 an"}
 };
 for(const [language,extra] of Object.entries(chartAverageMessages))Object.assign(messages[language],extra);
 function applyChartControlLabels(){
