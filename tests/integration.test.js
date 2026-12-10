@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
 import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js";
-import {aggregateDaily,summarizePeriodAverages} from "../src/analytics.js";
+import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries} from "../src/analytics.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -32,7 +32,7 @@ test("all service-worker precache assets exist",async()=>{
 
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v30/);
+ assert.match(sw,/nutrition-tracker-shell-v31/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -44,7 +44,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v30/);
+ assert.match(sw,/nutrition-tracker-shell-v31/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -426,4 +426,32 @@ test("CSV exports preserve recorded timestamps, IANA zones and UTC offsets",asyn
  assert.match(app,/nutrition-diary\.csv",\["date","time","timestamp","time_zone","utc_offset_minutes"/);
  assert.match(app,/nutrition-weight\.csv",\["timestamp","time_zone","utc_offset_minutes"/);
  assert.match(app,/nutrition-inventory\.csv",\["date","time","timestamp","time_zone","utc_offset_minutes"/);
+});
+
+test("rolling chart averages use trailing calendar windows and actual observations only",()=>{
+ const data=[{date:"2026-01-01",value:10},{date:"2026-01-03",value:20},{date:"2026-01-08",value:30},{date:"2026-01-09",value:40}];
+ const result=rollingAverageSeries(data,7);assert.deepEqual(result.map(x=>x.count),[1,2,2,2]);assert.deepEqual(result.map(x=>x.value),[10,15,25,35]);
+ const extended=rollingAverageSeries(data,7,"2026-01-10");assert.equal(extended.at(-1).date,"2026-01-10");assert.equal(extended.at(-1).count,2);
+});
+test("fixed chart averages group observations by calendar week, month, quarter, half-year and year",()=>{
+ const data=[{date:"2026-01-01",value:10},{date:"2026-01-03",value:20},{date:"2026-02-01",value:30},{date:"2026-04-01",value:50},{date:"2026-07-01",value:70}];
+ const weekly=fixedAverageSeries(data,"week");assert.equal(weekly[0].value,15);assert.equal(weekly[0].count,2);
+ const monthly=fixedAverageSeries(data,"month");assert.equal(monthly[0].value,15);assert.equal(monthly.length,5);
+ assert.equal(fixedAverageSeries(data,"quarter").length,3);assert.equal(fixedAverageSeries(data,"halfYear").length,2);assert.equal(fixedAverageSeries(data,"year").length,1);assert.throws(()=>fixedAverageSeries(data,"day"),RangeError);
+});
+test("Weight and Analytics share Daily, Rolling and Fixed graph controls and period selection",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ for(const id of ["weight-chart-mode","weight-chart-period","analytics-chart-mode","analytics-chart-period"])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/function buildChartSeries\(data,extendToToday=false\)/);assert.match(app,/rollingAverageSeries\(data,Number\(chartPeriod\),extendToToday\?dateKey\(\):null\)/);assert.match(app,/fixedAverageSeries\(data,/);
+ assert.match(app,/nutrition-chart-mode/);assert.match(app,/nutrition-chart-period/);
+});
+test("chart navigation uses one scroll viewport, direct clamped scrolling and actual SVG width",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8"),html=await readFile(new URL("../index.html",import.meta.url),"utf8"),css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(app,/host\.classList\.remove\("chart-wrap"\)/);assert.match(app,/viewport\.scrollLeft=target/);assert.match(app,/svg\.style\.width=width\+"px"/);assert.doesNotMatch(app,/viewport\.scrollBy\(/);
+ assert.match(html,/id="weight-chart" class="chart-container"/);assert.match(css,/\.chart-wrap\.chart-scroll\{[^}]*overflow-x:auto/);
+});
+test("Diary date navigation has accessible 44px minimum touch targets and themed full-viewport backgrounds",async()=>{
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(css,/\.diary-day-navigation>button\{[^}]*min-width:44px;min-height:44px/);assert.match(css,/html\[data-theme="dark"\]\{background:#11191e\}/);
+ assert.match(css,/body\{min-height:100vh;min-height:100dvh;background:inherit\}/);assert.match(css,/html\[data-theme="system"\]\{background:#11191e\}/);
 });
