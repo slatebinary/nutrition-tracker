@@ -1,3 +1,11 @@
+## v0.8.4 — development patch (not yet released)
+
+- Change Weight and Analytics **Older / Newer** controls from horizontal page scrolling to point-by-point selection. Each click selects exactly one adjacent observation, updates the selected-point highlight, and displays its value and date/time or averaging period.
+- Start at the newest point; disable Older/Newer at the oldest/newest boundaries. Keep the selected point visible with only the minimum viewport adjustment needed, rather than shifting by a whole graph page.
+- Support keyboard left/right navigation between points and retain direct point selection by touch or mouse.
+- Show the recorded local date/time for Weight observations when a timestamp is available. Date-only nutrition observations and computed averages remain date/period based; no artificial time is assigned.
+- Refresh the service-worker cache and add regression coverage.
+
 ## v0.8.3 — development patch (not yet released)
 
 - Add a **Share app** action in the always-visible header. It shares the canonical public application URL through the device's native share sheet when available.
