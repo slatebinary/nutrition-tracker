@@ -74,3 +74,35 @@ html[data-theme="dark"] .package-section{border-color:#43515a}
 .chart-selected-point{margin:.1rem 0 .25rem;min-height:1.25rem;font-size:.78rem;font-variant-numeric:tabular-nums}
 .chart-wrap{min-height:174px}
 @media(max-width:420px){.diary-day-navigation{grid-template-columns:auto minmax(0,1fr) auto}.diary-day-navigation #diary-today{grid-column:1/-1;justify-self:end}.diary-day-navigation .diary-date-control span{display:none}#day-totals .diary-metric strong{font-size:.78rem}}
+
+/* Diary: tuck secondary search filters behind a clear disclosure control. */
+.diary-search-tools{border:1px solid #dce2e5;border-radius:.55rem;padding:.55rem .7rem;margin:.1rem 0}
+.diary-search-tools summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.diary-search-tools .food-picker-filters{margin:.65rem 0 .1rem}
+.diary-date-control{display:grid!important;grid-template-columns:1fr;justify-items:center;gap:.12rem;min-width:0}
+.diary-date-control label{font-size:.76rem;color:#52616a}
+.diary-date-control input{width:100%;max-width:14rem;text-align:center}
+.diary-day-navigation{grid-template-columns:auto minmax(0,1fr) auto}
+.diary-today-link{border:0!important;background:transparent!important;box-shadow:none!important;color:#1769aa!important;font-size:.76rem!important;font-weight:650;padding:.12rem .45rem!important;min-height:1.5rem!important}
+.diary-today-link:disabled{opacity:.42}
+#day-totals .diary-metric{border-top:3px solid var(--metric-color);background:color-mix(in srgb,var(--metric-color) 8%,transparent)}
+#day-totals .diary-metric span,#day-totals .diary-metric strong{color:var(--metric-color)}
+#day-totals .diary-metric[data-metric="protein"]{--metric-color:#1769aa}
+#day-totals .diary-metric[data-metric="fat"]{--metric-color:#b65b12}
+#day-totals .diary-metric[data-metric="carbs"]{--metric-color:#27804b}
+#day-totals .diary-metric[data-metric="energy"]{--metric-color:#8151a8}
+html[data-theme="dark"] #day-totals .diary-metric[data-metric="protein"]{--metric-color:#75b9f0}
+html[data-theme="dark"] #day-totals .diary-metric[data-metric="fat"]{--metric-color:#f0a365}
+html[data-theme="dark"] #day-totals .diary-metric[data-metric="carbs"]{--metric-color:#78c995}
+html[data-theme="dark"] #day-totals .diary-metric[data-metric="energy"]{--metric-color:#c5a0e8}
+.period-average-section{margin-top:1rem;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.period-average-section h3{margin:.3rem 0}
+.period-average-table{min-width:34rem}
+.period-average-table th:first-child{text-align:left}
+.period-average-table td,.period-average-table th{white-space:nowrap}
+@media(max-width:620px){
+ .section-heading .diary-day-navigation{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+ .diary-date-control{width:100%}
+ .diary-date-control input{max-width:none}
+ .diary-today-link{justify-self:center}
+}
