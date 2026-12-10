@@ -108,3 +108,19 @@ html[data-theme="dark"] #day-totals .diary-metric[data-metric="energy"]{--metric
 }
 
 .diary-food-entry-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:end;margin:.85rem 0 0}.diary-food-entry-controls>label.wide{grid-column:1/-1}.diary-food-entry-controls .form-actions{align-self:end;min-height:44px}.diary-search-tools>summary{font-weight:650;cursor:pointer;padding:.25rem 0}.diary-search-tools[open]>summary{margin-bottom:.65rem}@media(max-width:620px){.diary-food-entry-controls{grid-template-columns:1fr}.diary-food-entry-controls>label.wide{grid-column:auto}.diary-food-entry-controls .form-actions button{min-height:44px}}
+
+html{min-height:100%;background:#f3f6f7}
+html[data-theme="dark"]{background:#11191e}
+body{min-height:100vh;min-height:100dvh;background:inherit}
+@media(prefers-color-scheme:dark){html[data-theme="system"]{background:#11191e}}
+.diary-day-navigation{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:.55rem;width:max-content;max-width:100%}
+.diary-day-navigation>button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:.55rem;font-size:1.25rem;touch-action:manipulation}
+.diary-date-control{display:grid;justify-items:center;gap:.2rem;min-width:0}
+.diary-date-control input{min-height:44px;max-width:100%;font-size:1rem}
+.diary-date-control .diary-today-link{min-height:40px;padding:.45rem .8rem}
+.chart-container{width:100%;min-width:0;max-width:100%;overflow:visible}
+.chart-wrap.chart-scroll{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.chart-navigation{grid-template-columns:minmax(5.5rem,auto) minmax(0,1fr) minmax(5.5rem,auto);gap:.6rem}
+.chart-navigation button{min-width:5.5rem;min-height:48px;padding:.7rem .9rem;font-size:.95rem}
+.chart-display-controls{grid-template-columns:repeat(2,minmax(0,1fr));margin:.4rem 0 .8rem}
+@media(max-width:620px){.diary-day-navigation{width:100%;grid-template-columns:44px minmax(0,1fr) 44px}.diary-date-control input{width:100%}.chart-display-controls{grid-template-columns:1fr}}
