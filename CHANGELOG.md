@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8.0 — development feature release (not yet released)
+
+- Collapse Diary food/recipe search and category filters behind a clear disclosure control while keeping the selected food, amount and Add action visible; close the filter panel after choosing a food.
+- Give daily Protein, Fat, Carbohydrate and Energy summaries stable, distinct colours, with letter labels retained for clarity and accessible names.
+- Move Today into the Diary date-control group beneath the selected date, so it reads as a contextual shortcut rather than a fourth navigation button.
+- Add weekly, monthly, quarterly, half-yearly and yearly average period totals in Analytics, alongside existing daily totals and daily averages. Use calendar periods, include partial first/last periods in the selected range, exclude missing nutrient values rather than treating them as zero, and show the number of contributing periods per metric.
+- Render Analytics charts after their cards enter the document so chart sizing and Older/Newer point navigation use the actual available width. Preserve selectable points and existing horizontal scrolling.
+- Localize the new controls and period labels in all supported languages; add period aggregation and UI regression tests.
+
+
 ## v0.7.2 — development patch (not yet released)
 
 - Keep chart axes, plotted values and date labels within a complete chart viewport while retaining horizontal history navigation.
