@@ -82,7 +82,7 @@ test("recipe editor explains ingredient measurement units",async()=>{
 test("weight and nutrition charts use compact graphics with explicit older/newer navigation",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(app,/const older=document\.createElement\("button"\)/);assert.match(app,/const newer=document\.createElement\("button"\)/);
- assert.match(app,/viewport\.scrollBy\(\{left:-Math\.max/);assert.match(app,/viewport\.scrollBy\(\{left:Math\.max/);
+ assert.match(app,/viewport\.scrollLeft=target/);assert.match(app,/const move=direction/);assert.doesNotMatch(app,/viewport\.scrollBy\(/);
  assert.match(app,/svg\.setAttribute\("height",String\(height\)\)/);assert.match(app,/height=174/);
  assert.match(app,/font-size","10"/);assert.match(css,/\.weight-chart\{[^}]*height:174px/);
 });
@@ -375,7 +375,7 @@ test("Analytics exposes weekly, monthly, quarterly, half-year and yearly average
  assert.match(app,/summarizePeriodAverages\(daily,period\)/);
  assert.match(app,/dailyAverage/);
  assert.match(analytics,/export function summarizePeriodAverages/);
- assert.match(app,/root\.append\(card\);renderScrollableChart\(chart/);
+ assert.match(app,/root\.append\(card\);const raw=daily\.filter/);assert.match(app,/renderScrollableChart\(chart,buildChartSeries\(raw,false\)/);
  assert.match(app,/const older=document\.createElement\("button"\)/);
  assert.match(app,/const newer=document\.createElement\("button"\)/);
  assert.match(html,/id="analytics-summary"/);
