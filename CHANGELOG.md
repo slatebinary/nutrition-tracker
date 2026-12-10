@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.8.2 — development patch (not yet released)
+
+- Fix graph navigation by removing the nested horizontal-scroll container from Weight, sizing the SVG from the visible viewport, and moving Older/Newer by a clamped direct scroll offset. Keep one dedicated horizontal viewport per graph and preserve its position across redraws.
+- Add consistent graph modes to Weight and Analytics: **Daily** retains raw values; **Rolling average** calculates trailing 7-day, 30-day, 3-month, 6-month or 1-year averages using only actual measurements/recorded days; **Calendar average** groups observations into calendar weeks, months, quarters, half-years or years. No interpolation or zero-filling is used. Weight rolling averages extend through the current local day only while at least one actual measurement remains in the trailing window.
+- Show contributing measurement/recorded-day counts when an average point is selected. Synchronize and persist graph mode and period choices across Weight and Analytics.
+- Increase Diary previous/next date controls to at least 44 × 44 px, with a larger date field and clearer spacing.
+- Set the document canvas and body to the selected light/dark/system background with full-viewport minimum height, preventing a light strip below short sections in dark mode.
+- Add regression tests for scrolling, average calculations, period grouping, shared graph controls, touch targets and themed viewport backgrounds; refresh the offline cache.
+
 ## v0.8.1 — development patch (not yet released)
 
 - Move the food selector, amount/unit controls and Add/Cancel actions into the collapsed Diary **Find or add food or recipes** disclosure. Keep it open while a food is selected so the user can enter the amount; open it automatically when editing an entry.
