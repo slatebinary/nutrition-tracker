@@ -3,7 +3,7 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.10",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.11",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 let startupStage="module evaluation / event wiring",startupError="";
@@ -420,6 +420,14 @@ const exportCSV=(filename,columns,rows)=>{const csv=[columns,...rows].map(row=>r
 $("export-csv").addEventListener("click",()=>exportCSV("nutrition-diary.csv",["date","time","timestamp","time_zone","utc_offset_minutes","meal","food","amount","unit","protein_g","fat_g","carbohydrate_g","energy_kcal","note"],entries.map(e=>[e.date,e.time,e.timestamp??"",e.timeZone??"",e.utcOffsetMinutes??"",e.meal,e.foodName,e.amount,e.unit,e.nutrients.protein,e.nutrients.fat,e.nutrients.carbs,e.nutrients.energy,e.note])));
 $("export-weight-csv").addEventListener("click",()=>exportCSV("nutrition-weight.csv",["timestamp","time_zone","utc_offset_minutes","weight_kg","display_weight","display_unit","note"],weights.map(w=>[w.timestamp,w.timeZone??"",w.utcOffsetMinutes??"",w.value,displayWeight(w.value),weightUnit,w.note])));
 $("export-inventory-csv").addEventListener("click",()=>exportCSV("nutrition-inventory.csv",["date","time","timestamp","time_zone","utc_offset_minutes","food","transaction","quantity_delta","unit","note"],inventory.map(x=>{const f=foods.find(y=>y.id===x.foodId);return[x.date,x.time,x.timestamp??"",x.timeZone??"",x.utcOffsetMinutes??"",x.foodName??f?.name??"",x.kind,x.delta,x.unit?unitName(x.unit,x.customUnit):f?unitName(f.unit,f.customUnit):"",x.note];})));
+function loadReminder(){
+ let config;try{config=JSON.parse(localStorage.getItem("nutrition-reminder")||"null");}catch{}
+ if(!config||typeof config!=="object")config={enabled:false,kind:"diary",time:"13:00"};
+ $("reminder-enabled").checked=config.enabled===true;
+ $("reminder-kind").value=config.kind==="weight"?"weight":"diary";
+ $("reminder-time").value=/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(config.time||"")?config.time:"13:00";
+ $("reminder-status").textContent=typeof Notification==="undefined"?t("reminderUnsupported"):Notification.permission==="granted"?t("reminderReady"):t("reminderPermissionNeeded");
+}
 function reminderMessage(){
  const kind=$("reminder-kind").value;return{title:t("reminderTitle"),body:kind==="weight"?t("reminderWeightBody"):t("reminderDiaryBody")};
 }
