@@ -38,3 +38,38 @@ export function summarizePeriodAverages(daily,period){
  const metrics=Object.fromEntries(NUTRIENTS.map(nutrient=>[nutrient,summarize([...buckets.values()].map(bucket=>bucket[nutrient]).filter(value=>value!==null))]));
  return{periods:buckets.size,metrics};
 }
+
+const parseDay=date=>{const [year,month,day]=date.split("-").map(Number);return new Date(Date.UTC(year,month-1,day));};
+const dayKey=date=>date.toISOString().slice(0,10);
+const shiftDay=(date,days)=>{const value=parseDay(date);value.setUTCDate(value.getUTCDate()+days);return dayKey(value);};
+export function rollingAverageSeries(data,windowDays,extendToDate=null){
+ if(!Number.isInteger(windowDays)||windowDays<1)throw new RangeError("Rolling window must be a positive number of days");
+ const sorted=data.filter(point=>point?.date&&Number.isFinite(point.value)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ if(!sorted.length)return[];
+ const result=[];let start=0,sum=0;
+ for(let index=0;index<sorted.length;index++){
+  sum+=sorted[index].value;const firstDate=shiftDay(sorted[index].date,-(windowDays-1));
+  while(start<=index&&sorted[start].date<firstDate){sum-=sorted[start].value;start++;}
+  result.push({date:sorted[index].date,value:sum/(index-start+1),count:index-start+1});
+ }
+ if(extendToDate&&extendToDate>sorted.at(-1).date){
+  const firstDate=shiftDay(extendToDate,-(windowDays-1));let total=0,count=0;
+  for(let i=sorted.length-1;i>=0&&sorted[i].date>=firstDate;i--){total+=sorted[i].value;count++;}
+  if(count)result.push({date:extendToDate,value:total/count,count});
+ }
+ return result;
+}
+export function fixedAverageSeries(data,period){
+ if(!PERIODS.includes(period))throw new RangeError("Unsupported fixed averaging period");
+ const buckets=new Map();
+ for(const point of data.filter(item=>item?.date&&Number.isFinite(item.value))){
+  const date=parseDay(point.date),year=date.getUTCFullYear(),month=date.getUTCMonth();let key,start;
+  if(period==="week"){const monday=new Date(date);monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));start=dayKey(monday);key=start;}
+  else if(period==="month"){start=year+"-"+String(month+1).padStart(2,"0")+"-01";key=start.slice(0,7);}
+  else if(period==="quarter"){const first=Math.floor(month/3)*3;start=year+"-"+String(first+1).padStart(2,"0")+"-01";key=year+"-Q"+(Math.floor(month/3)+1);}
+  else if(period==="halfYear"){const first=month<6?0:6;start=year+"-"+String(first+1).padStart(2,"0")+"-01";key=year+"-H"+(first===0?1:2);}
+  else{start=year+"-01-01";key=String(year);}
+  const bucket=buckets.get(key)||{date:start,periodKey:key,sum:0,count:0};bucket.sum+=point.value;bucket.count++;buckets.set(key,bucket);
+ }
+ return[...buckets.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(bucket=>({date:bucket.date,value:bucket.sum/bucket.count,count:bucket.count,periodKey:bucket.periodKey}));
+}
