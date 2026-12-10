@@ -65,8 +65,8 @@ test("recipes and reminders remain local-only; barcode lookup is absent",async()
 test("daily reminder settings are loaded before the initial data refresh",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.match(app,/function loadReminder\\(\\)/);
- assert.match(app,/localStorage\\.getItem\\("nutrition-reminder"\\)/);
+ assert.ok(app.includes("function loadReminder()"));
+ assert.ok(app.includes('localStorage.getItem("nutrition-reminder")'));
  for(const id of ["reminder-enabled","reminder-kind","reminder-time","reminder-status"])assert.match(html,new RegExp('id="'+id+'"'));
  const loadIndex=app.indexOf('startupStage="startup: loading reminders";loadReminder()');
  const refreshIndex=app.indexOf('startupStage="startup: initial data refresh";await refresh()');
