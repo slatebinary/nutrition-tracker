@@ -420,3 +420,10 @@ test("weight records display and edit in the time zone captured when they were r
  assert.match(app,/toLocaleString\(locale,w\.timeZone\?\{timeZone:w\.timeZone\}:\{\}\)/);
  assert.match(app,/w\.date\|\|dateKey\(new Date\(w\.timestamp\)\)/);
 });
+
+test("CSV exports preserve recorded timestamps, IANA zones and UTC offsets",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/nutrition-diary\.csv",\["date","time","timestamp","time_zone","utc_offset_minutes"/);
+ assert.match(app,/nutrition-weight\.csv",\["timestamp","time_zone","utc_offset_minutes"/);
+ assert.match(app,/nutrition-inventory\.csv",\["date","time","timestamp","time_zone","utc_offset_minutes"/);
+});
