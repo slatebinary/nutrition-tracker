@@ -1,3 +1,8 @@
+## v0.8.19 — Combinations navigation icon refinement
+
+- Redraw the Combinations navigation icon as three clearly separated, downward-widening trapezoids. Each layer has a shorter upper edge and a longer lower edge to distinguish it from a rhombus or parallelogram.
+- Bump the offline shell cache to v48. No IndexedDB schema, record, calculation or backup-format changes.
+
 ## v0.8.18 — legacy update confirmation compatibility
 
 - Add a one-time Cache Storage marker when a new service worker replaces an already active worker. The new app consumes this marker and confirms the installed version even when the previous app release did not yet persist update intent.
