@@ -159,3 +159,6 @@ html[data-theme="dark"] .update-backup-dialog{background:#202b32;color:#e5ecef;b
 @media(max-width:420px){.library-list-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.library-item .entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.library-item .entry-actions button{min-height:40px}}
 html[data-theme="dark"] .library-item-details summary{color:#b4c0c6}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .library-item-details summary{color:#b4c0c6}}
+
+html[data-theme="dark"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;border-color:#a88446}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;border-color:#a88446}}
