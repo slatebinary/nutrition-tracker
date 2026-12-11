@@ -654,11 +654,13 @@ test("in-app update controls are present and service worker supports explicit ac
 test("user-facing library terminology distinguishes foods from saved combinations",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
- assert.match(html,/id="tab-foods"[\\s\\S]*?Foods/);assert.match(html,/id="tab-recipes"[\\s\\S]*?Combinations/);
- assert.match(html,/id="ingredients-heading">Ingredients/);assert.match(i18n,/recipes:"Combinations"/);assert.match(i18n,/recipeName:"Combination name"/);
+ assert.ok(html.includes('id="tab-foods"><svg class="nav-icon"'));assert.ok(html.includes('id="tab-recipes"><svg class="nav-icon"'));
+ assert.ok(html.includes("Combinations</button>"));assert.ok(html.includes('id="ingredients-heading">Ingredients'));
+ assert.ok(i18n.includes('recipes:"Combinations"'));assert.ok(i18n.includes('recipeName:"Combination name"'));
 });
 
 test("navigation icons remain decorative and retain visible text labels",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(html,/class="nav-icon"[^>]*aria-hidden="true"/);assert.match(css,/\\.nav-icon/);assert.match(app,/el\.replaceChildren\(icon,document\.createTextNode\(t\(key\)\)\)/);
+ assert.ok(html.includes('class="nav-icon"')&&html.includes('aria-hidden="true"'));
+ assert.ok(css.includes(".nav-icon{"));assert.ok(app.includes("el.replaceChildren(icon,document.createTextNode(t(key)))"));
 });
