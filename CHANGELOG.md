@@ -3,7 +3,7 @@
 - Add an in-app **Update available** action beside the version and Share app controls, mirrored by the Application information update action.
 - Keep new service workers waiting for explicit user approval; do not activate or reload automatically. Both update actions use the same installation flow.
 - Before installing, check whether the last recorded JSON backup is missing or older than seven days. If stale, offer Export backup, Install without backup (with a second confirmation), or Cancel. After export starts, require the user to confirm the file was saved before installation; do not mark the backup complete merely because the download was initiated.
-- Persist the pre-update version across the reload and report successful installation or an incomplete update on the first page and in Application information.
+- Persist the pre-update version across the reload and report successful installation or an incomplete update on the first page and in Application information. Also leave a one-time Cache Storage marker so the first transition from older app code can confirm installation even when that older code cannot persist update intent.
 - Replace the Library icon with a clearly open-book outline and the Combinations icon with distinct stacked trapezoids.
 - Bump offline shell cache to v46. No IndexedDB schema, record, calculation or backup-format changes.
 
