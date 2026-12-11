@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises";
 import {messages} from "../src/i18n.js";
 import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js";
 import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "../src/analytics.js";
-import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "../src/backup-reminders.js";
+import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "../src/backup-reminders.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -35,11 +35,11 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.8.22");assert.match(app,/APP_VERSION="v0.8.22"/);assert.match(html,/v0.8.22/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.8.22"/);
+ assert.equal(pkg.version,"0.8.23");assert.match(app,/APP_VERSION="v0.8.23"/);assert.match(html,/v0.8.23/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.8.23"/);
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v51/);
+ assert.match(sw,/nutrition-tracker-shell-v52/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -51,7 +51,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v51/);
+ assert.match(sw,/nutrition-tracker-shell-v52/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -145,8 +145,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.8.22/);
- assert.match(html,/id="app-version-header">v0.8.22/);
+ assert.match(html,/id="app-version-header">v0.8.23/);
+ assert.match(html,/id="app-version-header">v0.8.23/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -593,7 +593,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  assert.match(app,/function scheduleWeeklyBackupReminder/);
  assert.match(html,/id="weekly-backup-reminder-weekday"/);
  assert.match(html,/id="weekly-backup-reminder-snooze"/);
- assert.match(sw,/nutrition-tracker-shell-v51/);
+ assert.match(sw,/nutrition-tracker-shell-v52/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
@@ -616,7 +616,7 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(app,/navigator\.standalone/);
  assert.match(html,/id="storage-diagnostic-run"/);
  assert.match(html,/id="storage-diagnostic-output"[^>]*hidden/);assert.match(html,/id="storage-diagnostic-view"/);
- assert.match(sw,/nutrition-tracker-shell-v51/);
+ assert.match(sw,/nutrition-tracker-shell-v52/);
 });
 
 
@@ -636,7 +636,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
  for(const id of ["food-list","recipe-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").querySelectorAll(\".entry\").length"));assert.ok(app.includes('$("weight-list").children.length'));
- assert.match(sw,/nutrition-tracker-shell-v51/);
+ assert.match(sw,/nutrition-tracker-shell-v52/);
 });
 
 
@@ -725,7 +725,7 @@ test("update discovery runs automatically on startup, return to foreground, Diar
 test("successful update notice is temporary and uses the active shell cache marker",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/setTimeout\(\(\)=>\{if\(updateCompletionMessage!==message\)return;updateCompletionMessage="";/);
- assert.match(app,/caches\.open\("nutrition-tracker-shell-v51"\)/);
+ assert.match(app,/caches\.open\("nutrition-tracker-shell-v52"\)/);
 });
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
@@ -745,4 +745,27 @@ test("Saved foods and Saved combinations are independent native collapsible sect
  assert.match(html,/class="saved-library-summary"/);
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/\.saved-library-summary\{[^}]*min-height:44px;[^}]*cursor:pointer/);
+});
+
+test("daily backup reminder resolves the most recent due occurrence across midnight",()=>{
+ const afterMidnight=new Date(2026,11,12,1,23,0);
+ const missed=mostRecentDailyOccurrence(afterMidnight,"20:00");
+ assert.equal(missed.getFullYear(),2026);assert.equal(missed.getMonth(),11);assert.equal(missed.getDate(),11);
+ assert.equal(missed.getHours(),20);assert.equal(missed.getMinutes(),0);
+ const beforeToday=new Date(2026,11,12,19,59,0);
+ const stillMissed=mostRecentDailyOccurrence(beforeToday,"20:00");
+ assert.equal(stillMissed.getDate(),11);assert.equal(stillMissed.getHours(),20);
+ const dueNow=new Date(2026,11,12,20,0,0);
+ const todayDue=mostRecentDailyOccurrence(dueNow,"20:00");
+ assert.equal(todayDue.getDate(),12);assert.equal(todayDue.getHours(),20);
+});
+test("daily backup reminder catches an unshown missed occurrence and suppresses duplicates",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const match=app.match(/function scheduleBackupReminder\(\)\{([\s\S]*?)\nfunction scheduleWeeklyBackupReminder/);
+ assert.ok(match,"daily reminder scheduler is present");
+ assert.match(match[1],/mostRecentDailyOccurrence\(now,c\.time\)/);
+ assert.match(match[1],/exportedDate!==today&&exportedDate!==dueDate/);
+ assert.match(match[1],/shownDate!==today&&shownDate!==dueDate/);
+ assert.match(match[1],/nutrition-backup-reminder-shown-date/);
+ assert.match(match[1],/nutrition-backup-exported-date/);
 });

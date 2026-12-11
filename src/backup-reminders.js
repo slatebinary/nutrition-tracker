@@ -28,3 +28,11 @@ export function nextScheduledOccurrence(now = new Date(), weekday = 6, time = "1
   if (next <= now) next.setDate(next.getDate() + 7);
   return next;
 }
+
+export function mostRecentDailyOccurrence(now = new Date(), time = "20:00") {
+  const [hour, minute] = String(time || "20:00").split(":").map(Number);
+  const due = new Date(now);
+  due.setHours(hour, minute, 0, 0);
+  if (due > now) due.setDate(due.getDate() - 1);
+  return due;
+}
