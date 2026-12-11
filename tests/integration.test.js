@@ -683,4 +683,4 @@ test("update installation offers a stale-backup gate and verifies export before 
 test("library and combinations navigation icons are distinct open-book and stacked-trapezoid shapes",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.ok(html.includes('id="nav-library"><svg class="nav-icon"')&&html.includes("M12 6C9 3.8 6 3.2 3 4v15"));
-});
+  assert.ok(html.includes('id="tab-recipes"><svg class="nav-icon"')&&html.includes("M4 4h16l-2 4H6L4 4Z"));
