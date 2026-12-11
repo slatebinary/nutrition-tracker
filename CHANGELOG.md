@@ -1,3 +1,11 @@
+## v0.8.14 — in-app update controls
+
+- Add a manual update check and an explicit **Update now** action in Settings → Application information.
+- Detect a waiting service worker, explain download/check/install states, and activate it only after the user selects Update now. Reload automatically after the new worker takes control.
+- Localize update status and controls in English (US/UK), Spanish and French.
+- Add a service-worker message handler for explicit activation; update offline cache to v43.
+- No IndexedDB schema changes or data mutations.
+
 ## v0.8.13 — backup filename and chart navigation polish
 
 - Give every JSON backup export a timestamped filename with an additional unique identifier, preventing repeated exports from sharing the same filename. Keep the JSON structure and restore compatibility unchanged.
