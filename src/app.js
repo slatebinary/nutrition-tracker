@@ -3,7 +3,7 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.13",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.14",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 let startupStage="module evaluation / event wiring",startupError="";
@@ -496,7 +496,16 @@ startupStage="startup: applying theme";applyTheme();
 startupStage="startup: loading reminders";loadReminder();loadBackupReminder();
 startupStage="startup: initial data refresh";await refresh();
 startupStage="startup: finalizing";resetRecipe();$("entry-time").value=localDateTime();updateTimeZoneInfo();scheduleReminder();scheduleBackupReminder();scheduleWeeklyBackupReminder();startupStage="ready";
-if("serviceWorker"in navigator){const hadController=!!navigator.serviceWorker.controller;let reloadingForUpdate=false;if(hadController)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloadingForUpdate)return;reloadingForUpdate=true;window.location.reload();});window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch{}});}
+if("serviceWorker"in navigator){
+ let appRegistration=null,updateReloading=false,updateCheckInProgress=false;
+ const updateStatus=$("update-status"),checkUpdatesButton=$("check-updates"),applyUpdateButton=$("apply-update");
+ function showWaitingUpdate(){if(!appRegistration)return;const waiting=!!appRegistration.waiting&&!!navigator.serviceWorker.controller;applyUpdateButton.hidden=!waiting;updateStatus.textContent=waiting?t("updateAvailable"):t("updateCurrent");}
+ async function checkForAppUpdates(){if(updateCheckInProgress)return;updateCheckInProgress=true;checkUpdatesButton.disabled=true;applyUpdateButton.hidden=true;updateStatus.textContent=t("updateChecking");try{if(!appRegistration)appRegistration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await appRegistration.update();if(appRegistration.waiting&&navigator.serviceWorker.controller){showWaitingUpdate();}else{const installing=appRegistration.installing;if(installing){updateStatus.textContent=t("updateDownloading");installing.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller)showWaitingUpdate();else if(installing.state==="activated")showWaitingUpdate();});}else{showWaitingUpdate();}}}catch{updateStatus.textContent=t("updateCheckFailed");}finally{updateCheckInProgress=false;checkUpdatesButton.disabled=false;}}
+ checkUpdatesButton.addEventListener("click",()=>checkForAppUpdates());
+ applyUpdateButton.addEventListener("click",()=>{const waiting=appRegistration?.waiting;if(!waiting){showWaitingUpdate();return;}applyUpdateButton.disabled=true;checkUpdatesButton.disabled=true;updateStatus.textContent=t("updateApplying");waiting.postMessage({type:"SKIP_WAITING"});});
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(updateReloading)return;updateReloading=true;updateStatus.textContent=t("updateReloading");window.location.reload();});
+ window.addEventListener("load",()=>checkForAppUpdates());
+}
 
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="EXPORT_JSON_BACKUP")exportJsonBackup().catch(error=>status(t("badBackup")+error.message));});
