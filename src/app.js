@@ -3,7 +3,7 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.17",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.18",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 let startupStage="module evaluation / event wiring",startupError="";
@@ -500,6 +500,13 @@ if(pendingUpdateFrom){
  const returnTab=localStorage.getItem("nutrition-update-return-tab");localStorage.removeItem("nutrition-update-return-tab");
  if(completed&&["diary","foods","recipes","inventory","weight","analytics","data","settings"].includes(returnTab))showTab(returnTab);
 }
+async function consumeServiceWorkerUpdateNotice(){
+ try{
+  const cache=await caches.open("nutrition-tracker-shell-v47"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  if(marker){await cache.delete(key);if(!pendingUpdateFrom){updateCompletionMessage=t("updateInstalled").replace("{version}",APP_VERSION);$("update-status-header").textContent=updateCompletionMessage;$("update-status").textContent=updateCompletionMessage;}}
+ }catch{}
+}
+if("caches"in window)consumeServiceWorkerUpdateNotice();
 if("serviceWorker"in navigator){
  let appRegistration=null,updateReloading=false,updateCheckInProgress=false;
  const updateStatus=$("update-status"),checkUpdatesButton=$("check-updates"),applyUpdateButton=$("apply-update"),headerUpdateButton=$("update-notice-header"),backupDialog=$("update-backup-dialog");
