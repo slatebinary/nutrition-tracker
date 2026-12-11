@@ -646,7 +646,7 @@ test("in-app update controls are present and service worker supports explicit ac
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/id="check-updates"/);assert.match(html,/id="apply-update" hidden/);
  assert.match(app,/appRegistration\.update\(\)/);assert.match(app,/waiting\.postMessage\(\{type:"SKIP_WAITING"\}\)/);
- assert.match(app,/controllerchange/);assert.match(sw,/event\.data\?\.type==="SKIP_WAITING"/);assert.match(sw,/addEventListener\("install",e=>e\.waitUntil\(caches\.open\(CACHE\)\.then\(c=>c\.addAll\(ASSETS\)\)\.then\(\(\)=>self\.skipWaiting\(\)\)\)\)/);
+ assert.match(app,/controllerchange/);assert.match(sw,/event\.data\?\.type==="SKIP_WAITING"/);assert.ok(sw.includes('self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));'));assert.doesNotMatch(sw,/install[^;]*skipWaiting/);
  for(const locale of ["en-US","en-GB","es","fr"])assert.match(i18n,new RegExp('"'+locale+'"'));
 });
 
