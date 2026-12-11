@@ -139,7 +139,7 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 
 
 /* Update availability and the pre-install backup safeguard. */
-.update-notice-button{font-size:.78rem;line-height:1.15;padding:.38rem .65rem;min-height:1.9rem;background:#8a5a12;color:#fff;border-color:#a9792b;vertical-align:middle}
+.update-notice-button{font-size:.78rem;line-height:1.15;padding:.38rem .65rem;min-height:1.9rem;background:#8a5a12;color:#fff;border-color:#a9792b;vertical-align:middle;white-space:normal;max-width:100%;text-align:left}
 .update-notice-button:hover{background:#70480e}
 .update-status-header{display:inline-block;font-size:.78rem;color:#d4dde2;max-width:100%}
 .update-backup-dialog{width:min(92vw,34rem);max-width:34rem;border:1px solid var(--border,#9aa8b2);border-radius:14px;padding:1.15rem;background:var(--panel,#fff);color:var(--text,#18232d);box-shadow:0 16px 48px #0005}
