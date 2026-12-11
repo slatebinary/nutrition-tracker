@@ -148,3 +148,6 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 .update-backup-dialog .form-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
 .update-backup-dialog button{min-height:44px}
 @media(max-width:620px){.app-version-line{align-items:center}.update-notice-button{min-height:40px}.update-backup-dialog{padding:1rem}}
+
+html[data-theme="dark"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}}
