@@ -165,9 +165,8 @@ html[data-theme="dark"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;bor
 
 /* Native, independently collapsible saved-library sections. */
 .saved-library-section{margin-top:1.2rem}
-.saved-library-summary{display:flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer;list-style-position:inside}
+.saved-library-summary{display:list-item;min-height:44px;padding:.6rem 0;cursor:pointer;list-style-position:inside}
 .saved-library-summary::marker{color:var(--muted,#52616a)}
-.saved-library-title{font-weight:600}
 .saved-library-summary [role="heading"]{font-size:1.17em;font-weight:600}
 .saved-library-content{padding-top:.25rem}
 .saved-library-content .saved-foods-toolbar,.saved-library-content .saved-combinations-toolbar{margin-top:0}
