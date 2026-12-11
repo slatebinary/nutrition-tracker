@@ -497,7 +497,14 @@ if(pendingUpdateFrom){
  localStorage.removeItem("nutrition-update-install-from-version");
  const completed=pendingUpdateFrom!==APP_VERSION,message=completed?t("updateInstalled").replace("{version}",APP_VERSION):t("updateNotCompleted");
  updateCompletionMessage=message;$("update-status-header").textContent=message;$("update-status").textContent=message;
- const returnTab=localStorage.getItem("nutrition-update-return-tab");localStorage.removeItem("nutrition-update-return-tab");
+ const returnTab=localStorage.getItem("nutrition-update-return-tab");
+async function consumeServiceWorkerUpdateNotice(){
+ try{
+  const cache=await caches.open("nutrition-tracker-shell-v46"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  if(marker){await cache.delete(key);if(!pendingUpdateFrom){updateCompletionMessage=t("updateInstalled").replace("{version}",APP_VERSION);$("update-status-header").textContent=updateCompletionMessage;$("update-status").textContent=updateCompletionMessage;}}
+ }catch{}
+}
+if("caches"in window)consumeServiceWorkerUpdateNotice();localStorage.removeItem("nutrition-update-return-tab");
  if(completed&&["diary","foods","recipes","inventory","weight","analytics","data","settings"].includes(returnTab))showTab(returnTab);
 }
 if("serviceWorker"in navigator){
