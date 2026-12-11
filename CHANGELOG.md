@@ -1,3 +1,9 @@
+## v0.8.15 — first-update transition fix
+
+- Fix the upgrade path from v0.8.13: that release has no in-app update controls, so it cannot approve a waiting v0.8.14 service worker. This transitional release activates after its shell has been cached, then reloads into the version with update controls.
+- Keep the in-app **Update now** workflow in place for subsequent releases; future service-worker updates can wait for user confirmation once v0.8.15 is active.
+- Bump offline cache to v44. No IndexedDB schema changes or data mutations.
+
 ## v0.8.14 — in-app update controls
 
 - Add a manual update check and an explicit **Update now** action in Settings → Application information.
