@@ -136,3 +136,18 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 .nav-icon{display:inline-block;width:1.05rem;height:1.05rem;flex:0 0 1.05rem;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
 .tabs .tab{min-height:44px}
 @media(max-width:620px){.tabs .tab,.subtabs .tab{gap:.25rem}.nav-icon{width:.95rem;height:.95rem;flex-basis:.95rem}}
+
+
+/* Update availability and the pre-install backup safeguard. */
+.update-notice-button{font-size:.78rem;line-height:1.15;padding:.38rem .65rem;min-height:1.9rem;background:#8a5a12;color:#fff;border-color:#a9792b;vertical-align:middle}
+.update-notice-button:hover{background:#70480e}
+.update-status-header{display:inline-block;font-size:.78rem;color:#d4dde2;max-width:100%}
+.update-backup-dialog{width:min(92vw,34rem);max-width:34rem;border:1px solid var(--border,#9aa8b2);border-radius:14px;padding:1.15rem;background:var(--panel,#fff);color:var(--text,#18232d);box-shadow:0 16px 48px #0005}
+.update-backup-dialog::backdrop{background:#0008}
+.update-backup-dialog h2{margin-top:0;font-size:1.15rem}
+.update-backup-dialog .form-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.update-backup-dialog button{min-height:44px}
+@media(max-width:620px){.app-version-line{align-items:center}.update-notice-button{min-height:40px}.update-backup-dialog{padding:1rem}}
+
+html[data-theme="dark"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}}
