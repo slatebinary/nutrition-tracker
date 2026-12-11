@@ -226,7 +226,7 @@ function renderRecipes(){
  const root=$("recipe-list");root.replaceChildren();
  if(!recipes.length){root.textContent=t("recipeEmpty");return;}
  const query=$("recipe-list-search").value.trim().toLocaleLowerCase(locale),favouritesOnly=$("recipe-list-favourites").value==="favourites";
- const matching=recipes.filter(recipe=>(!query||recipe.name.toLocaleLowerCase(locale).includes(query))&&(!favouritesOnly||recipe.favorite===true));
+ const matching=recipes.filter(recipe=>{const searchable=[recipe.name,recipe.description,...recipe.ingredients.map(item=>foods.find(food=>food.id===item.foodId)?.name||"")].join(" ").toLocaleLowerCase(locale);return(!query||searchable.includes(query))&&(!favouritesOnly||recipe.favorite===true);});
  if(!matching.length){root.textContent=t("noCombinationMatches");return;}
  const sort=$("recipe-sort").value;
  const ordered=[...matching].sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,locale):Number(b.favorite===true)-Number(a.favorite===true)||a.name.localeCompare(b.name,locale));
