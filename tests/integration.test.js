@@ -730,14 +730,18 @@ test("successful update notice is temporary and uses the active shell cache mark
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const food=html.match(/<details class="saved-library-section"><summary class="saved-library-summary"><span id="saved-foods-heading"[\\s\\S]*?<\\/details>/);
- const combinations=html.match(/<details class="saved-library-section"><summary class="saved-library-summary"><span id="saved-combinations-heading"[\\s\\S]*?<\\/details>/);
+ const foodStart=html.indexOf('<details class="saved-library-section"><summary class="saved-library-summary"><span id="saved-foods-heading"');
+ const foodEnd=html.indexOf("</details>",foodStart);
+ const combinationStart=html.indexOf('<details class="saved-library-section"><summary class="saved-library-summary"><span id="saved-combinations-heading"');
+ const combinationEnd=html.indexOf("</details>",combinationStart);
+ const food=foodStart>=0&&foodEnd>=0?html.slice(foodStart,foodEnd+10):"";
+ const combinations=combinationStart>=0&&combinationEnd>=0?html.slice(combinationStart,combinationEnd+10):"";
  assert.ok(food,"Saved foods has its own disclosure section");
  assert.ok(combinations,"Saved combinations has its own disclosure section");
- assert.doesNotMatch(food[0],/<details[^>]*open/);
- assert.doesNotMatch(combinations[0],/<details[^>]*open/);
- for(const id of ["food-list-search","food-list-category","food-list-favourites","food-sort","food-list"])assert.ok(food[0].includes('id="'+id+'"'),id);
- for(const id of ["recipe-list-search","recipe-list-favourites","recipe-sort","recipe-list"])assert.ok(combinations[0].includes('id="'+id+'"'),id);
+ assert.doesNotMatch(food,/<details[^>]*open/);
+ assert.doesNotMatch(combinations,/<details[^>]*open/);
+ for(const id of ["food-list-search","food-list-category","food-list-favourites","food-sort","food-list"])assert.ok(food.includes('id="'+id+'"'),id);
+ for(const id of ["recipe-list-search","recipe-list-favourites","recipe-sort","recipe-list"])assert.ok(combinations.includes('id="'+id+'"'),id);
  assert.match(html,/class="saved-library-summary"/);
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/\.saved-library-summary\{[^}]*min-height:44px;[^}]*cursor:pointer/);
