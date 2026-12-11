@@ -7,7 +7,7 @@ An offline-first, privacy-oriented nutrition and weight diary PWA. It is an inde
 - **Food library:** define foods once and reuse them. Protein, fat, carbohydrate and declared energy are independently optional.
 - **Flexible quantities:** enter nutrition per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported.
 - **Food diary:** dated and timed entries, meal labels, notes, editing and deletion.
-- **Recipes:** save recipes using foods already in the library. Ingredient amounts use the unit displayed beside each food. The app calculates known nutrients per serving and can add a serving to the diary.
+- **Combinations:** save arbitrary combinations of foods, whether prepared together or simply eaten together. Ingredient amounts use the unit displayed beside each food. The app calculates known nutrients per serving and can add a serving to the diary.
 - **Weight tracking:** add, edit and delete measurements; add notes; view a trend chart, latest value, change, average, minimum, maximum and history. Values are stored in kilograms and can be displayed in kg or lb.
 - **Advanced analytics:** separate trend charts for protein, fat, carbohydrates and recorded energy. Select 7 days, 30 days, 3 months, 6 months, 1 year or all time. Summaries include average, median, minimum, maximum and recorded-day count.
 - **Reminders:** optional local daily reminder for food logging or weight recording, with a 30-minute snooze. Delivery is best-effort while the application is open and is not guaranteed if the browser or operating system suspends it.
@@ -73,6 +73,6 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Release status
 
-**Current development milestone:** v0.4.0 (not yet released). Automated and practical acceptance testing are required before a formal release.
+**Current release:** v0.8.21. See CHANGELOG.md for the release history and feature changes.
 
 See CHANGELOG.md for the development history.

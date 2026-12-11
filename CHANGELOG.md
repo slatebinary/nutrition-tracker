@@ -1,3 +1,11 @@
+## v0.8.21 — searchable libraries, favourites and update version clarity
+
+- Show the detected waiting service worker version in the update-ready notice and its header action; obtain the version directly from the waiting worker rather than assuming it matches the running app.
+- Add a Saved Combinations heading and dedicated search, favourites filter and favourites-first/name sorting.
+- Improve the Foods library with search, category and favourites filters, favourites-first/name/category/recent-use sorting, and collapsible record details to keep long lists compact.
+- Add favourite controls for both foods and combinations. Store favourite state on the IndexedDB records so it survives restarts, JSON backup and restore; migrate existing food favourites from the previous local preference.
+- Keep existing diary and combination ingredient pickers favourite-aware. No database schema change; existing record and backup formats remain compatible.
+
 ## v0.8.20 — diagnostic display and automatic update detection
 
 - Keep read-only inspection output hidden by default and expose it through a View inspection results link. Keep Copy diagnostic results as a separate, always-visible action.

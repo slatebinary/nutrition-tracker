@@ -139,7 +139,7 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 
 
 /* Update availability and the pre-install backup safeguard. */
-.update-notice-button{font-size:.78rem;line-height:1.15;padding:.38rem .65rem;min-height:1.9rem;background:#8a5a12;color:#fff;border-color:#a9792b;vertical-align:middle}
+.update-notice-button{font-size:.78rem;line-height:1.15;padding:.38rem .65rem;min-height:1.9rem;background:#8a5a12;color:#fff;border-color:#a9792b;vertical-align:middle;white-space:normal;max-width:100%;text-align:left}
 .update-notice-button:hover{background:#70480e}
 .update-status-header{display:inline-block;font-size:.78rem;color:#d4dde2;max-width:100%}
 .update-backup-dialog{width:min(92vw,34rem);max-width:34rem;border:1px solid var(--border,#9aa8b2);border-radius:14px;padding:1.15rem;background:var(--panel,#fff);color:var(--text,#18232d);box-shadow:0 16px 48px #0005}
@@ -151,3 +151,14 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 
 html[data-theme="dark"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .update-backup-dialog{background:#202b32;color:#e5ecef;border-color:#43515a}}
+
+
+/* Compact, searchable library lists with progressive disclosure for record details. */
+.library-list-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;width:100%;margin:.5rem 0 .75rem}.library-list-controls label{display:grid;gap:.25rem;font-size:.84rem;min-width:0}.library-list-controls label:first-child{grid-column:1/-1}.library-list-controls input,.library-list-controls select{width:100%;min-width:0}.saved-combinations-toolbar h3{margin:1.2rem 0 .6rem}.library-item{align-items:center}.library-item>div:first-child{min-width:0;flex:1}.library-item-details{margin-top:.25rem;font-size:.86rem}.library-item-details summary{cursor:pointer;color:#52616a}.library-item-details p{margin:.35rem 0}.favourite-toggle{min-width:2.6rem;min-height:2.4rem;font-size:1.2rem;line-height:1;padding:.35rem!important}.favourite-toggle[aria-pressed="true"]{color:#8a5a12;border-color:#c49a54}
+@media(max-width:760px){.library-list-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.library-list-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.library-item .entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.library-item .entry-actions button{min-height:40px}}
+html[data-theme="dark"] .library-item-details summary{color:#b4c0c6}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .library-item-details summary{color:#b4c0c6}}
+
+html[data-theme="dark"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;border-color:#a88446}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;border-color:#a88446}}
