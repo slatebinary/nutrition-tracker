@@ -491,11 +491,12 @@ startupStage="startup: applying theme";applyTheme();
 startupStage="startup: loading reminders";loadReminder();loadBackupReminder();
 startupStage="startup: initial data refresh";await refresh();
 startupStage="startup: finalizing";resetRecipe();$("entry-time").value=localDateTime();updateTimeZoneInfo();scheduleReminder();scheduleBackupReminder();scheduleWeeklyBackupReminder();startupStage="ready";
+let updateCompletionMessage="";
 const pendingUpdateFrom=localStorage.getItem("nutrition-update-install-from-version");
 if(pendingUpdateFrom){
  localStorage.removeItem("nutrition-update-install-from-version");
  const completed=pendingUpdateFrom!==APP_VERSION,message=completed?t("updateInstalled").replace("{version}",APP_VERSION):t("updateNotCompleted");
- $("update-status-header").textContent=message;$("update-status").textContent=message;
+ updateCompletionMessage=message;$("update-status-header").textContent=message;$("update-status").textContent=message;
 }
 if("serviceWorker"in navigator){
  let appRegistration=null,updateReloading=false,updateCheckInProgress=false;
@@ -504,7 +505,7 @@ if("serviceWorker"in navigator){
   if(!appRegistration)return;
   const waiting=!!appRegistration.waiting&&!!navigator.serviceWorker.controller;
   applyUpdateButton.hidden=!waiting;headerUpdateButton.hidden=!waiting;
-  updateStatus.textContent=waiting?t("updateAvailable"):t("updateCurrent");
+  updateStatus.textContent=waiting?t("updateAvailable"):(updateCompletionMessage||t("updateCurrent"));
   if(waiting)$("update-status-header").textContent=t("updateAvailable");
  }
  async function checkForAppUpdates(){
