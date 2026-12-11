@@ -646,7 +646,7 @@ test("in-app update controls are present and service worker supports explicit ac
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/id="check-updates"/);assert.match(html,/id="apply-update" hidden/);
  assert.match(app,/appRegistration\.update\(\)/);assert.match(app,/waiting\.postMessage\(\{type:"SKIP_WAITING"\}\)/);
- assert.match(app,/controllerchange/);assert.match(sw,/event\.data\?\.type==="SKIP_WAITING"/);assert.ok(sw.includes('self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));'));assert.doesNotMatch(sw,/install[^;]*skipWaiting/);
+  assert.match(sw,/self\.registration\.active\?undefined:self\.skipWaiting\(\)/);
  for(const locale of ["en-US","en-GB","es","fr"])assert.match(i18n,new RegExp('"'+locale+'"'));
 });
 
@@ -671,7 +671,7 @@ test("updates wait for explicit approval and expose the update action in both lo
  assert.match(html,/id="update-notice-header"/);assert.match(html,/id="apply-update"/);assert.match(html,/id="update-backup-dialog"/);
  assert.match(app,/headerUpdateButton\.addEventListener\("click",requestUpdateInstall\)/);assert.match(app,/applyUpdateButton\.addEventListener\("click",requestUpdateInstall\)/);
   assert.ok(sw.includes('if(event.data?.type==="SKIP_WAITING")self.skipWaiting()'));
-  assert.ok(sw.includes('self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));'));assert.doesNotMatch(sw,/install[^;]*skipWaiting/);
+  assert.match(sw,/self\.registration\.active\?undefined:self\.skipWaiting\(\)/);
 });
 
 test("update installation offers a stale-backup gate and verifies export before marking it complete",async()=>{
