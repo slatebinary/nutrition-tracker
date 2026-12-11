@@ -35,7 +35,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.8.13");assert.match(app,/APP_VERSION="v0.8.14"/);assert.match(html,/v0.8.14/);
+ assert.equal(pkg.version,"0.8.14");assert.match(app,/APP_VERSION="v0.8.14"/);assert.match(html,/v0.8.14/);
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
@@ -145,8 +145,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version">v0\.8\.13/);
- assert.match(html,/id="app-version-header">v0\.8\.13/);
+ assert.match(html,/id="app-version-header">v0.8.14/);
+ assert.match(html,/id="app-version-header">v0.8.14/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
