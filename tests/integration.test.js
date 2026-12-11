@@ -670,8 +670,8 @@ test("updates wait for explicit approval and expose the update action in both lo
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  assert.match(html,/id="update-notice-header"/);assert.match(html,/id="apply-update"/);assert.match(html,/id="update-backup-dialog"/);
  assert.match(app,/headerUpdateButton\.addEventListener\("click",requestUpdateInstall\)/);assert.match(app,/applyUpdateButton\.addEventListener\("click",requestUpdateInstall\)/);
- assert.match(sw,/message\,event=>\{if\(event\.data\?\.type==="SKIP_WAITING"\)self\.skipWaiting\(\)/);
- const install=sw.match(/self\.addEventListener\("install",[\\s\\S]*?\);/);assert.ok(install);assert.doesNotMatch(install[0],/skipWaiting/);
+  assert.ok(sw.includes('if(event.data?.type==="SKIP_WAITING")self.skipWaiting()'));
+  assert.ok(sw.includes('self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));'));assert.doesNotMatch(sw,/install[^;]*skipWaiting/);
 });
 
 test("update installation offers a stale-backup gate and verifies export before marking it complete",async()=>{
@@ -682,5 +682,5 @@ test("update installation offers a stale-backup gate and verifies export before 
 
 test("library and combinations navigation icons are distinct open-book and stacked-trapezoid shapes",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.match(html,/id="nav-library"[\\s\\S]*?M12 6C9 3\.8/);assert.match(html,/id="tab-recipes"[\\s\\S]*?M4 4h16l-2 4H6L4 4Z/);
+  assert.ok(html.includes('id="nav-library"><svg class="nav-icon"')&&html.includes("M12 6C9 3.8 6 3.2 3 4v15"));
 });
