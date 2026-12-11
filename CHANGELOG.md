@@ -1,3 +1,10 @@
+## v0.8.16 — terminology and navigation clarity
+
+- Replace the user-facing **Recipes** label with **Combinations** throughout the interface. Use **Ingredients** for the foods selected inside a combination; retain **Foods** for individual food records, including foods eaten on their own.
+- Update English (US/UK), Spanish and French labels, search prompts, empty states, diary notes and safety messages. Keep internal database stores, record identifiers, backup structure and calculations unchanged.
+- Add small, consistent line icons to primary and secondary navigation only. Preserve text labels, keyboard/touch targets, VoiceOver names, theme contrast and responsive layout; avoid decorative icons on routine form controls.
+- Bump offline shell cache to v45. No IndexedDB schema changes or stored-record mutations.
+
 ## v0.8.15 — first-update transition fix
 
 - Fix the upgrade path from v0.8.13: that release has no in-app update controls, so it cannot approve a waiting v0.8.14 service worker. This transitional release activates after its shell has been cached, then reloads into the version with update controls.
