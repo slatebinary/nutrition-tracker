@@ -1,3 +1,8 @@
+## v0.8.22 — collapsible saved libraries
+
+- Make Saved foods and Saved combinations independent, keyboard-accessible collapsible sections using native disclosure controls. Both sections start collapsed to keep the library pages compact; their search, filters, sorting, favourites and records remain intact when expanded.
+- Bump the offline shell cache to v51. No IndexedDB schema, record, calculation or backup-format changes.
+
 ## v0.8.21 — searchable libraries, favourites and update version clarity
 
 - Show the detected waiting service worker version in the update-ready notice and its header action; obtain the version directly from the waiting worker rather than assuming it matches the running app.
