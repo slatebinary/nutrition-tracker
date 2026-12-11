@@ -3,17 +3,18 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.19",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.20",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+let triggerUpdateCheck=()=>{};
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",favouriteFoods=new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]")),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
 let startupStage="module evaluation / event wiring",startupError="";
 window.addEventListener("error",event=>{startupError=(event.message||"Uncaught error")+(event.filename?" · "+event.filename.split("/").pop():"")+(event.lineno?":"+event.lineno:"");});
 window.addEventListener("unhandledrejection",event=>{const reason=event.reason;startupError="Unhandled rejection: "+(reason?.message??String(reason));});
 const timeZoneMessages={
- "en-US":{foodSearchTools:"Find or add foods or combinations",timeZoneLabel:"Current device time zone",invalidLocalTime:"That local time does not exist because the clocks move forward for daylight saving time. Choose another time.",storageDiagnosticButton:"Inspect this app’s storage",storageDiagnosticTitle:"Storage diagnostic",storageDiagnosticHelp:"Read-only inspection of the database used by this app instance. No records are changed."},
+ "en-US":{foodSearchTools:"Find or add foods or combinations",timeZoneLabel:"Current device time zone",invalidLocalTime:"That local time does not exist because the clocks move forward for daylight saving time. Choose another time.",storageDiagnosticButton:"Inspect this app’s storage",storageDiagnosticTitle:"Storage diagnostic",storageDiagnosticHelp:"Read-only inspection of the database used by this app instance. No records are changed.",storageDiagnosticView:"View inspection results",storageDiagnosticHide:"Hide inspection results"},
  "en-GB":{foodSearchTools:"Find or add foods or combinations",timeZoneLabel:"Current device time zone",invalidLocalTime:"That local time does not exist because the clocks move forward for daylight saving time. Choose another time.",storageDiagnosticButton:"Inspect this app’s storage",storageDiagnosticTitle:"Storage diagnostic",storageDiagnosticHelp:"Read-only inspection of the database used by this app instance. No records are changed."},
- es:{foodSearchTools:"Buscar o añadir alimentos o recetas",timeZoneLabel:"Zona horaria del dispositivo",invalidLocalTime:"Esa hora local no existe porque el reloj avanza por el horario de verano. Elige otra hora.",storageDiagnosticButton:"Inspeccionar el almacenamiento de esta aplicación",storageDiagnosticTitle:"Diagnóstico de almacenamiento",storageDiagnosticHelp:"Inspección de solo lectura de la base de datos utilizada por esta instancia. No se modifican registros."},
- fr:{foodSearchTools:"Rechercher ou ajouter des aliments ou des recettes",timeZoneLabel:"Fuseau horaire de l’appareil",invalidLocalTime:"Cette heure locale n’existe pas car l’horloge avance lors du passage à l’heure d’été. Choisissez une autre heure.",storageDiagnosticButton:"Inspecter le stockage de cette application",storageDiagnosticTitle:"Diagnostic du stockage",storageDiagnosticHelp:"Inspection en lecture seule de la base de données utilisée par cette instance. Aucun enregistrement n’est modifié."}
+ es:{foodSearchTools:"Buscar o añadir alimentos o recetas",timeZoneLabel:"Zona horaria del dispositivo",invalidLocalTime:"Esa hora local no existe porque el reloj avanza por el horario de verano. Elige otra hora.",storageDiagnosticButton:"Inspeccionar el almacenamiento de esta aplicación",storageDiagnosticTitle:"Diagnóstico de almacenamiento",storageDiagnosticHelp:"Inspección de solo lectura de la base de datos utilizada por esta instancia. No se modifican registros.",storageDiagnosticView:"Ver resultados de la inspección",storageDiagnosticHide:"Ocultar resultados de la inspección"},
+ fr:{foodSearchTools:"Rechercher ou ajouter des aliments ou des recettes",timeZoneLabel:"Fuseau horaire de l’appareil",invalidLocalTime:"Cette heure locale n’existe pas car l’horloge avance lors du passage à l’heure d’été. Choisissez une autre heure.",storageDiagnosticButton:"Inspecter le stockage de cette application",storageDiagnosticTitle:"Diagnostic du stockage",storageDiagnosticHelp:"Inspection en lecture seule de la base de données utilisée par cette instance. Aucun enregistrement n’est modifié.",storageDiagnosticView:"Voir les résultats de l’inspection",storageDiagnosticHide:"Masquer les résultats de l’inspection"}
 };
 for(const [language,extra] of Object.entries(timeZoneMessages))Object.assign(messages[language],extra);
 function updateTimeZoneInfo(){
@@ -31,8 +32,8 @@ const decimalNumber=value=>Number(String(value).replace(",", "."));
 function applyTheme(){document.documentElement.dataset.theme=$("theme").value;localStorage.setItem("nutrition-theme",$("theme").value);}
 function status(s){$("data-status").textContent=s;}
 async function inspectCurrentStorage(){
- const button=$("storage-diagnostic-run"),output=$("storage-diagnostic-output"),state=$("storage-diagnostic-status");
- button.disabled=true;state.textContent="Inspecting…";output.textContent="";
+ const button=$("storage-diagnostic-run"),output=$("storage-diagnostic-output"),state=$("storage-diagnostic-status"),view=$("storage-diagnostic-view");
+ button.disabled=true;state.textContent="Inspecting…";output.textContent="";output.hidden=true;view.hidden=true;view.textContent=t("storageDiagnosticView");
  try{
   const storeNames=Array.from(db.objectStoreNames),counts={};
   await new Promise((resolve,reject)=>{
@@ -77,8 +78,8 @@ async function inspectCurrentStorage(){
    "Rendered Combination list text: "+$("recipe-list").textContent.trim().slice(0,160),
    "Rendered Weight list text: "+$("weight-list").textContent.trim().slice(0,160)
   ];
-  output.textContent=lines.join(String.fromCharCode(10));state.textContent="Read-only inspection completed successfully.";
- }catch(error){state.textContent="Inspection failed: "+error.message;output.textContent="No records were changed. Please send this error message.";}
+  output.textContent=lines.join(String.fromCharCode(10));view.hidden=false;view.textContent=t("storageDiagnosticView");state.textContent="Read-only inspection completed successfully.";
+ }catch(error){state.textContent="Inspection failed: "+error.message;output.textContent="No records were changed. Please send this error message.";view.hidden=false;view.textContent=t("storageDiagnosticView");}
  finally{button.disabled=false;}
 }
 async function copyStorageDiagnostic(){
@@ -322,7 +323,7 @@ function renderAnalytics(){
 }
 function editWeight(id){const w=weights.find(x=>x.id===id);if(!w)return;$("weight-form").hidden=false;$("weight-add").hidden=true;editingWeight=w;$("weight-id").value=w.id;const recordedLocal=w.utcOffsetMinutes!=null?new Date(new Date(w.timestamp).getTime()+w.utcOffsetMinutes*60000).toISOString().slice(0,16):localDateTime(new Date(w.timestamp));$("weight-time").value=recordedLocal;$("weight-value").value=displayWeight(w.value);$("weight-unit").value=weightUnit;$("weight-note").value=w.note??"";$("weight-submit").textContent=t("update");$("weight-cancel").hidden=false;$("weight-form").scrollIntoView({behavior:"smooth",block:"start"});$("weight-value").focus({preventScroll:true});}
 function resetWeight(closeForm=false){$("weight-form").reset();$("weight-id").value="";editingWeight=null;$("weight-form").hidden=closeForm;$("weight-add").hidden=!closeForm;$("weight-unit").value=weightUnit;$("weight-time").value=localDateTime();$("weight-submit").textContent=t("saveWeight");$("weight-cancel").hidden=true;}
-function showTab(id){const group=id==="diary"?"diary":["foods","recipes","inventory"].includes(id)?"library":["weight","analytics"].includes(id)?"progress":"more";document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".main-tab").forEach(b=>b.classList.toggle("active",b.dataset.group===group));document.querySelectorAll(".subtab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));$("library-subnav").hidden=group!=="library";$("progress-subnav").hidden=group!=="progress";$("more-subnav").hidden=group!=="more";if(id==="weight")renderWeightChart();if(id==="analytics")renderAnalytics();}
+function showTab(id){const group=id==="diary"?"diary":["foods","recipes","inventory"].includes(id)?"library":["weight","analytics"].includes(id)?"progress":"more";document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".main-tab").forEach(b=>b.classList.toggle("active",b.dataset.group===group));document.querySelectorAll(".subtab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));$("library-subnav").hidden=group!=="library";$("progress-subnav").hidden=group!=="progress";$("more-subnav").hidden=group!=="more";if(id==="weight")renderWeightChart();if(id==="analytics")renderAnalytics();if(id==="diary")triggerUpdateCheck();}
 startupStage="startup: navigation listeners";
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab||({library:"foods",progress:"weight",more:"data"}[b.dataset.group]))));
 startupStage="startup: locale and version listeners";
@@ -409,6 +410,7 @@ async function exportJsonBackup({recordExport=true}={}){
 }
 startupStage="startup: backup and diagnostic listeners";
 $("storage-diagnostic-run").addEventListener("click",()=>inspectCurrentStorage());
+$("storage-diagnostic-view").addEventListener("click",event=>{event.preventDefault();const output=$("storage-diagnostic-output"),view=$("storage-diagnostic-view");output.hidden=!output.hidden;view.textContent=output.hidden?t("storageDiagnosticView"):t("storageDiagnosticHide");if(!output.hidden)output.scrollIntoView({block:"nearest"});});
 $("storage-diagnostic-copy").addEventListener("click",()=>copyStorageDiagnostic());
 $("export-backup").addEventListener("click",()=>exportJsonBackup().catch(error=>status(t("badBackup")+error.message)));
 $("import-backup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!confirmRestore())return;await restoreBackup(db,await file.text());await refresh();status(t("restored"));}catch(err){status(t("badBackup")+err.message);}finally{e.target.value="";}});
@@ -491,7 +493,8 @@ startupStage="startup: applying theme";applyTheme();
 startupStage="startup: loading reminders";loadReminder();loadBackupReminder();
 startupStage="startup: initial data refresh";await refresh();
 startupStage="startup: finalizing";resetRecipe();$("entry-time").value=localDateTime();updateTimeZoneInfo();scheduleReminder();scheduleBackupReminder();scheduleWeeklyBackupReminder();startupStage="ready";
-let updateCompletionMessage="";
+let updateCompletionMessage="",updateCompletionTimer=null;
+function announceUpdateCompletion(message){if(completed)announceUpdateCompletion(message);else{updateCompletionMessage=message;$("update-status-header").textContent=message;$("update-status").textContent=message;}if(updateCompletionTimer)clearTimeout(updateCompletionTimer);updateCompletionTimer=setTimeout(()=>{if(updateCompletionMessage!==message)return;updateCompletionMessage="";if($("update-status-header").textContent===message)$("update-status-header").textContent="";if($("update-status").textContent===message)$("update-status").textContent=t("updateCurrent");},10000);}
 const pendingUpdateFrom=localStorage.getItem("nutrition-update-install-from-version");
 if(pendingUpdateFrom){
  localStorage.removeItem("nutrition-update-install-from-version");
@@ -502,13 +505,13 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v47"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
-  if(marker){await cache.delete(key);if(!pendingUpdateFrom){updateCompletionMessage=t("updateInstalled").replace("{version}",APP_VERSION);$("update-status-header").textContent=updateCompletionMessage;$("update-status").textContent=updateCompletionMessage;}}
+  const cache=await caches.open("nutrition-tracker-shell-v49"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
 if("caches"in window)consumeServiceWorkerUpdateNotice();
 if("serviceWorker"in navigator){
- let appRegistration=null,updateReloading=false,updateCheckInProgress=false;
+ let appRegistration=null,updateReloading=false,updateCheckInProgress=false,lastUpdateCheckAt=0;
  const updateStatus=$("update-status"),checkUpdatesButton=$("check-updates"),applyUpdateButton=$("apply-update"),headerUpdateButton=$("update-notice-header"),backupDialog=$("update-backup-dialog");
  function showWaitingUpdate(){
   if(!appRegistration)return;
@@ -517,22 +520,25 @@ if("serviceWorker"in navigator){
   updateStatus.textContent=waiting?t("updateAvailable"):(updateCompletionMessage||t("updateCurrent"));
   if(waiting)$("update-status-header").textContent=t("updateAvailable");
  }
- async function checkForAppUpdates(){
+ async function checkForAppUpdates(showProgress=false,force=false){
   if(updateCheckInProgress)return;
-  updateCheckInProgress=true;checkUpdatesButton.disabled=true;updateStatus.textContent=t("updateChecking");
+  if(!force&&Date.now()-lastUpdateCheckAt<60000)return;
+  lastUpdateCheckAt=Date.now();updateCheckInProgress=true;if(showProgress){checkUpdatesButton.disabled=true;updateStatus.textContent=t("updateChecking");}
   try{
-   if(!appRegistration)appRegistration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
-   appRegistration.addEventListener("updatefound",()=>{
-    const installing=appRegistration.installing;if(!installing)return;
-    updateStatus.textContent=t("updateDownloading");
-    installing.addEventListener("statechange",()=>{if(installing.state==="installed")showWaitingUpdate();});
-   });
+   if(!appRegistration){
+    appRegistration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+    appRegistration.addEventListener("updatefound",()=>{
+     const installing=appRegistration.installing;if(!installing)return;
+     if(showProgress)updateStatus.textContent=t("updateDownloading");
+     installing.addEventListener("statechange",()=>{if(installing.state==="installed")showWaitingUpdate();});
+    });
+   }
    await appRegistration.update();
    if(appRegistration.waiting&&navigator.serviceWorker.controller)showWaitingUpdate();
-   else if(appRegistration.installing)updateStatus.textContent=t("updateDownloading");
+   else if(appRegistration.installing){if(showProgress)updateStatus.textContent=t("updateDownloading");}
    else showWaitingUpdate();
-  }catch{updateStatus.textContent=t("updateCheckFailed");}
-  finally{updateCheckInProgress=false;checkUpdatesButton.disabled=false;}
+  }catch{if(showProgress)updateStatus.textContent=t("updateCheckFailed");}
+  finally{updateCheckInProgress=false;if(showProgress)checkUpdatesButton.disabled=false;}
  }
  function installWaitingUpdate(){
   const waiting=appRegistration?.waiting;if(!waiting){showWaitingUpdate();return;}
@@ -543,7 +549,7 @@ if("serviceWorker"in navigator){
   waiting.postMessage({type:"SKIP_WAITING"});
  }
  function requestUpdateInstall(){
-  if(!appRegistration?.waiting){checkForAppUpdates();return;}
+  if(!appRegistration?.waiting){checkForAppUpdates(true,true);return;}
   if(!backupIsFresh(lastBackupTimestamp(),Date.now())){
    const last=lastBackupTimestamp();
    $("update-backup-last-date").textContent=last==null?t("updateBackupNever"):t("updateBackupOld").replace("{date}",new Date(last).toLocaleString(locale));
@@ -554,7 +560,7 @@ if("serviceWorker"in navigator){
   }
   installWaitingUpdate();
  }
- checkUpdatesButton.addEventListener("click",()=>checkForAppUpdates());
+ checkUpdatesButton.addEventListener("click",()=>checkForAppUpdates(true,true));
  applyUpdateButton.addEventListener("click",requestUpdateInstall);
  headerUpdateButton.addEventListener("click",requestUpdateInstall);
  $("update-backup-export").addEventListener("click",async()=>{
@@ -567,7 +573,13 @@ if("serviceWorker"in navigator){
  $("update-install-without-backup").addEventListener("click",()=>{if(confirm(t("updateBackupSkipConfirm"))){backupDialog.close();installWaitingUpdate();}});
  $("update-backup-cancel").addEventListener("click",()=>backupDialog.close());
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(updateReloading)return;updateReloading=true;updateStatus.textContent=t("updateReloading");window.location.reload();});
- window.addEventListener("load",()=>checkForAppUpdates());
+ triggerUpdateCheck=()=>checkForAppUpdates(false);
+ window.addEventListener("focus",()=>checkForAppUpdates(false));
+ window.addEventListener("pageshow",()=>checkForAppUpdates(false));
+ window.addEventListener("online",()=>checkForAppUpdates(false));
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForAppUpdates(false);});
+ window.setInterval(()=>{if(!document.hidden)checkForAppUpdates(false,true);},6*60*60*1000);
+ checkForAppUpdates(false,true);
 }
 
 if("serviceWorker"in navigator){
