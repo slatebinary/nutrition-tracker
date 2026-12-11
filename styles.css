@@ -129,3 +129,10 @@ body{min-height:100vh;min-height:100dvh;background:inherit}
 .share-app-button:hover{background:#405462}
 .share-status{display:inline-block;font-size:.75rem;color:#d4dde2}
 @media(max-width:620px){.app-version-line{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.share-status{flex-basis:100%}}
+
+
+/* Small, consistent line icons support navigation without decorating every control. */
+.tabs .tab,.subtabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:.38rem}
+.nav-icon{display:inline-block;width:1.05rem;height:1.05rem;flex:0 0 1.05rem;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.tabs .tab{min-height:44px}
+@media(max-width:620px){.tabs .tab,.subtabs .tab{gap:.25rem}.nav-icon{width:.95rem;height:.95rem;flex-basis:.95rem}}
