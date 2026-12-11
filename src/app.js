@@ -497,6 +497,8 @@ if(pendingUpdateFrom){
  localStorage.removeItem("nutrition-update-install-from-version");
  const completed=pendingUpdateFrom!==APP_VERSION,message=completed?t("updateInstalled").replace("{version}",APP_VERSION):t("updateNotCompleted");
  updateCompletionMessage=message;$("update-status-header").textContent=message;$("update-status").textContent=message;
+ const returnTab=localStorage.getItem("nutrition-update-return-tab");localStorage.removeItem("nutrition-update-return-tab");
+ if(completed&&["diary","foods","recipes","inventory","weight","analytics","data","settings"].includes(returnTab))showTab(returnTab);
 }
 if("serviceWorker"in navigator){
  let appRegistration=null,updateReloading=false,updateCheckInProgress=false;
@@ -528,6 +530,7 @@ if("serviceWorker"in navigator){
  function installWaitingUpdate(){
   const waiting=appRegistration?.waiting;if(!waiting){showWaitingUpdate();return;}
   localStorage.setItem("nutrition-update-install-from-version",APP_VERSION);
+  localStorage.setItem("nutrition-update-return-tab",document.querySelector(".panel:not([hidden])")?.id||"diary");
   applyUpdateButton.disabled=true;headerUpdateButton.disabled=true;checkUpdatesButton.disabled=true;
   updateStatus.textContent=t("updateApplying");$("update-status-header").textContent=t("updateApplying");
   waiting.postMessage({type:"SKIP_WAITING"});
