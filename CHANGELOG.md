@@ -1,3 +1,9 @@
+## v0.8.18 — legacy update confirmation compatibility
+
+- Add a one-time Cache Storage marker when a new service worker replaces an already active worker. The new app consumes this marker and confirms the installed version even when the previous app release did not yet persist update intent.
+- Preserve automatic activation only for a first-ever service-worker installation; subsequent releases wait for the user to approve installation.
+- Bump offline shell cache to v47. No IndexedDB schema, record, calculation or backup-format changes.
+
 ## v0.8.17 — update awareness and backup safeguard
 
 - Add an in-app **Update available** action beside the version and Share app controls, mirrored by the Application information update action.
