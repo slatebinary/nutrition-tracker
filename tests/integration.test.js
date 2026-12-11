@@ -35,11 +35,11 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.8.13");assert.match(app,/APP_VERSION="v0.8.13"/);assert.match(html,/v0.8.13/);
+ assert.equal(pkg.version,"0.8.13");assert.match(app,/APP_VERSION="v0.8.14"/);assert.match(html,/v0.8.14/);
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v42/);
+ assert.match(sw,/nutrition-tracker-shell-v43/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -51,7 +51,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v42/);
+ assert.match(sw,/nutrition-tracker-shell-v43/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -575,7 +575,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  assert.match(app,/function scheduleWeeklyBackupReminder/);
  assert.match(html,/id="weekly-backup-reminder-weekday"/);
  assert.match(html,/id="weekly-backup-reminder-snooze"/);
- assert.match(sw,/nutrition-tracker-shell-v42/);
+ assert.match(sw,/nutrition-tracker-shell-v43/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
@@ -598,7 +598,7 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(app,/navigator\.standalone/);
  assert.match(html,/id="storage-diagnostic-run"/);
  assert.match(html,/id="storage-diagnostic-output"/);
- assert.match(sw,/nutrition-tracker-shell-v42/);
+ assert.match(sw,/nutrition-tracker-shell-v43/);
 });
 
 
@@ -618,7 +618,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
  for(const id of ["food-list","recipe-list","weight-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").children.length"));
- assert.match(sw,/nutrition-tracker-shell-v42/);
+ assert.match(sw,/nutrition-tracker-shell-v43/);
 });
 
 
@@ -636,4 +636,16 @@ test("chart Older and Newer controls cannot select their text labels",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/older\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex-1,true\)\)/);
  assert.match(app,/newer\.addEventListener\("click",\(\)=>updateSelection\(selectedIndex\+1,true\)\)/);
+});
+
+
+test("in-app update controls are present and service worker supports explicit activation",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(html,/id="check-updates"/);assert.match(html,/id="apply-update" hidden/);
+ assert.match(app,/registration\.update\(\)/);assert.match(app,/waiting\.postMessage\(\{type:"SKIP_WAITING"\}\)/);
+ assert.match(app,/controllerchange/);assert.match(sw,/event\.data\?\.type==="SKIP_WAITING"/);
+ for(const locale of ["en-US","en-GB","es","fr"])assert.match(i18n,new RegExp('"'+locale+'"'));
 });
