@@ -1,3 +1,9 @@
+## v0.8.13 — backup filename and chart navigation polish
+
+- Give every JSON backup export a timestamped filename with an additional unique identifier, preventing repeated exports from sharing the same filename. Keep the JSON structure and restore compatibility unchanged.
+- Disable text selection and the iOS touch callout on chart Older/Newer navigation buttons, preventing accidental label selection while preserving button activation and keyboard accessibility.
+- Add regression coverage and refresh the offline cache. No IndexedDB schema or stored records are changed.
+
 ## v0.8.12 — weekly reminder startup fix
 
 - Remove a stale reference to the undefined `initialized` variable from the weekly backup reminder scheduler. When notification permission was granted and the configured weekly reminder time had already passed, this reference could throw during startup finalization.
