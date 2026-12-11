@@ -261,7 +261,7 @@ test("package and portion example placeholders are hidden on focus",async()=>{
 test("PWA explicitly checks for service-worker updates and reloads after controller replacement",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/register\("\.\/sw\.js",\{updateViaCache:"none"\}\)/);
- assert.match(app,/await registration\.update\(\)/);
+ assert.match(app,/await appRegistration\.update\(\)/);
  assert.match(app,/navigator\.serviceWorker\.addEventListener\("controllerchange"/);
  assert.match(app,/window\.location\.reload\(\)/);
 });
@@ -645,7 +645,7 @@ test("in-app update controls are present and service worker supports explicit ac
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/id="check-updates"/);assert.match(html,/id="apply-update" hidden/);
- assert.match(app,/registration\.update\(\)/);assert.match(app,/waiting\.postMessage\(\{type:"SKIP_WAITING"\}\)/);
+ assert.match(app,/appRegistration\.update\(\)/);assert.match(app,/waiting\.postMessage\(\{type:"SKIP_WAITING"\}\)/);
  assert.match(app,/controllerchange/);assert.match(sw,/event\.data\?\.type==="SKIP_WAITING"/);assert.match(sw,/addEventListener\("install",e=>e\.waitUntil\(caches\.open\(CACHE\)\.then\(c=>c\.addAll\(ASSETS\)\)\)\)/);assert.doesNotMatch(sw,/addAll\(ASSETS\)\)\.then\(\(\)=>self\.skipWaiting\(\)\)/);
  for(const locale of ["en-US","en-GB","es","fr"])assert.match(i18n,new RegExp('"'+locale+'"'));
 });
