@@ -1,3 +1,10 @@
+## v0.8.23 — recover missed daily JSON backup reminders
+
+- On startup and foreground return, check the most recent scheduled daily reminder occurrence, including the previous local calendar day when the app was closed at reminder time.
+- Show one catch-up reminder if the most recent due day has neither a successful JSON export nor an already-shown reminder. Do not duplicate a catch-up notification later on the same day; schedule the next normal reminder as usual.
+- Add date-boundary regression tests. No database schema, stored nutrition records, backup format or calculations change.
+- Refresh the offline shell cache to v52.
+
 ## v0.8.22 — collapsible saved libraries
 
 - Make Saved foods and Saved combinations independent, keyboard-accessible collapsible sections using native disclosure controls. Both sections start collapsed to keep the library pages compact; their search, filters, sorting, favourites and records remain intact when expanded.

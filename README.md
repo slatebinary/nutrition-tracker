@@ -73,6 +73,6 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Release status
 
-**Current release:** v0.8.22. See CHANGELOG.md for the release history and feature changes.
+**Current release:** v0.8.23. See CHANGELOG.md for the release history and feature changes.
 
 See CHANGELOG.md for the development history.
