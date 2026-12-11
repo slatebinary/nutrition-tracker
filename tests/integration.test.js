@@ -677,7 +677,7 @@ test("updates wait for explicit approval and expose the update action in both lo
 test("update installation offers a stale-backup gate and verifies export before marking it complete",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/backupIsFresh\(lastBackupTimestamp\(\),Date\.now\(\)\)/);assert.match(app,/exportJsonBackup\(\{recordExport:false\}\)/);assert.match(app,/recordBackupExport\(\);backupDialog\.close\(\);installWaitingUpdate\(\)/);
- assert.match(app,/nutrition-update-install-from-version/);assert.match(app,/updateInstalled/);assert.match(html,/id="update-install-without-backup"/);assert.match(html,/id="update-install-after-backup"/);
+ assert.match(app,/nutrition-update-install-from-version/);assert.match(app,/nutrition-update-return-tab/);assert.match(app,/showTab\(returnTab\)/);assert.match(app,/updateInstalled/);assert.match(html,/id="update-install-without-backup"/);assert.match(html,/id="update-install-after-backup"/);
 });
 
 test("library and combinations navigation icons are distinct open-book and stacked-trapezoid shapes",async()=>{
