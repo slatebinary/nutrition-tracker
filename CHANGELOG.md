@@ -1,3 +1,11 @@
+## v0.8.20 — diagnostic display and automatic update detection
+
+- Keep read-only inspection output hidden by default and expose it through a View inspection results link. Keep Copy diagnostic results as a separate, always-visible action.
+- Automatically check for service-worker updates at launch, when the app returns to the foreground or online, when the user returns to Diary, and every six hours while the app is visible. Throttle overlapping foreground checks; keep update installation under explicit user control and retain the backup safeguard.
+- Automatically dismiss the successful-update confirmation after 10 seconds.
+- Read the legacy update marker from the current offline shell cache (v49).
+- No IndexedDB schema, record, calculation or backup-format changes.
+
 ## v0.8.19 — Combinations navigation icon refinement
 
 - Redraw the Combinations navigation icon as three clearly separated, downward-widening trapezoids. Each layer has a shorter upper edge and a longer lower edge to distinguish it from a rhombus or parallelogram.
