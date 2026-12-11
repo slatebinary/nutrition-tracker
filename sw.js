@@ -1,4 +1,4 @@
-const CACHE="nutrition-tracker-shell-v44";
+const CACHE="nutrition-tracker-shell-v45";
 const ASSETS=["./","./index.html","./styles.css","./manifest.webmanifest","./src/app.js","./src/core.js","./src/i18n.js","./src/analytics.js","./src/recipes.js","./src/backup-reminders.js","./icons/icon.svg"];
 self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
