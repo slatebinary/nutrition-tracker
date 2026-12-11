@@ -625,7 +625,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
 test("JSON backup exports use timestamped unique filenames without changing backup data",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
   assert.match(app,/timestamp=new Date\(\)\.toISOString\(\)\.replace\(\/\[:\.\]\/g,"-"\)/);
- assert.match(app,/const uniqueId=uid\(\)\.replaceAll\("-",""\)\.slice\(0,8\)/);
+ assert.match(app,/uniqueId=uid\(\)\.replaceAll\("-",""\)\.slice\(0,8\)/);
  assert.match(app,/download\(\`nutrition-tracker-backup-\$\{timestamp\}-\$\{uniqueId\}\.json\`,backup,"application\/json"\)/);
  assert.match(app,/makeBackup\(db\)/);
 });
