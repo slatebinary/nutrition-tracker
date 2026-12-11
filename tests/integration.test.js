@@ -635,7 +635,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/Last captured startup error:/);
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
- for(const id of ["food-list","recipe-list","weight-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").children.length"));
+ for(const id of ["food-list","recipe-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").querySelectorAll(\".entry\").length"));assert.ok(app.includes('$("weight-list").children.length'));
  assert.match(sw,/nutrition-tracker-shell-v50/);
 });
 
