@@ -245,3 +245,12 @@ const portionVariantMessages={
  fr:{preparationPortions:"Variantes de portion nommées (facultatif)",preparationPortionsHelp:"Définissez des unités pratiques, comme petit œuf, gros œuf ou une amande, et indiquez leur quantité comestible équivalente dans l’unité du profil.",portionVariantAdd:"Ajouter une variante de portion",portionVariantName:"Nom de la portion",portionVariantEquivalent:"Quantité comestible par portion",removePortionVariant:"Supprimer la variante de portion"}
 };
 for(const [locale,extra] of Object.entries(portionVariantMessages))Object.assign(messages[locale],extra);
+
+
+const preparationUnitMessages={
+ "en-US":{unitChangeBlockedProfiles:"The basis unit cannot be changed while this food has multiple preparation profiles or named portion variants. Remove those profiles or portions first."},
+ "en-GB":{unitChangeBlockedProfiles:"The basis unit cannot be changed while this food has multiple preparation profiles or named portion variants. Remove those profiles or portions first."},
+ es:{unitChangeBlockedProfiles:"No se puede cambiar la unidad base mientras este alimento tenga varios perfiles de preparación o variantes de porción. Elimina primero esos perfiles o porciones."},
+ fr:{unitChangeBlockedProfiles:"L’unité de référence ne peut pas être modifiée tant que cet aliment possède plusieurs profils de préparation ou des variantes de portion. Supprimez d’abord ces profils ou portions."}
+};
+for(const [locale,extra] of Object.entries(preparationUnitMessages))Object.assign(messages[locale],extra);
