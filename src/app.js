@@ -464,7 +464,7 @@ $("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{
   sourceSnapshot={...prior,beverageInfo,beverageSnapshot,preparationSnapshot:scaledSnapshot};
  }else if(sameFood&&!priorPreparation){
   const source={...(prior??{}),packageInfo:prior.packageInfo??food.packageInfo};
-  canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);const beverageInfo=source.beverageInfo??null,beverageSnapshot=beverageInfo?calculateBeverageContribution(canonicalAmount,beverageInfo):null;sourceSnapshot={...source,beverageInfo,beverageSnapshot};
+  canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);const beverageInfo=source.beverageInfo??null,beverageSnapshot=beverageInfo?calculateBeverageContribution(canonicalAmount,beverageInfo):source.beverageSnapshot??null;sourceSnapshot={...source,beverageInfo,beverageSnapshot};
  }else{
   const consumption=snapshotPreparationConsumption(food,amount,enteredUnit,profileId,{quantityBasis});
   canonicalAmount=consumption.resolvedQuantity;nutrients=consumption.nutrients;conversion=consumption.conversion??null;estimated=consumption.estimated===true;resolvedUnit=consumption.resolvedUnit;
