@@ -812,7 +812,7 @@ test("v0.10.3 Diary uses a single beverage-entry panel with equal-width type sel
  assert.match(css,/\.fluid-choice-buttons\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
  assert.match(css,/\.fluid-choice\[aria-pressed="true"\]/);
  assert.match(app,/function setFluidKind\(kind\)/);
- assert.match(app,/button=>setFluidKind\(button\.dataset\.fluidKind\)/);
+ assert.match(app,/addEventListener\("click",\(\)=>setFluidKind\(button\.dataset\.fluidKind\)\)/);
  assert.match(app,/async function saveFluidEntry/);
  assert.match(app,/fluid-undo-button/);
  assert.match(app,/\["protein","proteinShort"\].*\["energy","energyShort"\]/s);
