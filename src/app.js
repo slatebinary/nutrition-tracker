@@ -202,14 +202,15 @@ function initialiseFoodPreparations(food){foodPreparationDrafts=getPreparationPr
 function editFood(id){const f=foods.find(x=>x.id===id);if(!f)return;showFoodForm(true);$("food-id").value=f.id;$("food-name").value=f.name;$("food-category").value=f.category||"other";$("food-unit").value=f.unit;$("food-custom-unit").value=f.customUnit??"";$("custom-unit-wrap").hidden=f.unit!=="custom";$("food-energy-unit").value="kcal";$("food-note").value=f.note??"";const p=f.packageInfo??{};$("food-gross").value=p.grossWeight??"";$("food-net").value=p.netWeight??"";$("food-drained").value=p.drainedWeight??"";$("food-nutrition-basis").value=p.nutritionBasis??"net";$("food-package-name").value=p.packageName??"";$("food-portions").value=p.portionsPerPackage??"";$("food-portion-name").value=p.portionName??"";$("food-portion-weight").value=p.portionWeight??"";initialiseFoodPreparations(f);$("food-cancel").hidden=false;$("food-name").focus();}
 function duplicateFood(id){const f=foods.find(item=>item.id===id);if(!f)return;editFood(id);$("food-id").value="";$("food-name").value=f.name+" ("+t("copySuffix")+")";$("food-name").focus();}
 function resetFood(){$("food-form").reset();$("food-id").value="";$("food-category").value="other";$("food-base").value="100";$("food-energy-unit").value="kcal";$("food-carb-convention").value="eu";$("food-nutrition-basis").value="net";$("food-package-name").value="";$("food-portion-name").value="";$("custom-unit-wrap").hidden=true;foodPreparationDrafts=[{id:"default",name:t("preparationDefaultName"),isDefault:true,isLegacy:true,preparation:{},reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:null,fat:null,carbs:null,fiber:null,energy:null,carbConvention:"eu"},portions:[],yieldConversion:null}];activeFoodPreparationId="default";refreshPreparationSelector();loadPreparationDraft("default");$("food-cancel").hidden=true;showFoodForm(false);}
+function populateRecipePreparationOptions(select,food,selectedId=null){select.replaceChildren();if(!food){select.hidden=true;return;}const profiles=getPreparationProfiles(food);for(const profile of profiles){const option=document.createElement("option");option.value=profile.id;option.textContent=(profile.isDefault?t("preparationDefaultPrefix"):"")+profile.name;select.append(option);}const chosen=profiles.find(profile=>profile.id===selectedId)||profiles.find(profile=>profile.isDefault)||profiles[0];if(chosen)select.value=chosen.id;select.hidden=profiles.length<2;}
 function refreshRecipeIngredientOptions(){
  const query=$("recipe-food-search").value.trim().toLocaleLowerCase(locale),category=$("recipe-food-category").value;
  for(const row of $("recipe-ingredients").querySelectorAll(".recipe-ingredient-row")){
-  const select=row.querySelector(".recipe-food-select"),unit=row.querySelector(".recipe-unit-select"),selectedFoodId=select.value,selectedUnit=unit.value;
+  const select=row.querySelector(".recipe-food-select"),unit=row.querySelector(".recipe-unit-select"),preparation=row.querySelector(".recipe-preparation-select"),selectedFoodId=select.value,selectedUnit=unit.value,selectedPreparation=preparation.value;
   const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");select.replaceChildren(blank);
   for(const food of filteredFoods(query,category)){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
   if(selectedFoodId&&foods.some(food=>food.id===selectedFoodId)&&![...select.options].some(option=>option.value===selectedFoodId)){const selected=foods.find(food=>food.id===selectedFoodId),option=document.createElement("option");option.value=selected.id;option.textContent=selected.name+" ("+unitName(selected.unit,selected.customUnit)+")";option.hidden=true;select.append(option);}select.value=foods.some(food=>food.id===selectedFoodId)?selectedFoodId:"";
-  const food=foods.find(item=>item.id===select.value);if(food)populateQuantityUnits(unit,food,selectedUnit);else unit.replaceChildren();
+  const food=foods.find(item=>item.id===select.value);if(food){populateQuantityUnits(unit,food,selectedUnit);populateRecipePreparationOptions(preparation,food,selectedPreparation);}else{unit.replaceChildren();populateRecipePreparationOptions(preparation,null);}
  }
 }
 function addRecipeIngredientRow(ingredient={}){
@@ -218,15 +219,17 @@ function addRecipeIngredientRow(ingredient={}){
  const blank=document.createElement("option");blank.value="";blank.textContent=t("selectFood");select.append(blank);
  for(const food of filteredFoods($("recipe-food-search").value,$("recipe-food-category").value)){const option=document.createElement("option");option.value=food.id;option.textContent=food.name+" ("+unitName(food.unit,food.customUnit)+")";select.append(option);}
  select.value=ingredient.foodId??"";
+ const preparation=document.createElement("select");preparation.className="recipe-preparation-select";preparation.setAttribute("aria-label",t("preparationSelect"));
  const amount=document.createElement("input");amount.type="text";amount.inputMode="decimal";amount.pattern="(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})";amount.maxLength=12;amount.value=ingredient.amount??"1";amount.required=true;amount.setAttribute("aria-label",t("amount"));amount.addEventListener("input",()=>constrainDecimalInput(amount));
  const unit=document.createElement("select");unit.className="recipe-unit-select";unit.setAttribute("aria-label",t("unit"));
  const setDefaultAmount=()=>{const food=foods.find(f=>f.id===select.value);amount.value=String(food?defaultFoodQuantity(food,unit.value):"1");};
  const syncUnits=()=>{const food=foods.find(f=>f.id===select.value);if(food)populateQuantityUnits(unit,food,ingredient.unit);else unit.replaceChildren();};
- select.addEventListener("change",()=>{syncUnits();setDefaultAmount();});
+ const syncPreparation=()=>{const food=foods.find(f=>f.id===select.value);populateRecipePreparationOptions(preparation,food,ingredient.preparationId??null);};
+ select.addEventListener("change",()=>{syncUnits();syncPreparation();setDefaultAmount();});
  unit.addEventListener("change",setDefaultAmount);
- syncUnits();if(ingredient.amount==null)setDefaultAmount();
+ syncUnits();syncPreparation();if(ingredient.amount==null)setDefaultAmount();
  const remove=actionButton(t("remove"),()=>{if(confirmDelete())row.remove();});remove.setAttribute("aria-label",t("removeIngredient"));
- row.append(select,amount,unit,remove);$("recipe-ingredients").append(row);
+ row.append(select,preparation,amount,unit,remove);$("recipe-ingredients").append(row);
 }
 function recipeNutrients(recipe){return calculateRecipeNutrients(recipe,foods);}
 function renderRecipes(){
@@ -427,7 +430,7 @@ $("recipe-form").addEventListener("submit",async e=>{
  e.preventDefault();
  try{
   const rows=[...$("recipe-ingredients").querySelectorAll(".recipe-ingredient-row")];
-  const ingredients=rows.map(row=>({foodId:row.querySelector("select").value,amount:decimalNumber(row.querySelector("input").value),unit:row.querySelectorAll("select")[1]?.value}));
+  const ingredients=rows.map(row=>({foodId:row.querySelector(".recipe-food-select").value,preparationId:row.querySelector(".recipe-preparation-select").value||null,amount:decimalNumber(row.querySelector("input").value),unit:row.querySelector(".recipe-unit-select").value}));
   const id=$("recipe-id").value||uid(),old=recipes.find(r=>r.id===id);
   const recipe=validateRecipe({id,name:$("recipe-name").value.trim(),description:$("recipe-description").value.trim(),servings:Number($("recipe-servings").value),ingredients,favorite:old?.favorite===true,createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
   for(const item of ingredients)if(!foods.some(food=>food.id===item.foodId))throw new Error(t("recipeInvalidIngredient"));
