@@ -1,5 +1,5 @@
 import {foodQuantityInBasis} from "./core.js";
-const KEYS=["protein","fat","carbs","energy"];
+const KEYS=["protein","fat","carbs","fiber","energy"];
 export function calculateRecipeNutrients(recipe,foods){
  const totals={};
  for(const key of KEYS){
