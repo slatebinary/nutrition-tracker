@@ -224,3 +224,6 @@ es:{carbs:"Carbohidratos disponibles",declaredCarbs:"Carbohidratos declarados en
 fr:{carbs:"Glucides disponibles",declaredCarbs:"Glucides indiqués sur l’étiquette"}
 };
 for(const [locale,extra] of Object.entries(v090CarbLabels))Object.assign(messages[locale],extra);
+
+const v090ExportMessages={"en-US":{exportFoods:"Export food catalogue CSV",exportCombinations:"Export combinations CSV"},"en-GB":{exportFoods:"Export food catalogue CSV",exportCombinations:"Export combinations CSV"},es:{exportFoods:"Exportar catálogo de alimentos CSV",exportCombinations:"Exportar combinaciones CSV"},fr:{exportFoods:"Exporter le catalogue alimentaire CSV",exportCombinations:"Exporter les combinaisons CSV"}};
+for(const [locale,extra] of Object.entries(v090ExportMessages))Object.assign(messages[locale],extra);
