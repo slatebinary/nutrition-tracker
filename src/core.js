@@ -131,6 +131,7 @@ export function inventoryBalance(events,foodId) {
 export function validateRecipe(recipe) {
   if (!recipe.name?.trim()) throw new Error("Recipe name is required.");
   if (!Number.isFinite(recipe.servings) || recipe.servings <= 0) throw new Error("Recipe servings must be greater than zero.");
+  if(recipe.beverageVolumeMlPerServing!=null&&(!Number.isFinite(recipe.beverageVolumeMlPerServing)||recipe.beverageVolumeMlPerServing<=0))throw new Error("Finished beverage volume per serving must be greater than zero.");
   if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) throw new Error("A recipe needs at least one ingredient.");
   for (const ingredient of recipe.ingredients) if (!ingredient?.foodId || !Number.isFinite(ingredient.amount) || ingredient.amount <= 0) throw new Error("Recipe ingredients need a food and a positive amount.");
   return recipe;
