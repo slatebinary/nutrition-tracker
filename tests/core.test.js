@@ -188,3 +188,10 @@ test("preparation validation rejects invalid yield and nutrient reference data",
  assert.throws(()=>validatePreparationProfile(base),/Fibre cannot exceed/);
  assert.throws(()=>validatePreparationProfile({...base,nutrients:{...base.nutrients,fiber:1},yieldConversion:{inputBasis:"gross",outputBasis:"edible",inputUnit:"g",outputUnit:"g",factor:1.2,method:"estimate"}}),/yield must be a factor/);
 });
+
+
+test("Combination calculations can select a preparation profile per ingredient",()=>{
+ const foods=[appleFood];
+ const recipe={servings:1,ingredients:[{foodId:"apple",amount:100,unit:"g",preparationId:"peeled-cored"}]};
+ assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:0.2,fat:0.1,carbs:11,fiber:1.3,energy:45});
+});
