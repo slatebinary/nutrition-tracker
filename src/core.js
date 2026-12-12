@@ -93,6 +93,7 @@ export function validateFood(food) {
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
   for(const key of ["protein","fat","carbs","fiber","energy"]) if(food[key]!==null&&food[key]!==undefined&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
+  if(food.beverageInfo){const beverage=food.beverageInfo;if(!Number.isFinite(beverage.volumeMlPerFoodUnit)||beverage.volumeMlPerFoodUnit<=0)throw new Error("Beverage volume per Food unit must be greater than zero.");if(beverage.alcoholABV!=null&&(!Number.isFinite(beverage.alcoholABV)||beverage.alcoholABV<0||beverage.alcoholABV>100))throw new Error("Alcohol by volume must be between 0 and 100 percent.");}
   if (food.packageInfo) {
     const p = food.packageInfo;
     const hasNutritionalPackageBasis = p.netWeight != null || p.drainedWeight != null || p.portionsPerPackage != null || p.portionWeight != null;
@@ -130,8 +131,14 @@ export function inventoryBalance(events,foodId) {
 export function validateRecipe(recipe) {
   if (!recipe.name?.trim()) throw new Error("Recipe name is required.");
   if (!Number.isFinite(recipe.servings) || recipe.servings <= 0) throw new Error("Recipe servings must be greater than zero.");
+  if(recipe.beverageVolumeMlPerServing!=null&&(!Number.isFinite(recipe.beverageVolumeMlPerServing)||recipe.beverageVolumeMlPerServing<=0))throw new Error("Finished beverage volume per serving must be greater than zero.");
   if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) throw new Error("A recipe needs at least one ingredient.");
-  for (const ingredient of recipe.ingredients) if (!ingredient?.foodId || !Number.isFinite(ingredient.amount) || ingredient.amount <= 0) throw new Error("Recipe ingredients need a food and a positive amount.");
+  for (const ingredient of recipe.ingredients) {
+    if(ingredient?.componentType==="direct-beverage"){
+      if(!["water","tea","coffee"].includes(ingredient.beverageKind)||!Number.isFinite(ingredient.amount)||ingredient.amount<=0||ingredient.unit!=="ml")throw new Error("Direct beverage ingredients need a valid type and positive millilitre quantity.");
+    }else if(!ingredient?.foodId||!Number.isFinite(ingredient.amount)||ingredient.amount<=0)throw new Error("Recipe ingredients need a food and a positive amount.");
+  }
+  if(recipe.ingredients.some(ingredient=>ingredient.componentType==="direct-beverage")&&recipe.beverageVolumeMlPerServing==null)throw new Error("Enter the finished beverage volume per serving for a Combination containing a plain beverage.");
   return recipe;
 }
 export function openDatabase() {

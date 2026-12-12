@@ -1,3 +1,20 @@
+## v0.10.0 — preparation, beverage and consumption foundation (2026-12-12)
+
+- Add optional preparation profiles to Food definitions, with independent nutrient compositions and EU/US carbohydrate conventions.
+- Add preparation selection to Diary entries and individual Combination ingredients; preserve the selected profile and calculation snapshot in historical records.
+- Add profile-specific named portion variants (for example, small/large eggs and individual almonds) with explicit edible-quantity conversions.
+- Add optional gross-to-edible yield configuration for gram-based profiles. Diary users must explicitly select gross weight; those entries are marked estimated, and inventory deduction uses the gross stock quantity.
+- Capture each ingredient's preparation and nutrient snapshot when logging a Combination serving.
+- Extend diary, food and Combination CSV exports with preparation-profile, yield-estimate and snapshot provenance.
+- Add optional beverage properties to Foods, including volume conversion per Food unit and ABV; calculate ethanol mass and alcohol energy separately from declared nutrition energy.
+- Aggregate direct beverage records, beverage Food entries and finished Combination beverages in one summary. Total beverage volume includes alcohol; the optional hydration target uses non-alcoholic beverage volume.
+- Add plain water, tea and coffee components to Combinations so additions such as milk, honey and sugar can be counted in one event. Require an explicit finished beverage volume; never infer it by summing ingredient volumes.
+- Preserve the existing `entries` and `fluids` stores during this staged logical unification; no destructive database migration is part of this increment.
+- Protect preparation profiles referenced by Diary records or saved Combinations from deletion.
+- Preserve v0.9.0 Food records and package conversions through an implicit legacy preparation profile; no IndexedDB schema migration is required for this increment.
+- Add domain validation and tests for profile-specific nutrient scaling, named portion conversions, explicit gross-to-edible yield estimates and historical snapshots.
+- Keep IndexedDB schema v4 and retain the existing entries and fluids stores; the new unified beverage calculations are a logical layer, avoiding a destructive data migration.
+
 ## v0.9.0 — nutrition foundation
 
 - Add fibre as an optional nutrient through food definitions, combination calculations, diary totals, analytics and CSV diary export. Unknown remains distinct from zero.
