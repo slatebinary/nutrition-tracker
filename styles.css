@@ -192,3 +192,15 @@ html[data-theme="dark"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;bor
 .fluid-entry-fields .form-actions button{min-height:44px;}
 .fluid-time-field{max-width:12rem;}
 @media(max-width:420px){.fluid-choice-buttons{gap:.3rem}.fluid-entry-fields{grid-template-columns:minmax(0,1fr) minmax(6.5rem,.7fr)}.fluid-entry-fields .fluid-volume-shortcuts{gap:.3rem}.fluid-entry-fields .fluid-volume-shortcuts button{min-height:40px;padding:.4rem .15rem}}
+
+
+/* v0.10.4: clear, high-contrast selected states and countdown Undo. */
+.fluid-choice[aria-pressed="true"],.fluid-volume-shortcuts button[aria-pressed="true"]{background:#176b61;color:#fff;border:2px solid #0e514a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);font-weight:750;}
+.fluid-choice[aria-pressed="true"]{background:#176b61;color:#fff;border-color:#0e514a;}
+.fluid-volume-shortcuts button[aria-pressed="true"]{background:#176b61;color:#fff;border-color:#0e514a;}
+.fluid-choice:focus-visible,.fluid-volume-shortcuts button:focus-visible{outline:3px solid #e0a52b;outline-offset:2px;}
+.fluid-undo{padding:.55rem .65rem;border:1px solid var(--border);border-radius:.6rem;background:color-mix(in srgb,#176b61 10%,transparent);}
+.fluid-undo-message{font-weight:600;}
+.fluid-undo button{font-weight:700;min-width:6.5rem;font-variant-numeric:tabular-nums;}
+html[data-theme="dark"] .fluid-choice[aria-pressed="true"],html[data-theme="dark"] .fluid-volume-shortcuts button[aria-pressed="true"]{background:#247e73;color:#fff;border-color:#62b7a9;}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .fluid-choice[aria-pressed="true"],html[data-theme="system"] .fluid-volume-shortcuts button[aria-pressed="true"]{background:#247e73;color:#fff;border-color:#62b7a9;}}
