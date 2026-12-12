@@ -1,3 +1,11 @@
+## v0.10.6 — beverage volume defaults and conversion guidance (2026-12-12)
+
+- Rename the field to **Beverage volume per unit (ml)** and explain the conversion in all supported languages.
+- Default the conversion to **1 ml per unit only when the Food base unit is ml**.
+- Leave the conversion blank for grams, pieces, servings and custom units; require an explicit value before saving a Food marked as a beverage.
+- Track automatically inserted defaults separately from user-entered values, clearing only an untouched automatic default when changing away from ml.
+- Add regression coverage and refresh the offline shell cache.
+
 ## v0.10.5 — Beverage food category and food-save fix (2026-12-12)
 
 - Add a dedicated Beverages category to the food library in English (US/UK), Spanish and French, including category filtering and sorting.
