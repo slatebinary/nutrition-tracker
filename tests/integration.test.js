@@ -88,9 +88,9 @@ test("daily JSON backup reminder is independent, localized and exportable from n
  assert.match(sw,/export-backup/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].backupReminderBody,locale);assert.ok(messages[locale].reminderBackupAction,locale);}
 });
-test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
+test("database v4 adds fluid and settings stores and keeps v2/v3 backup restore compatibility",async()=>{
  const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
- assert.match(core,/DB_VERSION = 3/);
+ assert.match(core,/DB_VERSION = 4/);
  assert.match(core,/create\("recipes"/);
  assert.match(core,/p\.schemaVersion===2/);
 });
