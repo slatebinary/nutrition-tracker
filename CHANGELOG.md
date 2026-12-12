@@ -1,3 +1,12 @@
+## v0.10.3 — Simplified beverage entry (2026-12-12)
+
+- Replace the three-step beverage wizard with one always-visible entry panel containing Water, Tea and Coffee selectors, volume input, common-volume shortcuts, editable time and one Save action.
+- Keep the three beverage selectors on one horizontal row with equal widths and a clear selected state.
+- Use the selected Diary date for every new direct beverage record; changing the Diary date before saving changes the date assigned to that new record.
+- When editing an existing beverage, preserve its original record date and allow its time, type and volume to be edited.
+- Retain the eight-second Undo for new beverage records; selecting a volume shortcut never saves automatically.
+- Preserve the IndexedDB schema, historical records, beverage calculations and summary tiles.
+
 ## v0.10.2 — Compact Diary beverage tiles (2026-12-12)
 
 - Keep the total beverage, non-alcoholic beverage and plain-water tiles on one horizontal line, with equal flexible widths.
