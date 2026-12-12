@@ -1,3 +1,10 @@
+## v0.10.2 — Compact Diary beverage tiles (2026-12-12)
+
+- Keep the total beverage, non-alcoholic beverage and plain-water tiles on one horizontal line, with equal flexible widths.
+- Hide beverage volume tiles when no beverage records exist or a particular calculated value is unavailable; preserve meaningful zero values when beverage records do exist.
+- Hide the empty summary row when it has neither volume tiles nor a configured hydration target.
+- No changes to the data model, stored records or nutrient calculations.
+
 ## v0.10.1 — Diary beverage entry refinement (2026-12-12)\n\n- Add compact total beverage, non-alcoholic beverage and plain-water summaries directly beneath the four primary Diary nutrient tiles.\n- Replace the direct beverage dropdown with a three-stage Water/Tea/Coffee button flow: choose beverage, enter volume using shortcuts or numeric input, then confirm an editable local date and time.\n- Return to the beverage buttons after saving and provide a short-lived Undo action for new entries.\n- Remove Milk and Other from new direct beverage choices; milk and other drinks with nutritional values remain Foods with beverage properties. Existing historical beverage records remain intact and editable.\n- Preserve the IndexedDB schema and existing fluid records; refresh the offline shell cache and add regression coverage.\n\n## v0.10.0 — preparation, beverage and consumption foundation (2026-12-12)
 
 - Add optional preparation profiles to Food definitions, with independent nutrient compositions and EU/US carbohydrate conventions.
