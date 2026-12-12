@@ -1,4 +1,7 @@
 export const ETHANOL_DENSITY_G_PER_ML = 0.789;
+
+/** A millilitre-based Food unit maps directly to one millilitre of beverage. Other units require an explicit conversion. */
+export function defaultBeverageVolumePerFoodUnit(unit){return unit==="ml"?1:null;}
 export const ETHANOL_ENERGY_KCAL_PER_G = 7;
 
 function positive(value){return Number.isFinite(value)&&value>0;}
