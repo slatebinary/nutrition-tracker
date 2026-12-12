@@ -35,7 +35,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.10.5");assert.match(app,/APP_VERSION="v0.10.5"/);assert.match(html,/v0.10.4/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.4"/);
+ assert.equal(pkg.version,"0.10.5");assert.match(app,/APP_VERSION="v0.10.5"/);assert.match(html,/v0.10.5/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.5"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -153,7 +153,6 @@ test("System language preference falls back to English US for unsupported locale
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
  assert.match(html,/id="app-version-header">v0.10.5/);
- assert.match(html,/id="app-version-header">v0.10.4/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -784,16 +783,16 @@ test("v0.9.0 diary fluid records, target, and all independent CSV exports are wi
 test("diary totals mark a nutrient incomplete if any entry is unknown",async()=>{const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(app,/values\.every\(v=>v!==null&&v!==undefined&&Number\.isFinite\(v\)\)/);});
 
 
-test("v0.10.4 release metadata and offline shell cache are consistent",async()=>{
+test("v0.10.5 release metadata and offline shell cache are consistent",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.4");
+ assert.equal(pkg.version,"0.10.5");
  assert.match(app,/APP_VERSION="v0\.10\.4"/);
  assert.match(html,/id="app-version-header">v0\.10\.4/);
  assert.match(sw,/APP_VERSION="v0\.10\.4"/);
- assert.match(sw,/nutrition-tracker-shell-v59/);
+ assert.match(sw,/nutrition-tracker-shell-v60/);
 });
 
 
@@ -842,17 +841,17 @@ test("v0.10.3 beverage summary uses one row and hides unavailable volume metrics
 });
 
 
-test("v0.10.4 selected beverage buttons have clear states and Undo displays an eight-second countdown",async()=>{
+test("v0.10.5 selected beverage buttons have clear states and Undo displays an eight-second countdown",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.4");
- assert.ok(app.includes('APP_VERSION="v0.10.4"'));
- assert.ok(html.includes('id="app-version-header">v0.10.4'));
- assert.ok(sw.includes('APP_VERSION="v0.10.4"'));
- assert.ok(sw.includes("nutrition-tracker-shell-v59"));
+ assert.equal(pkg.version,"0.10.5");
+ assert.ok(app.includes('APP_VERSION="v0.10.5"'));
+ assert.ok(html.includes('id="app-version-header">v0.10.5'));
+ assert.ok(sw.includes('APP_VERSION="v0.10.5"'));
+ assert.ok(sw.includes("nutrition-tracker-shell-v60"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
  assert.ok(app.includes('button.setAttribute("aria-pressed",String(Number(button.dataset.fluidVolume)===Number(amount)))'));
