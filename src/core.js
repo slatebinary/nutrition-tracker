@@ -93,6 +93,7 @@ export function validateFood(food) {
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
   for(const key of ["protein","fat","carbs","fiber","energy"]) if(food[key]!==null&&food[key]!==undefined&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
+  if(food.beverageInfo){const beverage=food.beverageInfo;if(!Number.isFinite(beverage.volumeMlPerFoodUnit)||beverage.volumeMlPerFoodUnit<=0)throw new Error("Beverage volume per Food unit must be greater than zero.");if(beverage.alcoholABV!=null&&(!Number.isFinite(beverage.alcoholABV)||beverage.alcoholABV<0||beverage.alcoholABV>100))throw new Error("Alcohol by volume must be between 0 and 100 percent.");}
   if (food.packageInfo) {
     const p = food.packageInfo;
     const hasNutritionalPackageBasis = p.netWeight != null || p.drainedWeight != null || p.portionsPerPackage != null || p.portionWeight != null;
