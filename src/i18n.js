@@ -299,3 +299,12 @@ const combinationBeverageMessages={
  fr:{recipeBeverageVolume:"Volume final de boisson par portion (ml, facultatif)",recipeBeverageHelp:"Indiquez le volume final uniquement si cette combinaison est une boisson. Les volumes des ingrédients ne sont pas additionnés automatiquement."}
 };
 for(const [locale,extra] of Object.entries(combinationBeverageMessages))Object.assign(messages[locale],extra);
+
+
+const directBeverageComponentMessages={
+ "en-US":{addPlainBeverageComponent:"Add plain beverage component",plainBeverage:"Plain beverage",amountMl:"Amount (ml)",removeBeverageComponent:"Remove beverage component",recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically. A plain beverage component requires a finished volume."},
+ "en-GB":{addPlainBeverageComponent:"Add plain beverage component",plainBeverage:"Plain beverage",amountMl:"Amount (ml)",removeBeverageComponent:"Remove beverage component",recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically. A plain beverage component requires a finished volume."},
+ es:{addPlainBeverageComponent:"Añadir componente de bebida simple",plainBeverage:"Bebida simple",amountMl:"Cantidad (ml)",removeBeverageComponent:"Eliminar componente de bebida",recipeBeverageHelp:"Introduce el volumen final solo cuando esta combinación sea una bebida. Los volúmenes de los ingredientes no se suman automáticamente. Un componente de bebida simple requiere un volumen final."},
+ fr:{addPlainBeverageComponent:"Ajouter un composant de boisson nature",plainBeverage:"Boisson nature",amountMl:"Quantité (ml)",removeBeverageComponent:"Supprimer le composant de boisson",recipeBeverageHelp:"Indiquez le volume final uniquement si cette combinaison est une boisson. Les volumes des ingrédients ne sont pas additionnés automatiquement. Un composant de boisson nature nécessite un volume final."}
+};
+for(const [locale,extra] of Object.entries(directBeverageComponentMessages))Object.assign(messages[locale],extra);
