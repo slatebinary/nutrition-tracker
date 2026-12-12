@@ -6,7 +6,7 @@ An offline-first, privacy-oriented nutrition and weight diary PWA. It is an inde
 
 ## Main features
 
-- **Food library:** define foods once and reuse them. Protein, fat, carbohydrate, fibre and declared energy are independently optional.
+- **Food library:** define foods once and reuse them. Protein, fat, carbohydrate, fibre and declared energy are independently optional. Carbohydrate-label convention is recorded per food (EU or US); US total carbohydrate is normalized only when fibre is known.
 - **Fluid diary:** record water, tea, coffee, milk and other beverages separately. Total fluid volume and plain water are reported independently; an optional personal target can be set.
 - **Flexible quantities:** enter nutrition per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported.
 - **Food diary:** dated and timed entries, meal labels, notes, editing and deletion.
