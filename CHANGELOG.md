@@ -1,4 +1,4 @@
-## Unreleased — v0.10.0 in development
+## v0.10.0 — preparation, beverage and consumption foundation (2026-12-12)
 
 - Add optional preparation profiles to Food definitions, with independent nutrient compositions and EU/US carbohydrate conventions.
 - Add preparation selection to Diary entries and individual Combination ingredients; preserve the selected profile and calculation snapshot in historical records.
@@ -13,7 +13,7 @@
 - Protect preparation profiles referenced by Diary records or saved Combinations from deletion.
 - Preserve v0.9.0 Food records and package conversions through an implicit legacy preparation profile; no IndexedDB schema migration is required for this increment.
 - Add domain validation and tests for profile-specific nutrient scaling, named portion conversions, explicit gross-to-edible yield estimates and historical snapshots.
-- Named portion and yield configuration interfaces, unified consumption events, fluid migration and beverage/alcohol properties remain in development. This is not a released version.
+- Keep IndexedDB schema v4 and retain the existing entries and fluids stores; the new unified beverage calculations are a logical layer, avoiding a destructive data migration.
 
 ## v0.9.0 — nutrition foundation
 
