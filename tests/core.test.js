@@ -125,7 +125,7 @@ test("legacy foods resolve to one implicit preparation profile without changing 
 test("apple preparation profiles keep distinct nutrient compositions",()=>{
  const whole=scalePreparationNutrients(appleFood,150,"g","whole").nutrients;
  const peeled=scalePreparationNutrients(appleFood,150,"g","peeled-cored").nutrients;
- assert.equal(whole.fiber,3.6);assert.equal(peeled.fiber,1.95);
+ assert.ok(Math.abs(whole.fiber-3.6)<1e-10);assert.ok(Math.abs(peeled.fiber-1.95)<1e-10);
  assert.equal(whole.carbs,18);assert.equal(peeled.carbs,16.5);
  assert.equal(getPreparationProfiles(appleFood).length,2);
 });
