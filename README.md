@@ -2,7 +2,7 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-**Development target:** v0.9.0. The last published release remains v0.8.24 until the new migration, restore, export and UI tests pass.
+**Current release:** v0.9.0. The v0.9.0 release adds fibre, explicit EU/US carbohydrate conventions, fluid tracking and expanded exports.
 
 ## Main features
 
