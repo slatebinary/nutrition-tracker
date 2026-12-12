@@ -2,6 +2,7 @@ import {openDatabase,storeRequest,readAll,makeBackup,restoreBackup,numberOrNull,
 import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
+import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions} from "./consumption.js";
 import {getPreparationProfiles,validatePreparationProfiles,scalePreparationNutrients,snapshotPreparationConsumption} from "./preparations.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
 const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.9.0",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
@@ -456,15 +457,16 @@ $("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{
   const historicProfile={id:priorPreparation.profileId,name:priorPreparation.profileName,isDefault:true,isLegacy:priorPreparation.isLegacy===true,reference:priorPreparation.reference,nutrients:priorPreparation.profileNutrients,portions:priorPreparation.portions??[],yieldConversion:priorPreparation.yieldConversion??null};
   const scaled=scalePreparationNutrients({...food,...prior,preparations:[historicProfile]},amount,enteredUnit,historicProfile.id,{quantityBasis});
   canonicalAmount=scaled.quantity;nutrients=scaled.nutrients;conversion=scaled.conversion??null;estimated=scaled.estimated===true;resolvedUnit=scaled.unit;
-  const scaledSnapshot={...priorPreparation,enteredQuantity:amount,enteredUnit,quantityBasis,resolvedQuantity:canonicalAmount,resolvedUnit,estimated,conversion,nutrients};
-  sourceSnapshot={...prior,preparationSnapshot:scaledSnapshot};
+  const scaledSnapshot={...priorPreparation,enteredQuantity:amount,enteredUnit,quantityBasis,resolvedQuantity:canonicalAmount,resolvedUnit,estimated,conversion,nutrients},beverageInfo=prior.beverageInfo??null,beverageSnapshot=beverageInfo?calculateBeverageContribution(canonicalAmount,beverageInfo):null;
+  sourceSnapshot={...prior,beverageInfo,beverageSnapshot,preparationSnapshot:scaledSnapshot};
  }else if(sameFood&&!priorPreparation){
   const source={...(prior??{}),packageInfo:prior.packageInfo??food.packageInfo};
-  canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);sourceSnapshot=source;
+  canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);const beverageInfo=source.beverageInfo??null,beverageSnapshot=beverageInfo?calculateBeverageContribution(canonicalAmount,beverageInfo):null;sourceSnapshot={...source,beverageInfo,beverageSnapshot};
  }else{
   const consumption=snapshotPreparationConsumption(food,amount,enteredUnit,profileId,{quantityBasis});
   canonicalAmount=consumption.resolvedQuantity;nutrients=consumption.nutrients;conversion=consumption.conversion??null;estimated=consumption.estimated===true;resolvedUnit=consumption.resolvedUnit;
-  sourceSnapshot={baseQuantity:consumption.reference.quantity,protein:consumption.profileNutrients.protein,fat:consumption.profileNutrients.fat,carbs:consumption.profileNutrients.carbs,fiber:consumption.profileNutrients.fiber,carbConvention:consumption.profileNutrients.carbConvention,energy:consumption.profileNutrients.energy,packageInfo:food.packageInfo??null,preparationSnapshot:consumption};
+  const beverageInfo=food.beverageInfo??null,beverageSnapshot=beverageInfo?calculateBeverageContribution(canonicalAmount,beverageInfo):null;
+  sourceSnapshot={baseQuantity:consumption.reference.quantity,protein:consumption.profileNutrients.protein,fat:consumption.profileNutrients.fat,carbs:consumption.profileNutrients.carbs,fiber:consumption.profileNutrients.fiber,carbConvention:consumption.profileNutrients.carbConvention,energy:consumption.profileNutrients.energy,packageInfo:food.packageInfo??null,beverageInfo,beverageSnapshot,preparationSnapshot:consumption};
  }
  const source=sourceSnapshot,entry=validateEntry({id:editingEntry?.id??uid(),foodId:food.id,foodName:food.name,amount,unit:enteredUnit,canonicalAmount,customUnit:food.customUnit,baseQuantity:source.baseQuantity??food.baseQuantity,sourceSnapshot:source,date,time,...zone,meal:$("entry-meal").value,note:$("entry-note").value.trim(),nutrients,createdAt:editingEntry?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
  const hadDeduction=editingEntry&&inventory.filter(x=>x.entryId===editingEntry.id).reduce((sum,x)=>sum+x.delta,0)<-1e-9;
