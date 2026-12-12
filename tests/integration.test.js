@@ -776,3 +776,5 @@ test("daily backup reminder catches an unshown missed occurrence and suppresses 
  assert.match(match[1],/nutrition-backup-reminder-shown-date/);
  assert.match(match[1],/nutrition-backup-exported-date/);
 });
+
+test("all supported locales define fibre and carbohydrate convention guidance",()=>{for(const locale of Object.keys(messages)){assert.ok(messages[locale].fiber,locale);assert.ok(messages[locale].fiberHelp,locale);assert.ok(messages[locale].carbConventionHelp,locale);assert.ok(messages[locale].carbConvention_eu,locale);assert.ok(messages[locale].carbConvention_us,locale);assert.ok(messages[locale].declaredCarbs,locale);}});
