@@ -1,3 +1,10 @@
+## v0.10.4 — Clear selection states and countdown Undo (2026-12-12)
+
+- Increase contrast and visual weight for selected Water, Tea and Coffee buttons and selected volume shortcuts, with a visible keyboard-focus indicator and dark-mode colours.
+- Add an eight-second live countdown to the beverage Undo action; expire the Undo affordance automatically without affecting the saved record.
+- Reset the countdown safely when another beverage is saved or an edit is made; prevent an older Undo timer from targeting a newer record.
+- Preserve the IndexedDB schema and existing records.
+
 ## v0.10.3 — Simplified beverage entry (2026-12-12)
 
 - Replace the three-step beverage wizard with one always-visible entry panel containing Water, Tea and Coffee selectors, volume input, common-volume shortcuts, editable time and one Save action.
