@@ -1,4 +1,4 @@
-## v0.9.0 — nutrition foundation (development)
+## v0.9.0 — nutrition foundation
 
 - Add fibre as an optional nutrient through food definitions, combination calculations, diary totals, analytics and CSV diary export. Unknown remains distinct from zero.
 - Add separate fluid records for water, tea, coffee, milk and other beverages, with timestamp, volume, note, daily total and plain-water total.
@@ -7,6 +7,7 @@
 - Add separate CSV exports for diary entries, food catalogue, combinations/ingredients, fluids, weight and inventory; preserve declared carbohydrate convention separately from normalized available carbohydrate.
 - Add localized controls and contextual explanations for English (US/UK), Spanish and French.
 - Refresh offline shell cache to v54.
+- CI passed: 116 automated tests, 0 failures; GitHub Pages build and deployment succeeded.
 
 ## v0.8.23 — recover missed daily JSON backup reminders
 
