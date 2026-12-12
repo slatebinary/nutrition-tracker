@@ -290,3 +290,12 @@ const unifiedBeverageMessages={
  fr:{fluidHeading:"Boissons",fluidHelp:"L’eau, le thé et le café peuvent être enregistrés directement ici. Pour le lait et les autres boissons ayant des valeurs nutritionnelles, ajoutez-les comme aliments avec des propriétés de boisson ; n’enregistrez pas deux fois la même boisson.",totalFluids:"Volume total de boissons",nonAlcoholicFluids:"Volume de boissons sans alcool",ethanol:"Éthanol",alcoholEnergy:"Énergie de l’alcool",fluidTargetProgress:"Boissons sans alcool : {current} L sur votre objectif facultatif de {target} L.",fluidEmpty:"Aucune boisson enregistrée directement pour ce jour."}
 };
 for(const [locale,extra] of Object.entries(unifiedBeverageMessages))Object.assign(messages[locale],extra);
+
+
+const combinationBeverageMessages={
+ "en-US":{recipeBeverageVolume:"Finished beverage volume per serving (ml, optional)",recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically."},
+ "en-GB":{recipeBeverageVolume:"Finished beverage volume per serving (ml, optional)",recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically."},
+ es:{recipeBeverageVolume:"Volumen final de bebida por porción (ml, opcional)",recipeBeverageHelp:"Introduce el volumen final solo cuando esta combinación sea una bebida. Los volúmenes de los ingredientes no se suman automáticamente."},
+ fr:{recipeBeverageVolume:"Volume final de boisson par portion (ml, facultatif)",recipeBeverageHelp:"Indiquez le volume final uniquement si cette combinaison est une boisson. Les volumes des ingrédients ne sont pas additionnés automatiquement."}
+};
+for(const [locale,extra] of Object.entries(combinationBeverageMessages))Object.assign(messages[locale],extra);
