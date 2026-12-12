@@ -135,7 +135,7 @@ export function validateRecipe(recipe) {
   if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) throw new Error("A recipe needs at least one ingredient.");
   for (const ingredient of recipe.ingredients) {
     if(ingredient?.componentType==="direct-beverage"){
-      if(!["water","tea","coffee","other"].includes(ingredient.beverageKind)||!Number.isFinite(ingredient.amount)||ingredient.amount<=0||ingredient.unit!=="ml")throw new Error("Direct beverage ingredients need a valid type and positive millilitre quantity.");
+      if(!["water","tea","coffee"].includes(ingredient.beverageKind)||!Number.isFinite(ingredient.amount)||ingredient.amount<=0||ingredient.unit!=="ml")throw new Error("Direct beverage ingredients need a valid type and positive millilitre quantity.");
     }else if(!ingredient?.foodId||!Number.isFinite(ingredient.amount)||ingredient.amount<=0)throw new Error("Recipe ingredients need a food and a positive amount.");
   }
   if(recipe.ingredients.some(ingredient=>ingredient.componentType==="direct-beverage")&&recipe.beverageVolumeMlPerServing==null)throw new Error("Enter the finished beverage volume per serving for a Combination containing a plain beverage.");
