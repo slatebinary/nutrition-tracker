@@ -85,3 +85,5 @@ test("package validation rejects inconsistent gross, net and drained weights",()
 
 
 test("fluid records validate volume, date, time and beverage type",()=>{const base={id:"f1",date:"2026-12-12",time:"09:30",kind:"tea",amountMl:250,note:""};assert.deepEqual(validateFluidRecord(base),base);assert.throws(()=>validateFluidRecord({...base,amountMl:0}));assert.throws(()=>validateFluidRecord({...base,kind:"unknown"}));assert.throws(()=>validateFluidRecord({...base,amountMl:10001}));});
+
+test("fluid validation rejects impossible calendar dates and clock times",()=>{const base={id:"f1",date:"2026-12-12",time:"09:30",kind:"tea",amountMl:250};assert.doesNotThrow(()=>validateFluidRecord(base));assert.throws(()=>validateFluidRecord({...base,date:"2026-02-30"}));assert.throws(()=>validateFluidRecord({...base,time:"24:00"}));assert.throws(()=>validateFluidRecord({...base,time:"09:60"}));});
