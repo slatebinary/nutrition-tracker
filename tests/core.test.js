@@ -219,10 +219,10 @@ test("diary and Combination UI expose preparation profile selectors",async()=>{
  const fs=await import("node:fs/promises");
  const html=await fs.readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await fs.readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);assert.match(html,/id="preparation-yield-enabled"/);assert.match(html,/id="entry-quantity-basis"/);
+ assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);assert.match(html,/id="preparation-yield-enabled"/);assert.match(html,/id="entry-quantity-basis"/);assert.match(html,/id="food-is-beverage"/);assert.match(html,/id="recipe-beverage-volume"/);
  assert.match(html,/id="entry-preparation"/);
  assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId/);
- assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);
+ assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);assert.match(app,/beverage_info_json/);assert.match(app,/beverage_snapshot_json/);
 });
 
 
