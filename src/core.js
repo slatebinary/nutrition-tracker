@@ -130,7 +130,7 @@ export function openDatabase() {
         const entryCursor=tx.objectStore("entries").openCursor();
         entryCursor.onsuccess=()=>{const cur=entryCursor.result;if(!cur)return;const e=cur.value;e.unit??="g";e.customUnit??="";e.baseQuantity??=100;if(!e.sourceSnapshot){const factor=(Number(e.amount)>0?Number(e.amount):100)/100;e.sourceSnapshot={baseQuantity:100,protein:e.nutrients?.protein==null?null:e.nutrients.protein/factor,fat:e.nutrients?.fat==null?null:e.nutrients.fat/factor,carbs:e.nutrients?.carbs==null?null:e.nutrients.carbs/factor,fiber:e.nutrients?.fiber==null?null:e.nutrients.fiber/factor,energy:e.nutrients?.energy==null?null:e.nutrients.energy/factor};e.nutrients.fiber??=null;}cur.update(e);cur.continue();};
       }
-      if(event.oldVersion>=2&&event.oldVersion<4){
+      if(event.oldVersion<4){
         const normalize=(name,fn)=>{const cursor=tx.objectStore(name).openCursor();cursor.onsuccess=()=>{const cur=cursor.result;if(!cur)return;const value=cur.value;fn(value);cur.update(value);cur.continue();};};
         normalize("foods",food=>{food.fiber??=null;});
         normalize("entries",entry=>{entry.nutrients??={};entry.nutrients.fiber??=null;if(entry.sourceSnapshot)entry.sourceSnapshot.fiber??=null;});
