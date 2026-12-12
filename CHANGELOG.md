@@ -1,3 +1,13 @@
+## Unreleased — v0.10.0 in development
+
+- Add optional preparation profiles to Food definitions, with independent nutrient compositions and EU/US carbohydrate conventions.
+- Add preparation selection to Diary entries and individual Combination ingredients; preserve the selected profile and calculation snapshot in historical records.
+- Capture each ingredient's preparation and nutrient snapshot when logging a Combination serving.
+- Protect preparation profiles referenced by Diary records or saved Combinations from deletion.
+- Preserve v0.9.0 Food records and package conversions through an implicit legacy preparation profile; no IndexedDB schema migration is required for this increment.
+- Add domain validation and tests for profile-specific nutrient scaling, named portion conversions, explicit gross-to-edible yield estimates and historical snapshots.
+- Named portion and yield configuration interfaces, unified consumption events, fluid migration and beverage/alcohol properties remain in development. This is not a released version.
+
 ## v0.9.0 — nutrition foundation
 
 - Add fibre as an optional nutrient through food definitions, combination calculations, diary totals, analytics and CSV diary export. Unknown remains distinct from zero.
