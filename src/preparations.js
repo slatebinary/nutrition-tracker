@@ -146,6 +146,8 @@ export function validatePreparationProfiles(food) {
     if(profile.isDefault)defaults++;
   }
   if(defaults!==1)throw new Error("Exactly one preparation profile must be the default.");
+  const defaultProfile=profiles.find(profile=>profile.isDefault);
+  if(defaultProfile.isLegacy&&(defaultProfile.reference.quantity!==food.baseQuantity||defaultProfile.reference.unit!==food.unit))throw new Error("The legacy default preparation must match the Food reference quantity and unit.");
   return profiles;
 }
 
