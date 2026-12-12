@@ -106,8 +106,14 @@ export function preparationQuantityInBasis(profile,amount,unit=profile.reference
 export function scalePreparationNutrients(food,amount,unit=food.unit,profileId=null,options={}) {
   const profile=getPreparationProfile(food,profileId);
   if(profile.isLegacy){
-    const canonical=foodQuantityInBasis(food,amount,unit);
-    return {nutrients:scaleNutrients(food,canonical),quantity:canonical,unit:food.unit,estimated:false,profile};
+    let converted;
+    try{converted=preparationQuantityInBasis(profile,amount,unit,options);}
+    catch(error){
+      if(options.quantityBasis==="gross")throw error;
+      const canonical=foodQuantityInBasis(food,amount,unit);
+      converted={quantity:canonical,unit:food.unit,estimated:false,conversion:null};
+    }
+    return {nutrients:scaleNutrients(food,converted.quantity),quantity:converted.quantity,unit:converted.unit,estimated:converted.estimated,conversion:converted.conversion,profile};
   }
   let converted;
   try{converted=preparationQuantityInBasis(profile,amount,unit,options);}
