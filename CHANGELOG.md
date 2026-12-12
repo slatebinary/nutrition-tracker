@@ -1,3 +1,12 @@
+## v0.9.0 — nutrition foundation (development)
+
+- Add fibre as an optional nutrient through food definitions, combination calculations, diary totals, analytics and CSV diary export. Unknown remains distinct from zero.
+- Add separate fluid records for water, tea, coffee, milk and other beverages, with timestamp, volume, note, daily total and plain-water total.
+- Add an optional user-defined daily fluid target, unset by default.
+- Upgrade IndexedDB schema from v3 to v4 additively, adding fluid and settings stores; retain support for v2/v3 JSON backup restore.
+- Add fluid CSV export and localized controls for English (US/UK), Spanish and French.
+- Refresh offline shell cache to v54.
+
 ## v0.8.23 — recover missed daily JSON backup reminders
 
 - On startup and foreground return, check the most recent scheduled daily reminder occurrence, including the previous local calendar day when the app was closed at reminder time.
