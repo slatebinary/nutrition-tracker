@@ -229,6 +229,7 @@ function addRecipeIngredientRow(ingredient={}){
  const syncPreparation=()=>{const food=foods.find(f=>f.id===select.value);populateRecipePreparationOptions(preparation,food,ingredient.preparationId??null,unit);};
  const syncUnits=()=>{const food=foods.find(f=>f.id===select.value);if(food)populateQuantityUnits(unit,food,ingredient.unit);else unit.replaceChildren();syncPreparation();};
  select.addEventListener("change",()=>{syncUnits();setDefaultAmount();});
+ preparation.addEventListener("change",()=>{const food=foods.find(item=>item.id===select.value);if(food)populatePreparationQuantityUnits(unit,food,preparation.value,unit.value);setDefaultAmount();});
  unit.addEventListener("change",setDefaultAmount);
  syncUnits();syncPreparation();if(ingredient.amount==null)setDefaultAmount();
  const remove=actionButton(t("remove"),()=>{if(confirmDelete())row.remove();});remove.setAttribute("aria-label",t("removeIngredient"));
