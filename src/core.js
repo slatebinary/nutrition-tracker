@@ -170,7 +170,7 @@ export async function checksum(text) {
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 export async function makeBackup(db) {
-  const payload={format:"nutrition-tracker-backup",schemaVersion:DB_VERSION,exportedAt:new Date().toISOString(),data:await readAll(db)};
+  const payload={format:"nutrition-tracker-backup",formatVersion:1,schemaVersion:DB_VERSION,exportedAt:new Date().toISOString(),data:await readAll(db)};
   return JSON.stringify({payload,sha256:await checksum(JSON.stringify(payload))},null,2);
 }
 export async function restoreBackup(db,raw) {
@@ -178,7 +178,7 @@ export async function restoreBackup(db,raw) {
   if(!wrapper?.payload||typeof wrapper.sha256!=="string")throw new Error("Invalid backup structure.");
   if(await checksum(JSON.stringify(wrapper.payload))!==wrapper.sha256)throw new Error("Backup checksum mismatch.");
   const p=wrapper.payload;
-  if(p.format!=="nutrition-tracker-backup"||![2,3,DB_VERSION].includes(p.schemaVersion))throw new Error("This backup version is not supported.");
+  if(p.format!=="nutrition-tracker-backup"||(p.formatVersion!=null&&p.formatVersion!==1)||![2,3,DB_VERSION].includes(p.schemaVersion))throw new Error("This backup version is not supported.");
   if(p.schemaVersion===2&&!Array.isArray(p.data?.recipes))p.data.recipes=[];
   if(p.schemaVersion<4){p.data.fluids=[];p.data.settings=[];}
   for(const name of STORES)if(!Array.isArray(p.data?.[name]))throw new Error("Backup is missing "+name+".");
@@ -186,8 +186,9 @@ export async function restoreBackup(db,raw) {
   for(const f of p.data.foods){f.fiber??=null;validateFood(f);}
   const foodIds=new Set(p.data.foods.map(f=>f.id));
   for(const recipe of p.data.recipes){validateRecipe(recipe);for(const ingredient of recipe.ingredients)if(!foodIds.has(ingredient.foodId))throw new Error("Recipe refers to a missing food.");}
-  for(const e of p.data.entries){e.nutrients??={};e.nutrients.fiber??=null;if(e.sourceSnapshot)e.sourceSnapshot.fiber??=null;validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
+  for(const e of p.data.entries){e.nutrients??={};e.nutrients.fiber??=null;if(e.sourceSnapshot){e.sourceSnapshot.fiber??=null;e.sourceSnapshot.carbConvention??="eu";}validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
   for(const fluid of p.data.fluids)validateFluidRecord(fluid);
+  for(const setting of p.data.settings)if(setting.id==="hydration"&&setting.dailyTargetMl!=null&&(!Number.isFinite(setting.dailyTargetMl)||setting.dailyTargetMl<100||setting.dailyTargetMl>10000))throw new Error("Invalid fluid target in backup.");
   for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0||!w.timestamp)throw new Error("Invalid weight record in backup.");
   for(const x of p.data.inventory)if(!Number.isFinite(x.delta)||!x.foodId||!foodIds.has(x.foodId))throw new Error("Invalid inventory record in backup.");
   await new Promise((resolve,reject)=>{
