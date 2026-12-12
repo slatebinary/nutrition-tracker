@@ -52,7 +52,8 @@ export function foodQuantityUnits(food) {
 }
 export function scaleNutrients(food, amount) {
   const factor = amount / (food.baseQuantity || 100);
-  return Object.fromEntries(["protein","fat","carbs","fiber","energy"].map(k=>[k,food[k]==null?null:food[k]*factor]));
+  const availableCarbs=food.carbs==null?null:(food.carbConvention==="us"?(food.fiber==null||food.fiber>food.carbs?null:food.carbs-food.fiber):food.carbs);
+  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:food.energy==null?null:food.energy*factor};
 }
 export function sumKnown(items,key) {
   const known=items.map(x=>x[key]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));
@@ -72,6 +73,9 @@ export function localDateTimeSnapshot(value) {
   return {timestamp:instant.toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",utcOffsetMinutes:-instant.getTimezoneOffset()};
 }
 export function validateFood(food) {
+  food.carbConvention??="eu";
+  if(!["eu","us"].includes(food.carbConvention))throw new Error("Select a valid carbohydrate label convention.");
+  if(food.carbConvention==="us"&&food.carbs!=null&&food.fiber!=null&&food.fiber>food.carbs)throw new Error("Fibre cannot exceed total carbohydrate on a US label.");
   if (!food.name?.trim()) throw new Error("Food name is required.");
   if (!["g","ml","piece","serving","custom"].includes(food.unit)) throw new Error("Invalid food unit.");
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
@@ -134,8 +138,8 @@ export function openDatabase() {
       }
       if(event.oldVersion<4){
         const normalize=(name,fn)=>{const cursor=tx.objectStore(name).openCursor();cursor.onsuccess=()=>{const cur=cursor.result;if(!cur)return;const value=cur.value;fn(value);cur.update(value);cur.continue();};};
-        normalize("foods",food=>{food.fiber??=null;});
-        normalize("entries",entry=>{entry.nutrients??={};entry.nutrients.fiber??=null;if(entry.sourceSnapshot)entry.sourceSnapshot.fiber??=null;});
+        normalize("foods",food=>{food.fiber??=null;food.carbConvention??="eu";});
+        normalize("entries",entry=>{entry.nutrients??={};entry.nutrients.fiber??=null;if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}});
       }
     };
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
