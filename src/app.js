@@ -435,7 +435,39 @@ $("recipe-form").addEventListener("submit",async e=>{
  }catch(error){alert(error.message);}
 });
 startupStage="startup: diary and inventory listeners";
-$("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{const food=resolveDiaryFood($("entry-food").value);if(!food)throw new Error(t("selectFood"));const amount=decimalNumber($("entry-amount").value),enteredUnit=$("entry-unit").value,dt=$("entry-time").value;if(!Number.isFinite(amount)||amount<=0||!dt)throw new Error(t("invalidEntry"));const zone=localDateTimeMetadata(dt),date=dt.slice(0,10),time=dt.slice(11,16),sameFood=editingEntry&&editingEntry.foodId===food.id,source=sameFood?{...(editingEntry.sourceSnapshot??{}),packageInfo:editingEntry.sourceSnapshot?.packageInfo??food.packageInfo}:{protein:food.protein,fat:food.fat,carbs:food.carbs,fiber:food.fiber??null,carbConvention:food.carbConvention??"eu",energy:food.energy,baseQuantity:food.baseQuantity,packageInfo:food.packageInfo};const canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);const nutrients=scaleNutrients(source,canonicalAmount);const entry=validateEntry({id:editingEntry?.id??uid(),foodId:food.id,foodName:food.name,amount,unit:enteredUnit,canonicalAmount,customUnit:food.customUnit,baseQuantity:source.baseQuantity,sourceSnapshot:source,date,time,...zone,meal:$("entry-meal").value,note:$("entry-note").value.trim(),nutrients,createdAt:editingEntry?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});const hadDeduction=editingEntry&&inventory.filter(x=>x.entryId===editingEntry.id).reduce((sum,x)=>sum+x.delta,0)<-1e-9;if(editingEntry)await reverseConsumption(editingEntry.id);await storeRequest(db,"entries","readwrite","put",entry);if(food.sourceType!=="recipe"){recentFoods=[food.id,...recentFoods.filter(id=>id!==food.id)].slice(0,12);localStorage.setItem("nutrition-recent-foods",JSON.stringify(recentFoods));}if(food.sourceType!=="recipe"&&((!editingEntry&&$("deduct-inventory").checked)||hadDeduction))await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId:food.id,foodName:food.name,unit:food.unit,customUnit:food.customUnit,entryId:entry.id,delta:-canonicalAmount,enteredAmount:amount,enteredUnit,kind:"consumption",date,time,note:"Diary-linked consumption",createdAt:new Date().toISOString()});resetEntry();await refresh();status(t("saved"));}catch(err){alert(err.message);}});
+$("entry-form").addEventListener("submit",async e=>{e.preventDefault();try{
+ const food=resolveDiaryFood($("entry-food").value);if(!food)throw new Error(t("selectFood"));
+ const amount=decimalNumber($("entry-amount").value),enteredUnit=$("entry-unit").value,dt=$("entry-time").value,profileId=$("entry-preparation").value||null;
+ if(!Number.isFinite(amount)||amount<=0||!dt)throw new Error(t("invalidEntry"));
+ const zone=localDateTimeMetadata(dt),date=dt.slice(0,10),time=dt.slice(11,16),sameFood=editingEntry&&editingEntry.foodId===food.id,prior=editingEntry?.sourceSnapshot??{},priorPreparation=prior.preparationSnapshot;
+ let canonicalAmount,nutrients,sourceSnapshot;
+ const samePreparation=sameFood&&(!priorPreparation||priorPreparation.profileId===profileId);
+ if(samePreparation&&priorPreparation){
+  if(priorPreparation.isLegacy){
+   const source={...food,...prior,packageInfo:prior.packageInfo??food.packageInfo};
+   canonicalAmount=foodQuantityInBasis(source,amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);
+  }else{
+   const historicProfile={id:priorPreparation.profileId,name:priorPreparation.profileName,isDefault:true,isLegacy:false,reference:priorPreparation.reference,nutrients:priorPreparation.profileNutrients,portions:priorPreparation.portions??[],yieldConversion:priorPreparation.yieldConversion??null};
+   const scaled=scalePreparationNutrients({...food,preparations:[historicProfile]},amount,enteredUnit,historicProfile.id);
+   canonicalAmount=scaled.quantity;nutrients=scaled.nutrients;
+  }
+  const scaledSnapshot={...priorPreparation,enteredQuantity:amount,enteredUnit,quantityBasis:"edible",resolvedQuantity:canonicalAmount,resolvedUnit:food.unit,estimated:false,nutrients};
+  sourceSnapshot={...prior,preparationSnapshot:scaledSnapshot};
+ }else if(sameFood&&!priorPreparation){
+  const source={...(prior??{}),packageInfo:prior.packageInfo??food.packageInfo};
+  canonicalAmount=foodQuantityInBasis({...food,...source},amount,enteredUnit);nutrients=scaleNutrients(source,canonicalAmount);sourceSnapshot=source;
+ }else{
+  const consumption=snapshotPreparationConsumption(food,amount,enteredUnit,profileId);
+  canonicalAmount=consumption.resolvedQuantity;nutrients=consumption.nutrients;
+  sourceSnapshot={baseQuantity:consumption.reference.quantity,protein:consumption.profileNutrients.protein,fat:consumption.profileNutrients.fat,carbs:consumption.profileNutrients.carbs,fiber:consumption.profileNutrients.fiber,carbConvention:consumption.profileNutrients.carbConvention,energy:consumption.profileNutrients.energy,packageInfo:food.packageInfo??null,preparationSnapshot:consumption};
+ }
+ const entry=validateEntry({id:editingEntry?.id??uid(),foodId:food.id,foodName:food.name,amount,unit:enteredUnit,canonicalAmount,customUnit:food.customUnit,baseQuantity:sourceSnapshot.baseQuantity??food.baseQuantity,sourceSnapshot,date,time,...zone,meal:$("entry-meal").value,note:$("entry-note").value.trim(),nutrients,createdAt:editingEntry?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
+ const hadDeduction=editingEntry&&inventory.filter(x=>x.entryId===editingEntry.id).reduce((sum,x)=>sum+x.delta,0)<-1e-9;
+ if(editingEntry)await reverseConsumption(editingEntry.id);await storeRequest(db,"entries","readwrite","put",entry);
+ if(food.sourceType!=="recipe"){recentFoods=[food.id,...recentFoods.filter(id=>id!==food.id)].slice(0,12);localStorage.setItem("nutrition-recent-foods",JSON.stringify(recentFoods));}
+ if(food.sourceType!=="recipe"&&((!editingEntry&&$("deduct-inventory").checked)||hadDeduction))await storeRequest(db,"inventory","readwrite","put",{id:uid(),foodId:food.id,foodName:food.name,unit:food.unit,customUnit:food.customUnit,entryId:entry.id,delta:-canonicalAmount,enteredAmount:amount,enteredUnit,kind:"consumption",date,time,note:"Diary-linked consumption",createdAt:new Date().toISOString()});
+ resetEntry();await refresh();status(t("saved"));
+ }catch(err){alert(err.message);}});
 $("entry-amount").addEventListener("input",()=>constrainDecimalInput($("entry-amount")));
 $("entry-cancel").addEventListener("click",resetEntry);
 $("inventory-time").value=localDateTime();
