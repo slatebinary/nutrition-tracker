@@ -5,7 +5,7 @@ import {calculateRecipeNutrients,calculateRecipeBeverage} from "./recipes.js";
 import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions} from "./consumption.js";
 import {getPreparationProfiles,validatePreparationProfiles,scalePreparationNutrients,snapshotPreparationConsumption} from "./preparations.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.9.0",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.10.0",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let triggerUpdateCheck=()=>{},waitingUpdateVersion="";
 let foodPreparationDrafts=[],activeFoodPreparationId=null;
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],fluids=[],hydrationTargetMl=null,editingFluid=null,editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",legacyFavouriteFoodIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]"));}catch{return new Set();}})(),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","fiber","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,fiber:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
@@ -610,7 +610,7 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v54"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  const cache=await caches.open("nutrition-tracker-shell-v55"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
   if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
