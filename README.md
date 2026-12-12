@@ -2,7 +2,7 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-**Current release:** v0.10.3. This patch simplifies beverage entry and makes the selected Diary date authoritative for new beverage records.
+**Current release:** v0.10.4. This patch improves selected-state contrast and adds a visible countdown to beverage Undo.
 
 ## Main features
 
@@ -76,6 +76,6 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Release status
 
-**Current release:** v0.10.1. See CHANGELOG.md for the release history and feature changes.
+**Current release:** v0.10.4. See CHANGELOG.md for the release history and feature changes.
 
 See CHANGELOG.md for the development history.
