@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,validateFluidRecord,inventoryBalance,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
+import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,validateFluidRecord,normalizeFoodRecord,normalizeEntryRecord,inventoryBalance,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
 import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
@@ -95,3 +95,5 @@ test("energy estimate normalizes US total carbohydrate and accounts approximatel
 
 test("combination calculations normalize US carbohydrate labels before summing ingredients",()=>{const foods=[{id:"eu",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:20,fiber:5,energy:150,carbConvention:"eu"},{id:"us",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:30,fiber:10,energy:180,carbConvention:"us"}];const recipe={servings:1,ingredients:[{foodId:"eu",amount:100},{foodId:"us",amount:100}]};assert.equal(calculateRecipeNutrients(recipe,foods).carbs,40);assert.equal(calculateRecipeNutrients(recipe,foods).fiber,15);});
 test("combination available carbohydrates remain unknown if US fibre is unknown",()=>{const foods=[{id:"us",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:30,fiber:null,energy:180,carbConvention:"us"}];const recipe={servings:1,ingredients:[{foodId:"us",amount:100}]};assert.equal(calculateRecipeNutrients(recipe,foods).carbs,null);});
+
+test("legacy food and diary records normalize missing fibre and convention to explicit unknown/EU defaults",()=>{const food={id:"f",name:"Food",unit:"g",baseQuantity:100};assert.deepEqual(normalizeFoodRecord(food),{id:"f",name:"Food",unit:"g",baseQuantity:100,fiber:null,carbConvention:"eu"});const entry={id:"e",nutrients:{protein:1},sourceSnapshot:{baseQuantity:100,carbs:5}};normalizeEntryRecord(entry);assert.equal(entry.nutrients.fiber,null);assert.equal(entry.sourceSnapshot.fiber,null);assert.equal(entry.sourceSnapshot.carbConvention,"eu");});
