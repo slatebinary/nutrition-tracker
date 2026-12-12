@@ -1,5 +1,5 @@
-const APP_VERSION="v0.10.4";
-const CACHE="nutrition-tracker-shell-v59";
+const APP_VERSION="v0.10.5";
+const CACHE="nutrition-tracker-shell-v60";
 const ASSETS=["./","./index.html","./styles.css","./manifest.webmanifest","./src/app.js","./src/core.js","./src/i18n.js","./src/analytics.js","./src/recipes.js","./src/backup-reminders.js","./icons/icon.svg"];
 self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();if(event.data?.type==="GET_VERSION")event.ports?.[0]?.postMessage({version:APP_VERSION});});
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(async()=>{if(self.registration.active){const cache=await caches.open(CACHE);await cache.put("./__nutrition_tracker_update__",new Response(APP_VERSION));}else await self.skipWaiting();})));
