@@ -93,7 +93,9 @@ export function validateFood(food) {
   return food;
 }
 export function validateFluidRecord(record) {
-  if(!record||typeof record.id!=="string"||!record.id||!/^\d{4}-\d{2}-\d{2}$/.test(record.date)||!/^\d{2}:\d{2}$/.test(record.time)||new Date(record.date+"T00:00:00Z").toISOString().slice(0,10)!==record.date||Number(record.time.slice(0,2))>23||Number(record.time.slice(3,5))>59) throw new Error("Invalid fluid record date or time.");
+  if(!record||typeof record.id!=="string"||!record.id||typeof record.date!=="string"||typeof record.time!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(record.date)||!/^\d{2}:\d{2}$/.test(record.time)) throw new Error("Invalid fluid record date or time.");
+  const [year,month,day]=record.date.split("-").map(Number),[hour,minute]=record.time.split(":").map(Number),calendarDate=new Date(Date.UTC(year,month-1,day));
+  if(calendarDate.getUTCFullYear()!==year||calendarDate.getUTCMonth()!==month-1||calendarDate.getUTCDate()!==day||hour>23||minute>59) throw new Error("Invalid fluid record date or time.");
   if(!["water","tea","coffee","milk","other"].includes(record.kind)) throw new Error("Invalid beverage category.");
   if(!Number.isFinite(record.amountMl)||record.amountMl<=0||record.amountMl>10000) throw new Error("Fluid volume must be greater than zero and no more than 10,000 ml.");
   if(record.note!=null&&typeof record.note!=="string") throw new Error("Invalid fluid note.");
