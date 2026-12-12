@@ -782,3 +782,16 @@ test("all supported locales define fibre and carbohydrate convention guidance",(
 test("v0.9.0 food form exposes fibre and an explicit per-food carbohydrate convention",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(html,/id="food-fiber"/);assert.match(html,/id="food-carb-convention"/);assert.match(app,/carbConvention:\$\("food-carb-convention"\)\.value/);assert.match(app,/sourceSnapshot:source/);});
 test("v0.9.0 diary fluid records, target, and all independent CSV exports are wired",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const id of ["fluid-form","fluid-kind","fluid-amount","fluid-time","hydration-target","export-fluid-csv","export-foods-csv","export-combinations-csv"])assert.ok(html.includes(`id="${id}"`),id);assert.match(app,/function renderFluids\(\)/);assert.match(app,/nutrition-combinations\.csv/);assert.match(app,/nutrition-fluids\.csv/);});
 test("diary totals mark a nutrient incomplete if any entry is unknown",async()=>{const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(app,/values\.every\(v=>v!==null&&v!==undefined&&Number\.isFinite\(v\)\)/);});
+
+
+test("v0.10.0 release metadata and offline shell cache are consistent",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+ assert.equal(pkg.version,"0.10.0");
+ assert.match(app,/APP_VERSION="v0\.10\.0"/);
+ assert.match(html,/id="app-version-header">v0\.10\.0/);
+ assert.match(sw,/APP_VERSION="v0\.10\.0"/);
+ assert.match(sw,/nutrition-tracker-shell-v55/);
+});
