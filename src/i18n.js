@@ -263,3 +263,12 @@ const yieldEstimateMessages={
  fr:{preparationYieldEnabled:"Autoriser l’estimation du poids brut en poids comestible",preparationYieldFactor:"Fraction comestible (0–1)",preparationYieldMethod:"Méthode ou source de l’estimation",preparationYieldHelp:"Utilisez uniquement une estimation mesurée ou documentée. Le poids brut ne sera jamais converti automatiquement.",preparationYieldRequiresGrams:"Les estimations du poids brut en poids comestible nécessitent actuellement un profil en grammes.",entryQuantityBasis:"Base du poids",edibleWeight:"Poids comestible",grossWeightEstimate:"Poids brut (estimation)",estimated:"estimé"}
 };
 for(const [locale,extra] of Object.entries(yieldEstimateMessages))Object.assign(messages[locale],extra);
+
+
+const grossWeightUnitMessages={
+ "en-US":{grossWeightEstimateRequiresGrams:"Gross-weight estimates can only be entered in grams."},
+ "en-GB":{grossWeightEstimateRequiresGrams:"Gross-weight estimates can only be entered in grams."},
+ es:{grossWeightEstimateRequiresGrams:"Las estimaciones de peso bruto solo se pueden introducir en gramos."},
+ fr:{grossWeightEstimateRequiresGrams:"Les estimations de poids brut doivent être saisies en grammes."}
+};
+for(const [locale,extra] of Object.entries(grossWeightUnitMessages))Object.assign(messages[locale],extra);
