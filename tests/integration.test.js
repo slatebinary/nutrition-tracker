@@ -795,4 +795,15 @@ test("v0.10.1 release metadata and offline shell cache are consistent",async()=>
  assert.match(sw,/APP_VERSION="v0\.10\.0"/);
  assert.match(sw,/nutrition-tracker-shell-v56/);
 });
-\n\ntest("v0.10.1 Diary shows four primary nutrient tiles, compact beverage totals and button-based entry",async()=>{\n const html=await readFile(new URL("../index.html",import.meta.url),"utf8");\n const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");\n assert.match(html,/id="fluid-summary" class="totals beverage-totals"/);\n assert.match(html,/id="fluid-choice-water"/);assert.match(html,/id="fluid-choice-tea"/);assert.match(html,/id="fluid-choice-coffee"/);\n assert.match(html,/id="fluid-step-volume"/);assert.match(html,/id="fluid-step-confirm"/);assert.match(html,/id="fluid-time" type="datetime-local"/);\n assert.doesNotMatch(html,/data-fluid-kind="milk"/);assert.doesNotMatch(html,/data-fluid-kind="other"/);\n assert.match(app,/function setFluidWizardStep/);assert.match(app,/async function saveFluidEntry/);assert.match(app,/fluid-undo-button/);\n assert.match(app,/\["protein","proteinShort"\].*\["energy","energyShort"\]/s);\n});\n
+
+
+test("v0.10.1 Diary shows four primary nutrient tiles, compact beverage totals and button-based entry",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="fluid-summary" class="totals beverage-totals"/);
+ assert.match(html,/id="fluid-choice-water"/);assert.match(html,/id="fluid-choice-tea"/);assert.match(html,/id="fluid-choice-coffee"/);
+ assert.match(html,/id="fluid-step-volume"/);assert.match(html,/id="fluid-step-confirm"/);assert.match(html,/id="fluid-time" type="datetime-local"/);
+ assert.doesNotMatch(html,/data-fluid-kind="milk"/);assert.doesNotMatch(html,/data-fluid-kind="other"/);
+ assert.match(app,/function setFluidWizardStep/);assert.match(app,/async function saveFluidEntry/);assert.match(app,/fluid-undo-button/);
+ assert.match(app,/\["protein","proteinShort"\].*\["energy","energyShort"\]/s);
+});
