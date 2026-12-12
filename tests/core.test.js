@@ -248,3 +248,13 @@ test("gross-to-edible yield estimates are supported on the legacy default profil
  const result=scalePreparationNutrients(food,180,"g","legacy-default",{quantityBasis:"gross"});
  assert.equal(result.estimated,true);assert.ok(Math.abs(result.quantity-158.4)<1e-10);
 });
+
+
+test("preparation profiles and historical profile snapshots survive JSON backup restore",async()=>{
+ const food={id:"apple",name:"Apple",unit:"g",baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparations:structuredClone(appleFood.preparations)};
+ const profileSnapshot=snapshotPreparationConsumption(food,180,"g","whole",{quantityBasis:"edible"});
+ const entry={id:"entry-apple",foodId:"apple",foodName:"Apple",amount:180,unit:"g",canonicalAmount:180,baseQuantity:100,sourceSnapshot:{baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparationSnapshot:profileSnapshot},date:"2026-12-12",time:"13:00",nutrients:profileSnapshot.nutrients};
+ const source=fakeDatabase({foods:[food],entries:[entry]}),backup=await makeBackup(source.db),target=fakeDatabase();
+ await restoreBackup(target.db,backup);
+ assert.deepEqual(target.state.foods,[food]);assert.deepEqual(target.state.entries,[entry]);
+});
