@@ -807,3 +807,14 @@ test("v0.10.1 Diary shows four primary nutrient tiles, compact beverage totals a
  assert.match(app,/function setFluidWizardStep/);assert.match(app,/async function saveFluidEntry/);assert.match(app,/fluid-undo-button/);
  assert.match(app,/\["protein","proteinShort"\].*\["energy","energyShort"\]/s);
 });
+
+
+test("v0.10.2 beverage summary uses one row and hides unavailable volume metrics",async()=>{
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(css,/\.beverage-totals\{display:flex;flex-wrap:nowrap/);
+ assert.match(css,/\.beverage-totals \.metric\{flex:1 1 0/);
+ assert.match(app,/if\(stats\.beverageCount>0\)/);
+ assert.match(app,/if\(value===null\|\|value===undefined\|\|!Number\.isFinite\(value\)\)continue/);
+ assert.match(app,/summary\.hidden=summary\.querySelector\("\.metric"\)===null&&!hydrationTargetMl/);
+});
