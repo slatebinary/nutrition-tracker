@@ -93,7 +93,7 @@ export function validateFood(food) {
   return food;
 }
 export function validateFluidRecord(record) {
-  if(!record||typeof record.id!=="string"||!record.id||!/^\\d{4}-\\d{2}-\\d{2}$/.test(record.date)||!/^\\d{2}:\\d{2}$/.test(record.time)) throw new Error("Invalid fluid record date or time.");
+  if(!record||typeof record.id!=="string"||!record.id||!/^\d{4}-\\d{2}-\\d{2}$/.test(record.date)||!/^\d{2}:\\d{2}$/.test(record.time)) throw new Error("Invalid fluid record date or time.");
   if(!["water","tea","coffee","milk","other"].includes(record.kind)) throw new Error("Invalid beverage category.");
   if(!Number.isFinite(record.amountMl)||record.amountMl<=0||record.amountMl>10000) throw new Error("Fluid volume must be greater than zero and no more than 10,000 ml.");
   if(record.note!=null&&typeof record.note!=="string") throw new Error("Invalid fluid note.");
