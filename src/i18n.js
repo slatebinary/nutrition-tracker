@@ -308,3 +308,12 @@ const directBeverageComponentMessages={
  fr:{addPlainBeverageComponent:"Ajouter un composant de boisson nature",plainBeverage:"Boisson nature",amountMl:"Quantité (ml)",removeBeverageComponent:"Supprimer le composant de boisson",recipeBeverageHelp:"Indiquez le volume final uniquement si cette combinaison est une boisson. Les volumes des ingrédients ne sont pas additionnés automatiquement. Un composant de boisson nature nécessite un volume final."}
 };
 for(const [locale,extra] of Object.entries(directBeverageComponentMessages))Object.assign(messages[locale],extra);
+
+
+const beverageCombinationGuidance={
+ "en-US":{fluidHelp:"Water, plain tea and coffee can be recorded directly here. If you add milk, honey, sugar or other ingredients and want their nutrients counted, use a Combination with a plain beverage component and the ingredients; do not log the same drink twice. Record milk, beer, wine and spirits as Foods with beverage properties when their nutrition matters."},
+ "en-GB":{fluidHelp:"Water, plain tea and coffee can be recorded directly here. If you add milk, honey, sugar or other ingredients and want their nutrients counted, use a Combination with a plain beverage component and the ingredients; do not log the same drink twice. Record milk, beer, wine and spirits as Foods with beverage properties when their nutrition matters."},
+ es:{fluidHelp:"El agua, el té y el café solos se pueden registrar directamente aquí. Si añades leche, miel, azúcar u otros ingredientes y quieres contar sus nutrientes, utiliza una combinación con un componente de bebida simple y los ingredientes; no registres la misma bebida dos veces. Registra la leche, la cerveza, el vino y los licores como alimentos con propiedades de bebida cuando importe su nutrición."},
+ fr:{fluidHelp:"L’eau, le thé et le café nature peuvent être enregistrés directement ici. Si vous ajoutez du lait, du miel, du sucre ou d’autres ingrédients et souhaitez compter leurs nutriments, utilisez une combinaison avec un composant de boisson nature et les ingrédients ; n’enregistrez pas deux fois la même boisson. Enregistrez le lait, la bière, le vin et les spiritueux comme aliments avec des propriétés de boisson lorsque leur valeur nutritionnelle compte."}
+};
+for(const [locale,extra] of Object.entries(beverageCombinationGuidance))Object.assign(messages[locale],extra);
