@@ -7,12 +7,7 @@ export function calculateRecipeNutrients(recipe,foods){
   for(const ingredient of recipe.ingredients){
    const food=foods.find(item=>item.id===ingredient.foodId);
    if(!food){sum=null;break;}
-   let scaled;
-   try{
-    scaled=scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;
-   }catch{
-    sum=null;break;
-   }
+   const scaled=scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;
    const value=scaled[key];
    if(value===null||value===undefined||!Number.isFinite(value)){sum=null;break;}
    sum+=value;
