@@ -7,10 +7,11 @@ export function numberOrNull(value) {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
-export function estimateEnergy({ protein, fat, carbs }) {
-  const values = [protein, fat, carbs];
-  if (values.some(v => v === null || v === undefined || !Number.isFinite(v))) return null;
-  return 4 * protein + 9 * fat + 4 * carbs;
+export function estimateEnergy({ protein, fat, carbs, fiber=null, carbConvention="eu" }) {
+  const availableCarbs=carbConvention==="us"?(fiber==null?null:carbs==null?null:carbs-fiber):carbs;
+  const values=[protein,fat,availableCarbs];
+  if(values.some(v=>v===null||v===undefined||!Number.isFinite(v))||(fiber!=null&&(!Number.isFinite(fiber)||fiber<0)))return null;
+  return 4*protein+9*fat+4*availableCarbs+(fiber==null?0:2*fiber);
 }
 export function checkEnergy(food, toleranceKcal = 10) {
   const estimate = estimateEnergy(food);
