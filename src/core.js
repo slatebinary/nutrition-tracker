@@ -1,16 +1,17 @@
 export const DB_NAME = "nutrition-tracker";
-export const DB_VERSION = 3;
-export const STORES = ["foods", "entries", "weights", "inventory", "recipes"];
+export const DB_VERSION = 4;
+export const STORES = ["foods", "entries", "weights", "inventory", "recipes", "fluids", "settings"];
 
 export function numberOrNull(value) {
   if (value === "" || value === null || value === undefined) return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
-export function estimateEnergy({ protein, fat, carbs }) {
-  const values = [protein, fat, carbs];
-  if (values.some(v => v === null || v === undefined || !Number.isFinite(v))) return null;
-  return 4 * protein + 9 * fat + 4 * carbs;
+export function estimateEnergy({ protein, fat, carbs, fiber=null, carbConvention="eu" }) {
+  const availableCarbs=carbConvention==="us"?(fiber==null?null:carbs==null?null:carbs-fiber):carbs;
+  const values=[protein,fat,availableCarbs];
+  if(values.some(v=>v===null||v===undefined||!Number.isFinite(v))||(fiber!=null&&(!Number.isFinite(fiber)||fiber<0)))return null;
+  return 4*protein+9*fat+4*availableCarbs+(fiber==null?0:2*fiber);
 }
 export function checkEnergy(food, toleranceKcal = 10) {
   const estimate = estimateEnergy(food);
@@ -52,7 +53,8 @@ export function foodQuantityUnits(food) {
 }
 export function scaleNutrients(food, amount) {
   const factor = amount / (food.baseQuantity || 100);
-  return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,food[k]==null?null:food[k]*factor]));
+  const availableCarbs=food.carbs==null?null:(food.carbConvention==="us"?(food.fiber==null||food.fiber>food.carbs?null:food.carbs-food.fiber):food.carbs);
+  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:food.energy==null?null:food.energy*factor};
 }
 export function sumKnown(items,key) {
   const known=items.map(x=>x[key]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));
@@ -71,12 +73,26 @@ export function localDateTimeSnapshot(value) {
   if(!Number.isFinite(instant.getTime())||localDateTime(instant)!==value) throw new RangeError("This local time does not exist because the clocks move forward for daylight saving time.");
   return {timestamp:instant.toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",utcOffsetMinutes:-instant.getTimezoneOffset()};
 }
+export function normalizeFoodRecord(food) {
+  food.fiber??=null;
+  food.carbConvention??="eu";
+  return food;
+}
+export function normalizeEntryRecord(entry) {
+  entry.nutrients??={};
+  entry.nutrients.fiber??=null;
+  if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}
+  return entry;
+}
 export function validateFood(food) {
+  food.carbConvention??="eu";
+  if(!["eu","us"].includes(food.carbConvention))throw new Error("Select a valid carbohydrate label convention.");
+  if(food.carbConvention==="us"&&food.carbs!=null&&food.fiber!=null&&food.fiber>food.carbs)throw new Error("Fibre cannot exceed total carbohydrate on a US label.");
   if (!food.name?.trim()) throw new Error("Food name is required.");
   if (!["g","ml","piece","serving","custom"].includes(food.unit)) throw new Error("Invalid food unit.");
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
-  for(const key of ["protein","fat","carbs","energy"]) if(food[key]!==null&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
+  for(const key of ["protein","fat","carbs","fiber","energy"]) if(food[key]!==null&&food[key]!==undefined&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
   if (food.packageInfo) {
     const p = food.packageInfo;
     const hasNutritionalPackageBasis = p.netWeight != null || p.drainedWeight != null || p.portionsPerPackage != null || p.portionWeight != null;
@@ -92,9 +108,18 @@ export function validateFood(food) {
   }
   return food;
 }
+export function validateFluidRecord(record) {
+  if(!record||typeof record.id!=="string"||!record.id||typeof record.date!=="string"||typeof record.time!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(record.date)||!/^\d{2}:\d{2}$/.test(record.time)) throw new Error("Invalid fluid record date or time.");
+  const [year,month,day]=record.date.split("-").map(Number),[hour,minute]=record.time.split(":").map(Number),calendarDate=new Date(Date.UTC(year,month-1,day));
+  if(calendarDate.getUTCFullYear()!==year||calendarDate.getUTCMonth()!==month-1||calendarDate.getUTCDate()!==day||hour>23||minute>59) throw new Error("Invalid fluid record date or time.");
+  if(!["water","tea","coffee","milk","other"].includes(record.kind)) throw new Error("Invalid beverage category.");
+  if(!Number.isFinite(record.amountMl)||record.amountMl<=0||record.amountMl>10000) throw new Error("Fluid volume must be greater than zero and no more than 10,000 ml.");
+  if(record.note!=null&&typeof record.note!=="string") throw new Error("Invalid fluid note.");
+  return record;
+}
 export function validateEntry(entry) {
   if(!entry.foodName||!entry.date||!entry.time||!Number.isFinite(entry.amount)||entry.amount<=0) throw new Error("Check the diary date, time and amount.");
-  if(!entry.nutrients||!["protein","fat","carbs","energy"].every(k=>entry.nutrients[k]===null||Number.isFinite(entry.nutrients[k]))) throw new Error("Invalid nutrient snapshot.");
+  if(!entry.nutrients||!["protein","fat","carbs","fiber","energy"].every(k=>entry.nutrients[k]===null||entry.nutrients[k]===undefined||Number.isFinite(entry.nutrients[k]))) throw new Error("Invalid nutrient snapshot.");
   return entry;
 }
 export function weightToKg(value,unit="kg") { if(!Number.isFinite(value)||value<=0)return null; return unit==="lb"?value/2.2046226218:value; }
@@ -115,13 +140,18 @@ export function openDatabase() {
     req.onupgradeneeded=(event)=>{
       const db=req.result,tx=req.transaction;
       const create=(name,indexes=[])=>{const s=db.objectStoreNames.contains(name)?tx.objectStore(name):db.createObjectStore(name,{keyPath:"id"});for(const [key,path] of indexes)if(!s.indexNames.contains(key))s.createIndex(key,path,{unique:false});};
-      create("foods",[["name","name"]]);create("recipes",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);
+      create("foods",[["name","name"]]);create("recipes",[["name","name"]]);create("entries",[["date","date"],["foodId","foodId"]]);create("weights",[["date","date"]]);create("inventory",[["foodId","foodId"],["date","date"]]);create("fluids",[["date","date"]]);create("settings");
       // Preserve prototype v1 records if the early build was already opened.
       if(event.oldVersion===1){
         const foodCursor=tx.objectStore("foods").openCursor();
         foodCursor.onsuccess=()=>{const cur=foodCursor.result;if(!cur)return;const f=cur.value;f.unit??="g";f.baseQuantity??=100;f.customUnit??="";cur.update(f);cur.continue();};
         const entryCursor=tx.objectStore("entries").openCursor();
-        entryCursor.onsuccess=()=>{const cur=entryCursor.result;if(!cur)return;const e=cur.value;e.unit??="g";e.customUnit??="";e.baseQuantity??=100;if(!e.sourceSnapshot){const factor=(Number(e.amount)>0?Number(e.amount):100)/100;e.sourceSnapshot={baseQuantity:100,protein:e.nutrients?.protein==null?null:e.nutrients.protein/factor,fat:e.nutrients?.fat==null?null:e.nutrients.fat/factor,carbs:e.nutrients?.carbs==null?null:e.nutrients.carbs/factor,energy:e.nutrients?.energy==null?null:e.nutrients.energy/factor};}cur.update(e);cur.continue();};
+        entryCursor.onsuccess=()=>{const cur=entryCursor.result;if(!cur)return;const e=cur.value;e.unit??="g";e.customUnit??="";e.baseQuantity??=100;e.nutrients??={};if(!e.sourceSnapshot){const factor=(Number(e.amount)>0?Number(e.amount):100)/100;e.sourceSnapshot={baseQuantity:100,protein:e.nutrients?.protein==null?null:e.nutrients.protein/factor,fat:e.nutrients?.fat==null?null:e.nutrients.fat/factor,carbs:e.nutrients?.carbs==null?null:e.nutrients.carbs/factor,fiber:e.nutrients?.fiber==null?null:e.nutrients.fiber/factor,energy:e.nutrients?.energy==null?null:e.nutrients.energy/factor};e.nutrients.fiber??=null;}cur.update(e);cur.continue();};
+      }
+      if(event.oldVersion<4){
+        const normalize=(name,fn)=>{const cursor=tx.objectStore(name).openCursor();cursor.onsuccess=()=>{const cur=cursor.result;if(!cur)return;const value=cur.value;fn(value);cur.update(value);cur.continue();};};
+        normalize("foods",normalizeFoodRecord);
+        normalize("entries",normalizeEntryRecord);
       }
     };
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
@@ -151,7 +181,7 @@ export async function checksum(text) {
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 export async function makeBackup(db) {
-  const payload={format:"nutrition-tracker-backup",schemaVersion:DB_VERSION,exportedAt:new Date().toISOString(),data:await readAll(db)};
+  const payload={format:"nutrition-tracker-backup",formatVersion:1,schemaVersion:DB_VERSION,exportedAt:new Date().toISOString(),data:await readAll(db)};
   return JSON.stringify({payload,sha256:await checksum(JSON.stringify(payload))},null,2);
 }
 export async function restoreBackup(db,raw) {
@@ -159,14 +189,17 @@ export async function restoreBackup(db,raw) {
   if(!wrapper?.payload||typeof wrapper.sha256!=="string")throw new Error("Invalid backup structure.");
   if(await checksum(JSON.stringify(wrapper.payload))!==wrapper.sha256)throw new Error("Backup checksum mismatch.");
   const p=wrapper.payload;
-  if(p.format!=="nutrition-tracker-backup"||![2,DB_VERSION].includes(p.schemaVersion))throw new Error("This backup version is not supported.");
+  if(p.format!=="nutrition-tracker-backup"||(p.formatVersion!=null&&p.formatVersion!==1)||![2,3,DB_VERSION].includes(p.schemaVersion))throw new Error("This backup version is not supported.");
   if(p.schemaVersion===2&&!Array.isArray(p.data?.recipes))p.data.recipes=[];
+  if(p.schemaVersion<4){p.data.fluids=[];p.data.settings=[];}
   for(const name of STORES)if(!Array.isArray(p.data?.[name]))throw new Error("Backup is missing "+name+".");
   for(const name of STORES){const ids=new Set();for(const item of p.data[name]){if(!item||typeof item.id!=="string"||!item.id||ids.has(item.id))throw new Error("Invalid or duplicate record ID in "+name+".");ids.add(item.id);}}
-  for(const f of p.data.foods)validateFood(f);
+  for(const f of p.data.foods){normalizeFoodRecord(f);validateFood(f);}
   const foodIds=new Set(p.data.foods.map(f=>f.id));
   for(const recipe of p.data.recipes){validateRecipe(recipe);for(const ingredient of recipe.ingredients)if(!foodIds.has(ingredient.foodId))throw new Error("Recipe refers to a missing food.");}
-  for(const e of p.data.entries){validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
+  for(const e of p.data.entries){normalizeEntryRecord(e);validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
+  for(const fluid of p.data.fluids)validateFluidRecord(fluid);
+  for(const setting of p.data.settings)if(setting.id==="hydration"&&setting.dailyTargetMl!=null&&(!Number.isFinite(setting.dailyTargetMl)||setting.dailyTargetMl<100||setting.dailyTargetMl>10000))throw new Error("Invalid fluid target in backup.");
   for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0||!w.timestamp)throw new Error("Invalid weight record in backup.");
   for(const x of p.data.inventory)if(!Number.isFinite(x.delta)||!x.foodId||!foodIds.has(x.foodId))throw new Error("Invalid inventory record in backup.");
   await new Promise((resolve,reject)=>{

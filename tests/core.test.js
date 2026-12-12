@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,inventoryBalance,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
+import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,validateFluidRecord,normalizeFoodRecord,normalizeEntryRecord,inventoryBalance,makeBackup,restoreBackup,STORES,DB_VERSION,checksum,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
 import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
-test("nutrient scaling uses basis quantity and preserves unknowns",()=>{assert.deepEqual(scaleNutrients({baseQuantity:1,protein:20,fat:null,carbs:10,energy:150},.5),{protein:10,fat:null,carbs:5,energy:75});assert.deepEqual(scaleNutrients({baseQuantity:100,protein:20,fat:null,carbs:10,energy:150},50),{protein:10,fat:null,carbs:5,energy:75});});
+test("nutrient scaling uses basis quantity and preserves unknowns",()=>{assert.deepEqual(scaleNutrients({baseQuantity:1,protein:20,fat:null,carbs:10,energy:150},.5),{protein:10,fat:null,carbs:5,energy:75,fiber:null});assert.deepEqual(scaleNutrients({baseQuantity:100,protein:20,fat:null,carbs:10,energy:150},50),{protein:10,fat:null,carbs:5,fiber:null,energy:75});});
 test("daily sums ignore unknown values but include recorded zero",()=>{assert.equal(sumKnown([{p:0},{p:null},{p:2}],"p"),2);assert.equal(sumKnown([{p:null}],"p"),null);});
 test("food validation rejects missing names and nonpositive basis quantity",()=>{assert.throws(()=>validateFood({name:"",unit:"g",baseQuantity:100}));assert.throws(()=>validateFood({name:"Egg",unit:"g",baseQuantity:0}));});
 test("diary validation requires positive amount and complete snapshot shape",()=>{assert.throws(()=>validateEntry({foodName:"Egg",date:"2026-01-01",time:"12:00",amount:0,nutrients:{}}));});
@@ -22,13 +22,13 @@ test("daily analytics aggregate only known nutrients and preserve unknown days",
   {date:"2026-12-02",nutrients:{protein:null,fat:null,carbs:null,energy:null}}
  ]);
  assert.deepEqual(days,[
-  {date:"2026-12-01",protein:15,fat:null,carbs:null,energy:null},
-  {date:"2026-12-02",protein:null,fat:null,carbs:null,energy:null}
+  {date:"2026-12-01",protein:15,fat:null,carbs:null,fiber:null,energy:null},
+  {date:"2026-12-02",protein:null,fat:null,carbs:null,fiber:null,energy:null}
  ]);
 });
 test("daily analytics preserve explicit zero values when all entries record zero",()=>{
  const days=aggregateDaily([{date:"2026-12-03",nutrients:{protein:0,fat:0,carbs:0,energy:0}}]);
- assert.deepEqual(days,[{date:"2026-12-03",protein:0,fat:0,carbs:0,energy:0}]);
+ assert.deepEqual(days,[{date:"2026-12-03",protein:0,fat:0,carbs:0,fiber:null,energy:0}]);
 });
 test("analytics summary calculates count, mean, median and extrema",()=>{
  assert.deepEqual(summarize([1,2,3,4]),{count:4,average:2.5,median:2.5,min:1,max:4});
@@ -38,7 +38,7 @@ test("analytics summary calculates count, mean, median and extrema",()=>{
 test("recipe nutrients are calculated per serving and preserve unknown ingredient data",()=>{
  const foods=[{id:"a",baseQuantity:100,protein:10,fat:2,carbs:5,energy:80},{id:"b",baseQuantity:1,protein:4,fat:1,carbs:null,energy:25}];
  const recipe={servings:2,ingredients:[{foodId:"a",amount:200},{foodId:"b",amount:1}]};
- assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:12,fat:2.5,carbs:null,energy:92.5});
+ assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:12,fat:2.5,carbs:null,fiber:null,energy:92.5});
 });
 test("recipe validation requires a name, positive servings and ingredients",()=>{
  assert.throws(()=>validateRecipe({name:"",servings:1,ingredients:[{foodId:"a",amount:1}]}));
@@ -73,7 +73,7 @@ test("gross-only package information remains optional and does not change legacy
 test("recipe calculations convert package and portion units into the nutritional basis",()=>{
  const foods=[{id:"sardines",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish"}}];
  const recipe={servings:1,ingredients:[{foodId:"sardines",amount:2,unit:"fish"}]};
- const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,energy:66.5});
+ const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,fiber:null,energy:66.5});
 });
 
 test("package validation rejects inconsistent gross, net and drained weights",()=>{
@@ -82,3 +82,23 @@ test("package validation rejects inconsistent gross, net and drained weights",()
  assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:110,nutritionBasis:"drained"}}),/Drained weight/);
  assert.throws(()=>validateFood({...base,packageInfo:{grossWeight:150,netWeight:null,drainedWeight:70,nutritionBasis:"net"}}),/Enter net weight/);
 });
+
+
+test("fluid records validate volume, date, time and beverage type",()=>{const base={id:"f1",date:"2026-12-12",time:"09:30",kind:"tea",amountMl:250,note:""};assert.deepEqual(validateFluidRecord(base),base);assert.throws(()=>validateFluidRecord({...base,amountMl:0}));assert.throws(()=>validateFluidRecord({...base,kind:"unknown"}));assert.throws(()=>validateFluidRecord({...base,amountMl:10001}));});
+
+test("fluid validation rejects impossible calendar dates and clock times",()=>{const base={id:"f1",date:"2026-12-12",time:"09:30",kind:"tea",amountMl:250};assert.doesNotThrow(()=>validateFluidRecord(base));assert.throws(()=>validateFluidRecord({...base,date:"2026-02-30"}));assert.throws(()=>validateFluidRecord({...base,time:"24:00"}));assert.throws(()=>validateFluidRecord({...base,time:"09:60"}));});
+
+test("EU carbohydrate values are already available carbohydrate; US total carbohydrate subtracts known fibre",()=>{assert.deepEqual(scaleNutrients({baseQuantity:100,protein:10,fat:2,carbs:30,fiber:8,energy:180,carbConvention:"eu"},50),{protein:5,fat:1,carbs:15,fiber:4,energy:90});assert.equal(scaleNutrients({baseQuantity:100,protein:10,fat:2,carbs:30,fiber:8,energy:180,carbConvention:"us"},50).carbs,11);assert.equal(scaleNutrients({baseQuantity:100,protein:10,fat:2,carbs:30,fiber:null,energy:180,carbConvention:"us"},50).carbs,null);});
+test("food validation defaults old records to EU convention and rejects impossible US fibre values",()=>{const legacy=validateFood({id:"f",name:"Food",unit:"g",baseQuantity:100,protein:null,fat:null,carbs:10,fiber:null,energy:null});assert.equal(legacy.carbConvention,"eu");assert.throws(()=>validateFood({id:"us",name:"US food",unit:"g",baseQuantity:100,protein:null,fat:null,carbs:10,fiber:11,energy:null,carbConvention:"us"}));});
+
+test("energy estimate normalizes US total carbohydrate and accounts approximately for fibre",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:30,fiber:8,carbConvention:"us"}),189);assert.equal(estimateEnergy({protein:10,fat:5,carbs:30,fiber:null,carbConvention:"us"}),null);assert.equal(estimateEnergy({protein:10,fat:5,carbs:20,fiber:8,carbConvention:"eu"}),181);});
+
+test("combination calculations normalize US carbohydrate labels before summing ingredients",()=>{const foods=[{id:"eu",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:20,fiber:5,energy:150,carbConvention:"eu"},{id:"us",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:30,fiber:10,energy:180,carbConvention:"us"}];const recipe={servings:1,ingredients:[{foodId:"eu",amount:100},{foodId:"us",amount:100}]};assert.equal(calculateRecipeNutrients(recipe,foods).carbs,40);assert.equal(calculateRecipeNutrients(recipe,foods).fiber,15);});
+test("combination available carbohydrates remain unknown if US fibre is unknown",()=>{const foods=[{id:"us",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:30,fiber:null,energy:180,carbConvention:"us"}];const recipe={servings:1,ingredients:[{foodId:"us",amount:100}]};assert.equal(calculateRecipeNutrients(recipe,foods).carbs,null);});
+
+test("legacy food and diary records normalize missing fibre and convention to explicit unknown/EU defaults",()=>{const food={id:"f",name:"Food",unit:"g",baseQuantity:100};assert.deepEqual(normalizeFoodRecord(food),{id:"f",name:"Food",unit:"g",baseQuantity:100,fiber:null,carbConvention:"eu"});const entry={id:"e",nutrients:{protein:1},sourceSnapshot:{baseQuantity:100,carbs:5}};normalizeEntryRecord(entry);assert.equal(entry.nutrients.fiber,null);assert.equal(entry.sourceSnapshot.fiber,null);assert.equal(entry.sourceSnapshot.carbConvention,"eu");});
+
+function fakeDatabase(seed={}){const state=Object.fromEntries(STORES.map(name=>[name,structuredClone(seed[name]??[])]));const db={transaction(names,mode){const tx={objectStore(name){return{getAll(){const request={};Object.defineProperty(request,"onsuccess",{set(handler){queueMicrotask(()=>{request.result=structuredClone(state[name]);handler();});}});return request;},clear(){state[name]=[];},put(value){const index=state[name].findIndex(x=>x.id===value.id);if(index<0)state[name].push(structuredClone(value));else state[name][index]=structuredClone(value);}};}};Object.defineProperty(tx,"oncomplete",{set(handler){queueMicrotask(()=>queueMicrotask(handler));}});return tx;}};return{db,state};}
+
+test("v4 JSON backup round-trips fluid records, preferences and carbohydrate conventions",async()=>{const seed={foods:[{id:"f",name:"US oats",unit:"g",baseQuantity:100,protein:10,fat:5,carbs:60,fiber:10,carbConvention:"us",energy:350}],entries:[{id:"e",foodId:"f",foodName:"US oats",amount:50,unit:"g",canonicalAmount:50,baseQuantity:100,sourceSnapshot:{baseQuantity:100,protein:10,fat:5,carbs:60,fiber:10,carbConvention:"us",energy:350},date:"2026-12-12",time:"08:00",nutrients:{protein:5,fat:2.5,carbs:25,fiber:5,energy:175}}],fluids:[{id:"w",date:"2026-12-12",time:"09:00",kind:"water",amountMl:300}],settings:[{id:"hydration",dailyTargetMl:2000}]};const source=fakeDatabase(seed),backup=await makeBackup(source.db),payload=JSON.parse(backup).payload;assert.equal(payload.schemaVersion,DB_VERSION);assert.equal(payload.formatVersion,1);const target=fakeDatabase();await restoreBackup(target.db,backup);assert.deepEqual(target.state.foods,seed.foods);assert.deepEqual(target.state.entries,seed.entries);assert.deepEqual(target.state.fluids,seed.fluids);assert.deepEqual(target.state.settings,seed.settings);});
+test("v3 JSON backups restore with fibre unknown and EU carbohydrate convention",async()=>{const payload={format:"nutrition-tracker-backup",schemaVersion:3,exportedAt:"2026-12-12T08:00:00.000Z",data:{foods:[{id:"f",name:"Old food",unit:"g",baseQuantity:100,protein:5,fat:2,carbs:10,energy:80}],entries:[{id:"e",foodId:"f",foodName:"Old food",amount:100,unit:"g",date:"2026-12-12",time:"08:00",nutrients:{protein:5,fat:2,carbs:10,energy:80},sourceSnapshot:{baseQuantity:100,protein:5,fat:2,carbs:10,energy:80}}],weights:[],inventory:[],recipes:[]}};const backup=JSON.stringify({payload,sha256:await checksum(JSON.stringify(payload))}),target=fakeDatabase();await restoreBackup(target.db,backup);assert.equal(target.state.foods[0].fiber,null);assert.equal(target.state.foods[0].carbConvention,"eu");assert.equal(target.state.entries[0].nutrients.fiber,null);assert.equal(target.state.entries[0].sourceSnapshot.carbConvention,"eu");assert.deepEqual(target.state.fluids,[]);assert.deepEqual(target.state.settings,[]);});

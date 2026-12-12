@@ -2,9 +2,12 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
+**Development target:** v0.9.0. The last published release remains v0.8.24 until the new migration, restore, export and UI tests pass.
+
 ## Main features
 
-- **Food library:** define foods once and reuse them. Protein, fat, carbohydrate and declared energy are independently optional.
+- **Food library:** define foods once and reuse them. Protein, fat, carbohydrate, fibre and declared energy are independently optional. Carbohydrate-label convention is recorded per food (EU or US); US total carbohydrate is normalized only when fibre is known.
+- **Fluid diary:** record water, tea, coffee, milk and other beverages separately. Total fluid volume and plain water are reported independently; an optional personal target can be set.
 - **Flexible quantities:** enter nutrition per 100 g, 100 ml, one piece, one serving or a named custom unit. Fractional quantities are supported.
 - **Food diary:** dated and timed entries, meal labels, notes, editing and deletion.
 - **Combinations:** save arbitrary combinations of foods, whether prepared together or simply eaten together. Ingredient amounts use the unit displayed beside each food. The app calculates known nutrients per serving and can add a serving to the diary.

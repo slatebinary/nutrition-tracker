@@ -35,7 +35,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.8.24");assert.match(app,/APP_VERSION="v0.8.24"/);assert.match(html,/v0.8.24/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.8.24"/);
+ assert.equal(pkg.version,"0.9.0");assert.match(app,/APP_VERSION="v0.9.0"/);assert.match(html,/v0.9.0/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.9.0"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -46,7 +46,7 @@ test("header places Share app after the version and before one update notice",as
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v53/);
+ assert.match(sw,/nutrition-tracker-shell-v54/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -58,7 +58,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v53/);
+ assert.match(sw,/nutrition-tracker-shell-v54/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -88,9 +88,9 @@ test("daily JSON backup reminder is independent, localized and exportable from n
  assert.match(sw,/export-backup/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].backupReminderBody,locale);assert.ok(messages[locale].reminderBackupAction,locale);}
 });
-test("database v3 creates a recipe store and keeps v2 backup restore compatibility",async()=>{
+test("database v4 adds fluid and settings stores and keeps v2/v3 backup restore compatibility",async()=>{
  const core=await readFile(new URL("../src/core.js",import.meta.url),"utf8");
- assert.match(core,/DB_VERSION = 3/);
+ assert.match(core,/DB_VERSION = 4/);
  assert.match(core,/create\("recipes"/);
  assert.match(core,/p\.schemaVersion===2/);
 });
@@ -152,8 +152,8 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.8.24/);
- assert.match(html,/id="app-version-header">v0.8.24/);
+ assert.match(html,/id="app-version-header">v0.9.0/);
+ assert.match(html,/id="app-version-header">v0.9.0/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -600,7 +600,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  assert.match(app,/function scheduleWeeklyBackupReminder/);
  assert.match(html,/id="weekly-backup-reminder-weekday"/);
  assert.match(html,/id="weekly-backup-reminder-snooze"/);
- assert.match(sw,/nutrition-tracker-shell-v53/);
+ assert.match(sw,/nutrition-tracker-shell-v54/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
@@ -623,7 +623,7 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(app,/navigator\.standalone/);
  assert.match(html,/id="storage-diagnostic-run"/);
  assert.match(html,/id="storage-diagnostic-output"[^>]*hidden/);assert.match(html,/id="storage-diagnostic-view"/);
- assert.match(sw,/nutrition-tracker-shell-v53/);
+ assert.match(sw,/nutrition-tracker-shell-v54/);
 });
 
 
@@ -643,7 +643,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
  for(const id of ["food-list","recipe-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").querySelectorAll(\".entry\").length"));assert.ok(app.includes('$("weight-list").children.length'));
- assert.match(sw,/nutrition-tracker-shell-v53/);
+ assert.match(sw,/nutrition-tracker-shell-v54/);
 });
 
 
@@ -732,7 +732,7 @@ test("update discovery runs automatically on startup, return to foreground, Diar
 test("successful update notice is temporary and uses the active shell cache marker",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/setTimeout\(\(\)=>\{if\(updateCompletionMessage!==message\)return;updateCompletionMessage="";/);
- assert.match(app,/caches\.open\("nutrition-tracker-shell-v53"\)/);
+ assert.match(app,/caches\.open\("nutrition-tracker-shell-v54"\)/);
 });
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
@@ -776,3 +776,9 @@ test("daily backup reminder catches an unshown missed occurrence and suppresses 
  assert.match(match[1],/nutrition-backup-reminder-shown-date/);
  assert.match(match[1],/nutrition-backup-exported-date/);
 });
+
+test("all supported locales define fibre and carbohydrate convention guidance",()=>{for(const locale of Object.keys(messages)){assert.ok(messages[locale].fiber,locale);assert.ok(messages[locale].fiberHelp,locale);assert.ok(messages[locale].carbConventionHelp,locale);assert.ok(messages[locale].carbConvention_eu,locale);assert.ok(messages[locale].carbConvention_us,locale);assert.ok(messages[locale].declaredCarbs,locale);}});
+
+test("v0.9.0 food form exposes fibre and an explicit per-food carbohydrate convention",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(html,/id="food-fiber"/);assert.match(html,/id="food-carb-convention"/);assert.match(app,/carbConvention:\$\("food-carb-convention"\)\.value/);assert.match(app,/sourceSnapshot:source/);});
+test("v0.9.0 diary fluid records, target, and all independent CSV exports are wired",async()=>{const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");for(const id of ["fluid-form","fluid-kind","fluid-amount","fluid-time","hydration-target","export-fluid-csv","export-foods-csv","export-combinations-csv"])assert.ok(html.includes(`id="${id}"`),id);assert.match(app,/function renderFluids\(\)/);assert.match(app,/nutrition-combinations\.csv/);assert.match(app,/nutrition-fluids\.csv/);});
+test("diary totals mark a nutrient incomplete if any entry is unknown",async()=>{const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");assert.match(app,/values\.every\(v=>v!==null&&v!==undefined&&Number\.isFinite\(v\)\)/);});
