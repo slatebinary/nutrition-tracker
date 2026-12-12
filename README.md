@@ -2,7 +2,7 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-**Current release:** v0.10.1. This patch adds compact Diary beverage summaries and a button-based Water/Tea/Coffee entry flow.
+**Current release:** v0.10.2. This patch refines the compact Diary beverage tiles and their visibility.
 
 ## Main features
 

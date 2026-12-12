@@ -5,7 +5,7 @@ import {calculateRecipeNutrients,calculateRecipeBeverage} from "./recipes.js";
 import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions} from "./consumption.js";
 import {getPreparationProfiles,validatePreparationProfiles,scalePreparationNutrients,snapshotPreparationConsumption} from "./preparations.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.10.1",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.10.2",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let triggerUpdateCheck=()=>{},waitingUpdateVersion="";
 let foodPreparationDrafts=[],activeFoodPreparationId=null;
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],fluids=[],hydrationTargetMl=null,editingFluid=null,editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",legacyFavouriteFoodIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]"));}catch{return new Set();}})(),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","fiber","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,fiber:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
@@ -281,10 +281,10 @@ async function logRecipe(id){
 
 function renderFluids(){
  const date=$("diary-date").value||dateKey(),day=fluids.filter(x=>x.date===date).sort((a,b)=>b.time.localeCompare(a.time)),foodBeverages=entries.filter(entry=>entry.date===date&&entry.sourceSnapshot?.beverageSnapshot).map(entry=>entry.sourceSnapshot.beverageSnapshot),contributions=[...day.map(fluidConsumptionContribution),...foodBeverages],stats=summarizeBeverageContributions(contributions),summary=$("fluid-summary");summary.replaceChildren();
- const volumeText=value=>value==null?t("unknown"):fmt(value/1000,2)+" L";
- for(const [label,value] of [[t("totalFluidsShort"),stats.totalVolumeMl],[t("nonAlcoholicFluidsShort"),stats.nonAlcoholicVolumeMl],[t("plainWaterShort"),stats.plainWaterMl]]){const box=document.createElement("div");box.className="metric";const name=document.createElement("span");name.textContent=label;const strong=document.createElement("strong");strong.textContent=volumeText(value);box.append(name,strong);summary.append(box);}
+ const volumeText=value=>fmt(value/1000,2)+" L";
+ if(stats.beverageCount>0){for(const [label,value] of [[t("totalFluidsShort"),stats.totalVolumeMl],[t("nonAlcoholicFluidsShort"),stats.nonAlcoholicVolumeMl],[t("plainWaterShort"),stats.plainWaterMl]]){if(value===null||value===undefined||!Number.isFinite(value))continue;const box=document.createElement("div");box.className="metric";const name=document.createElement("span");name.textContent=label;const strong=document.createElement("strong");strong.textContent=volumeText(value);box.append(name,strong);summary.append(box);}}
  if(stats.ethanolGrams>0){for(const [label,value,unit] of [[t("ethanol"),stats.ethanolGrams," g"],[t("alcoholEnergy"),stats.alcoholEnergyKcal," kcal"]]){const box=document.createElement("div");box.className="metric";const name=document.createElement("span");name.textContent=label;const strong=document.createElement("strong");strong.textContent=fmt(value,1)+unit;box.append(name,strong);summary.append(box);}}
- if(hydrationTargetMl){const progress=document.createElement("p");progress.className="hint";progress.textContent=t("fluidTargetProgress").replace("{current}",stats.nonAlcoholicVolumeMl==null?t("unknown"):fmt(stats.nonAlcoholicVolumeMl/1000,2)).replace("{target}",fmt(hydrationTargetMl/1000,2));summary.append(progress);}
+ if(hydrationTargetMl){const progress=document.createElement("p");progress.className="hint";progress.textContent=t("fluidTargetProgress").replace("{current}",fmt((stats.nonAlcoholicVolumeMl??0)/1000,2)).replace("{target}",fmt(hydrationTargetMl/1000,2));summary.append(progress);}summary.hidden=summary.querySelector(".metric")===null&&!hydrationTargetMl;
  const root=$("fluid-list");root.replaceChildren();if(!day.length){root.textContent=t("fluidEmpty");return;}
  for(const item of day){const row=document.createElement("article");row.className="entry";const info=document.createElement("div"),title=document.createElement("strong");title.textContent=item.time+" · "+t("beverage_"+item.kind)+" · "+fmt(item.amountMl,0)+" ml";const note=document.createElement("p");note.textContent=item.note||"";info.append(title,note);const actions=document.createElement("div");actions.className="entry-actions";actions.append(actionButton(t("edit"),()=>editFluid(item.id)),actionButton(t("delete"),async()=>{if(!confirmDelete())return;await storeRequest(db,"fluids","readwrite","delete",item.id);await refresh();}));row.append(info,actions);root.append(row);}
 }
@@ -622,7 +622,7 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v56"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  const cache=await caches.open("nutrition-tracker-shell-v57"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
   if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
