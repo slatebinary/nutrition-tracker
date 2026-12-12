@@ -35,7 +35,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.10.4");assert.match(app,/APP_VERSION="v0.10.4"/);assert.match(html,/v0.10.4/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.4"/);
+ assert.equal(pkg.version,"0.10.5");assert.match(app,/APP_VERSION="v0.10.5"/);assert.match(html,/v0.10.4/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.4"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -46,7 +46,7 @@ test("header places Share app after the version and before one update notice",as
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v59/);
+ assert.match(sw,/nutrition-tracker-shell-v60/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -152,7 +152,7 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.10.4/);
+ assert.match(html,/id="app-version-header">v0.10.5/);
  assert.match(html,/id="app-version-header">v0.10.4/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
@@ -243,16 +243,16 @@ test("food categories are saved, legacy foods default to Other, and library supp
  assert.match(app,/byName\(a,b\)/);
  assert.match(app,/food-sort"\)\.addEventListener\("change",renderFoods\)/);
  for(const locale of Object.keys(messages)){
-  for(const key of ["foodCategory","sortFoods","sortName","sortCategory","category_vegetables","category_fruits","category_meat","category_fish-seafood","category_dairy","category_eggs","category_fats-oils","category_nuts-seeds","category_grains-legumes","category_prepared","category_other"])assert.ok(messages[locale][key],locale+":"+key);
+  for(const key of ["foodCategory","sortFoods","sortName","sortCategory","category_vegetables","category_fruits","category_meat","category_fish-seafood","category_dairy","category_eggs","category_fats-oils","category_nuts-seeds","category_grains-legumes","category_prepared","category_beverages","category_other"])assert.ok(messages[locale][key],locale+":"+key);
  }
 });
 
 
-test("food category selector always builds the complete 11-category list for editing and all locales",async()=>{
+test("food category selector always builds the complete 12-category list for editing and all locales",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
- const categories=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","other"];
+ const categories=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","beverages","other"];
  assert.ok(app.includes("function renderFoodCategoryOptions()"));
  assert.ok(app.includes("select.replaceChildren(...FOOD_CATEGORIES.map"));
  assert.ok(app.includes("renderFoodCategoryOptions();"));
@@ -863,4 +863,24 @@ test("v0.10.4 selected beverage buttons have clear states and Undo displays an e
  assert.ok(app.includes("Math.ceil((fluidUndoExpiresAt-Date.now())/1000)"));
  assert.ok(app.includes("setInterval(updateFluidUndoCountdown,250)"));
  assert.ok(app.includes("clearInterval(fluidUndoTimer)"));
+});
+
+
+test("v0.10.5 food saving calculates energy before assigning it and supports Beverages category in all locales",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ const {calculateBeverageContribution}=await import("../src/consumption.js");
+ const declaration=app.indexOf("energyKcal=energyInput===null?null:");
+ const assignment=app.indexOf("activeProfile.nutrients.energy=energyKcal");
+ assert.ok(declaration>=0&&assignment>declaration,"energyKcal must be initialized before use");
+ assert.match(app,/FOOD_CATEGORIES=\[[^]]*"beverages"/);
+ assert.match(html,/option value="beverages">Beverages/);
+ for(const locale of Object.keys(messages))assert.ok(messages[locale].category_beverages,locale);
+ const contribution=calculateBeverageContribution(100,{volumeMlPerFoodUnit:1,alcoholABV:40});
+ assert.equal(contribution.volumeMl,100);
+ assert.equal(contribution.alcoholABV,40);
+ assert.equal(contribution.nonAlcoholicVolumeMl,0);
+ assert.ok(Math.abs(contribution.ethanolGrams-31.56)<1e-9);
+ assert.ok(Math.abs(contribution.alcoholEnergyKcal-220.92)<1e-9);
 });
