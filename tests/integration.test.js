@@ -460,7 +460,7 @@ test("new diary, inventory, weight and recipe records capture local time-zone me
  assert.match(app,/localDateTimeMetadata\(dt\)/);assert.match(app,/sourceSnapshot:source,date,time,\.\.\.zone/);
  assert.match(app,/kind,date:dt\.slice\(0,10\),time:dt\.slice\(11,16\),\.\.\.zone/);
  assert.match(app,/await storeRequest\(db,"weights","readwrite","put",\{id,\.\.\.zone,date:dt\.slice\(0,10\)/);
- assert.match(app,/sourceSnapshot:\{baseQuantity:1,\.\.\.nutrients\},date,time,\.\.\.zone/);
+ assert.match(app,/sourceSnapshot:\{baseQuantity:1,\.\.\.nutrients,calculationVersion:1,combinationSnapshot:/);
  assert.match(app,/function updateTimeZoneInfo\(\)/);assert.match(app,/resolvedOptions\(\)\.timeZone/);assert.match(html,/id="timezone-info"/);
 });
 test("chart navigation buttons have larger mobile-friendly touch targets",async()=>{const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");assert.match(css,/\.chart-navigation button\{[^}]*min-height:44px/);});
