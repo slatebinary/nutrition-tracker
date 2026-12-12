@@ -195,3 +195,30 @@ test("Combination calculations can select a preparation profile per ingredient",
  const recipe={servings:1,ingredients:[{foodId:"apple",amount:100,unit:"g",preparationId:"peeled-cored"}]};
  assert.deepEqual(calculateRecipeNutrients(recipe,foods),{protein:0.2,fat:0.1,carbs:11,fiber:1.3,energy:45});
 });
+
+
+test("profile-aware calculations retain legacy package unit conversion",()=>{
+ const food={id:"fish",name:"Fish",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,fiber:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish"},preparations:[
+  {id:"drained",name:"Drained",isDefault:true,isLegacy:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:24,fat:10,carbs:0,fiber:0,energy:190,carbConvention:"eu"},portions:[]},
+  {id:"rinsed",name:"Rinsed",isDefault:false,isLegacy:false,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:25,fat:8,carbs:0,fiber:0,energy:170,carbConvention:"eu"},portions:[]}
+ ]};
+ const result=scalePreparationNutrients(food,2,"fish","rinsed");
+ assert.ok(Math.abs(result.nutrients.protein-12.5)<1e-10);
+ assert.ok(Math.abs(result.quantity-50)<1e-10);
+});
+
+test("Food preparation profiles are stored as independent compositions with one default",()=>{
+ const food={id:"apple",name:"Apple",unit:"g",baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparations:structuredClone(appleFood.preparations)};
+ assert.equal(validatePreparationProfiles(food).length,2);
+ assert.notEqual(food.preparations[0].nutrients.fiber,food.preparations[1].nutrients.fiber);
+});
+
+test("diary and Combination UI expose preparation profile selectors",async()=>{
+ const fs=await import("node:fs/promises");
+ const html=await fs.readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await fs.readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="food-preparation-select"/);
+ assert.match(html,/id="entry-preparation"/);
+ assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId\)/);
+ assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);
+});
