@@ -209,6 +209,15 @@ fr:{fiber:"Fibres",totalFluids:"Liquides totaux",plainWater:"Eau seule",fluidHea
 };
 for(const [locale,extra] of Object.entries(v090Messages))Object.assign(messages[locale],extra);
 
+
+const v101BeverageMessages={
+"en-US":{fluidHeading:"Add beverage",fluidHelp:"Choose water, tea or coffee, enter the volume, then confirm the date and time.",totalFluidsShort:"Beverages",nonAlcoholicFluidsShort:"Non-alcoholic",plainWaterShort:"Water",confirmFluid:"Confirm and save",fluidSaved:"Beverage entry saved.",fluidUndone:"Beverage entry undone.",back:"Back",continue:"Continue",undo:"Undo"},
+"en-GB":{fluidHeading:"Add beverage",fluidHelp:"Choose water, tea or coffee, enter the volume, then confirm the date and time.",totalFluidsShort:"Beverages",nonAlcoholicFluidsShort:"Non-alcoholic",plainWaterShort:"Water",confirmFluid:"Confirm and save",fluidSaved:"Beverage entry saved.",fluidUndone:"Beverage entry undone.",back:"Back",continue:"Continue",undo:"Undo"},
+es:{fluidHeading:"Añadir bebida",fluidHelp:"Elige agua, té o café, introduce el volumen y confirma la fecha y la hora.",totalFluidsShort:"Bebidas",nonAlcoholicFluidsShort:"Sin alcohol",plainWaterShort:"Agua",confirmFluid:"Confirmar y guardar",fluidSaved:"Bebida registrada.",fluidUndone:"Registro de bebida deshecho.",back:"Volver",continue:"Continuar",undo:"Deshacer"},
+fr:{fluidHeading:"Ajouter une boisson",fluidHelp:"Choisissez de l’eau, du thé ou du café, saisissez le volume, puis confirmez la date et l’heure.",totalFluidsShort:"Boissons",nonAlcoholicFluidsShort:"Sans alcool",plainWaterShort:"Eau",confirmFluid:"Confirmer et enregistrer",fluidSaved:"Boisson enregistrée.",fluidUndone:"Saisie de boisson annulée.",back:"Retour",continue:"Continuer",undo:"Annuler"}
+};
+for(const [locale,extra] of Object.entries(v101BeverageMessages))Object.assign(messages[locale],extra);
+
 const v090CarbohydrateMessages={
 "en-US":{fiberHelp:"Leave blank if unknown; zero means a known zero.",carbConvention:"Carbohydrate label convention",carbConventionHelp:"EU carbohydrate excludes fibre. US total carbohydrate includes fiber; available carbohydrate is calculated only when fiber is known.",carbConvention_eu:"EU — available carbohydrate",carbConvention_us:"US — total carbohydrate"},
 "en-GB":{fiberHelp:"Leave blank if unknown; zero means a known zero.",carbConvention:"Carbohydrate label convention",carbConventionHelp:"EU carbohydrate excludes fibre. US total carbohydrate includes fibre; available carbohydrate is calculated only when fibre is known.",carbConvention_eu:"EU — available carbohydrate",carbConvention_us:"US — total carbohydrate"},
