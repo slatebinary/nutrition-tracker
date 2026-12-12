@@ -5,6 +5,7 @@ import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
 import {getPreparationProfiles,validatePreparationProfile,validatePreparationProfiles,preparationQuantityInBasis,scalePreparationNutrients,snapshotPreparationConsumption} from "../src/preparations.js";
+import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions} from "../src/consumption.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
@@ -257,4 +258,41 @@ test("preparation profiles and historical profile snapshots survive JSON backup 
  const source=fakeDatabase({foods:[food],entries:[entry]}),backup=await makeBackup(source.db),target=fakeDatabase();
  await restoreBackup(target.db,backup);
  assert.deepEqual(target.state.foods,[food]);assert.deepEqual(target.state.entries,[entry]);
+});
+
+
+test("Food beverage properties calculate volume, ethanol mass and separate alcohol energy",()=>{
+ const milk=calculateBeverageContribution(250,{volumeMlPerFoodUnit:1,alcoholABV:null});
+ assert.equal(milk.volumeMl,250);assert.equal(milk.nonAlcoholicVolumeMl,250);assert.equal(milk.ethanolGrams,0);
+ const beer=calculateBeverageContribution(500,{volumeMlPerFoodUnit:1,alcoholABV:5});
+ assert.equal(beer.volumeMl,500);assert.equal(beer.nonAlcoholicVolumeMl,0);
+ assert.ok(Math.abs(beer.ethanolGrams-19.725)<1e-10);
+ assert.ok(Math.abs(beer.alcoholEnergyKcal-138.075)<1e-10);
+});
+
+test("direct water, tea and coffee records map into the common beverage contribution model",()=>{
+ assert.deepEqual(fluidConsumptionContribution({kind:"water",amountMl:350}),{isBeverage:true,volumeMl:350,nonAlcoholicVolumeMl:350,plainWaterMl:350,alcoholABV:0,ethanolGrams:0,alcoholEnergyKcal:0});
+ assert.equal(fluidConsumptionContribution({kind:"tea",amountMl:250}).plainWaterMl,0);
+});
+
+test("Combination finished volume is explicit and is not inferred from ingredient volumes",()=>{
+ const ingredients=[calculateBeverageContribution(50,{volumeMlPerFoodUnit:1,alcoholABV:40}),calculateBeverageContribution(150,{volumeMlPerFoodUnit:1,alcoholABV:null})];
+ const unknownVolume=calculateCombinationBeverage(null,ingredients);
+ assert.equal(unknownVolume.volumeMl,null);assert.equal(unknownVolume.nonAlcoholicVolumeMl,0);
+ assert.ok(Math.abs(unknownVolume.ethanolGrams-15.78)<1e-10);
+ const finished=calculateCombinationBeverage(250,ingredients);
+ assert.equal(finished.volumeMl,250);assert.ok(Math.abs(finished.alcoholABV-8)<0.01);
+});
+
+test("beverage aggregation keeps unknown finished volume distinct from zero and excludes alcohol from hydration volume",()=>{
+ const summary=summarizeBeverageContributions([
+  fluidConsumptionContribution({kind:"water",amountMl:500}),
+  calculateBeverageContribution(250,{volumeMlPerFoodUnit:1,alcoholABV:null}),
+  calculateBeverageContribution(330,{volumeMlPerFoodUnit:1,alcoholABV:5}),
+  calculateCombinationBeverage(null,[calculateBeverageContribution(30,{volumeMlPerFoodUnit:1,alcoholABV:40})])
+ ]);
+ assert.equal(summary.totalVolumeMl,null);
+ assert.equal(summary.nonAlcoholicVolumeMl,750);
+ assert.equal(summary.plainWaterMl,500);
+ assert.ok(Math.abs(summary.ethanolGrams-(330*.05*.789+30*.4*.789))<1e-10);
 });
