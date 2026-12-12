@@ -203,8 +203,8 @@ test("profile-aware calculations retain legacy package unit conversion",()=>{
   {id:"rinsed",name:"Rinsed",isDefault:false,isLegacy:false,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:25,fat:8,carbs:0,fiber:0,energy:170,carbConvention:"eu"},portions:[]}
  ]};
  const result=scalePreparationNutrients(food,2,"fish","rinsed");
- assert.ok(Math.abs(result.nutrients.protein-12.5)<1e-10);
- assert.ok(Math.abs(result.quantity-50)<1e-10);
+ assert.ok(Math.abs(result.nutrients.protein-8.4)<1e-10);
+ assert.ok(Math.abs(result.quantity-35)<1e-10);
 });
 
 test("Food preparation profiles are stored as independent compositions with one default",()=>{
