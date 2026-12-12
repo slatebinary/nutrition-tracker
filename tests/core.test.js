@@ -222,7 +222,7 @@ test("diary and Combination UI expose preparation profile selectors",async()=>{
  assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);assert.match(html,/id="preparation-yield-enabled"/);assert.match(html,/id="entry-quantity-basis"/);assert.match(html,/id="food-is-beverage"/);assert.match(html,/id="recipe-beverage-volume"/);
  assert.match(html,/id="entry-preparation"/);
  assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId/);
- assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);assert.match(app,/beverage_info_json/);assert.match(app,/beverage_snapshot_json/);
+ assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);assert.match(app,/beverage_info_json/);assert.match(app,/beverage_snapshot_json/);assert.match(app,/beverageSnapshot:calculateRecipeBeverage\(recipe,foods\)/);assert.match(app,/summarizeBeverageContributions\(contributions\)/);
 });
 
 
@@ -312,4 +312,9 @@ test("Combination alcohol is calculated from ingredient ABV and divided by servi
  const result=calculateRecipeBeverage(recipe,[beer]);
  assert.equal(result.volumeMl,250);assert.ok(Math.abs(result.ethanolGrams-9.8625)<1e-10);
  assert.ok(Math.abs(result.alcoholABV-5)<1e-10);
+});
+
+
+test("Combination validation rejects a non-positive finished beverage volume",()=>{
+ assert.throws(()=>validateRecipe({name:"Drink",servings:1,beverageVolumeMlPerServing:0,ingredients:[{foodId:"tea",amount:250,unit:"ml"}]}),/Finished beverage volume/);
 });
