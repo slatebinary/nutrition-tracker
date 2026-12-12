@@ -6,9 +6,9 @@ export function calculateRecipeNutrients(recipe,foods){
  for(const key of KEYS){
   let sum=0;
   for(const ingredient of recipe.ingredients){
-   const food=foods.find(item=>item.id===ingredient.foodId);
-   if(!food){sum=null;break;}
-   const scaled=ingredient.componentType==="direct-beverage"?{protein:0,fat:0,carbs:0,fiber:0,energy:0}:scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;
+   let scaled;
+   if(ingredient.componentType==="direct-beverage")scaled={protein:0,fat:0,carbs:0,fiber:0,energy:0};
+   else{const food=foods.find(item=>item.id===ingredient.foodId);if(!food){sum=null;break;}scaled=scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;}
    const value=scaled[key];
    if(value===null||value===undefined||!Number.isFinite(value)){sum=null;break;}
    sum+=value;
