@@ -7,7 +7,7 @@ import {validateRecipe} from "../src/core.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
-test("nutrient scaling uses basis quantity and preserves unknowns",()=>{assert.deepEqual(scaleNutrients({baseQuantity:1,protein:20,fat:null,carbs:10,energy:150},.5),{protein:10,fat:null,carbs:5,energy:75,fiber:null});assert.deepEqual(scaleNutrients({baseQuantity:100,protein:20,fat:null,carbs:10,energy:150},50),{protein:10,fat:null,carbs:5,energy:75});});
+test("nutrient scaling uses basis quantity and preserves unknowns",()=>{assert.deepEqual(scaleNutrients({baseQuantity:1,protein:20,fat:null,carbs:10,energy:150},.5),{protein:10,fat:null,carbs:5,energy:75,fiber:null});assert.deepEqual(scaleNutrients({baseQuantity:100,protein:20,fat:null,carbs:10,energy:150},50),{protein:10,fat:null,carbs:5,fiber:null,energy:75});});
 test("daily sums ignore unknown values but include recorded zero",()=>{assert.equal(sumKnown([{p:0},{p:null},{p:2}],"p"),2);assert.equal(sumKnown([{p:null}],"p"),null);});
 test("food validation rejects missing names and nonpositive basis quantity",()=>{assert.throws(()=>validateFood({name:"",unit:"g",baseQuantity:100}));assert.throws(()=>validateFood({name:"Egg",unit:"g",baseQuantity:0}));});
 test("diary validation requires positive amount and complete snapshot shape",()=>{assert.throws(()=>validateEntry({foodName:"Egg",date:"2026-01-01",time:"12:00",amount:0,nutrients:{}}));});
@@ -22,13 +22,13 @@ test("daily analytics aggregate only known nutrients and preserve unknown days",
   {date:"2026-12-02",nutrients:{protein:null,fat:null,carbs:null,energy:null}}
  ]);
  assert.deepEqual(days,[
-  {date:"2026-12-01",protein:15,fat:null,carbs:null,energy:null},
-  {date:"2026-12-02",protein:null,fat:null,carbs:null,energy:null}
+  {date:"2026-12-01",protein:15,fat:null,carbs:null,fiber:null,energy:null},
+  {date:"2026-12-02",protein:null,fat:null,carbs:null,fiber:null,energy:null}
  ]);
 });
 test("daily analytics preserve explicit zero values when all entries record zero",()=>{
  const days=aggregateDaily([{date:"2026-12-03",nutrients:{protein:0,fat:0,carbs:0,energy:0}}]);
- assert.deepEqual(days,[{date:"2026-12-03",protein:0,fat:0,carbs:0,energy:0}]);
+ assert.deepEqual(days,[{date:"2026-12-03",protein:0,fat:0,carbs:0,fiber:null,energy:0}]);
 });
 test("analytics summary calculates count, mean, median and extrema",()=>{
  assert.deepEqual(summarize([1,2,3,4]),{count:4,average:2.5,median:2.5,min:1,max:4});
@@ -73,7 +73,7 @@ test("gross-only package information remains optional and does not change legacy
 test("recipe calculations convert package and portion units into the nutritional basis",()=>{
  const foods=[{id:"sardines",unit:"g",baseQuantity:100,protein:24,fat:10,carbs:0,energy:190,packageInfo:{grossWeight:150,netWeight:100,drainedWeight:70,nutritionBasis:"drained",packageName:"can",portionsPerPackage:4,portionName:"fish"}}];
  const recipe={servings:1,ingredients:[{foodId:"sardines",amount:2,unit:"fish"}]};
- const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,energy:66.5});
+ const result=calculateRecipeNutrients(recipe,foods);assert.ok(Math.abs(result.protein-8.4)<1e-10);assert.deepEqual({...result,protein:8.4},{protein:8.4,fat:3.5,carbs:0,fiber:null,energy:66.5});
 });
 
 test("package validation rejects inconsistent gross, net and drained weights",()=>{
