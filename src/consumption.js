@@ -50,14 +50,14 @@ export function calculateCombinationBeverage(finishedVolumeMlPerServing,ingredie
  if(finishedVolumeMlPerServing!=null&&!positive(finishedVolumeMlPerServing))throw new Error("Finished beverage volume must be greater than zero.");
  const beverageIngredients=ingredientContributions.filter(item=>item?.ethanolGrams>0);
  const ethanolGrams=beverageIngredients.reduce((sum,item)=>sum+(item.ethanolGrams??0),0);
- const isBeverage=finishedVolumeMlPerServing!=null||beverageIngredients.length>0;
+ const isBeverage=finishedVolumeMlPerServing!=null;
  const volumeMl=finishedVolumeMlPerServing??null;
  const alcoholABV=volumeMl&&ethanolGrams>0?ethanolGrams/(volumeMl*ETHANOL_DENSITY_G_PER_ML)*100:(ethanolGrams>0?null:0);
  if(alcoholABV!=null&&alcoholABV>100)throw new Error("Calculated alcohol concentration exceeds 100 percent; check the ingredient quantities and finished volume.");
  return {
   isBeverage,
   volumeMl,
-  nonAlcoholicVolumeMl:!isBeverage?0:(volumeMl==null?(ethanolGrams>0?0:null):(ethanolGrams>0?0:volumeMl)),
+  nonAlcoholicVolumeMl:!isBeverage?0:(ethanolGrams>0?0:volumeMl),
   plainWaterMl:0,
   alcoholABV,
   ethanolGrams,
@@ -68,15 +68,16 @@ export function calculateCombinationBeverage(finishedVolumeMlPerServing,ingredie
 /** Aggregate beverage contributions without silently treating unknown volume as zero. */
 export function summarizeBeverageContributions(contributions=[]){
  const items=contributions.filter(item=>item?.isBeverage);
- const sumKnown=(key)=>items.reduce((sum,item)=>sum+(item[key]??0),0);
+ const alcoholItems=contributions.filter(item=>item&&(item.isBeverage||(item.ethanolGrams??0)>0));
+ const sum=(list,key)=>list.reduce((total,item)=>total+(item[key]??0),0);
  const totalUnknown=items.some(item=>item.volumeMl==null);
  const nonAlcoholicUnknown=items.some(item=>item.nonAlcoholicVolumeMl==null);
  return {
   beverageCount:items.length,
-  totalVolumeMl:totalUnknown?null:sumKnown("volumeMl"),
-  nonAlcoholicVolumeMl:nonAlcoholicUnknown?null:sumKnown("nonAlcoholicVolumeMl"),
-  plainWaterMl:sumKnown("plainWaterMl"),
-  ethanolGrams:sumKnown("ethanolGrams"),
-  alcoholEnergyKcal:sumKnown("alcoholEnergyKcal")
+  totalVolumeMl:totalUnknown?null:sum(items,"volumeMl"),
+  nonAlcoholicVolumeMl:nonAlcoholicUnknown?null:sum(items,"nonAlcoholicVolumeMl"),
+  plainWaterMl:sum(contributions,"plainWaterMl"),
+  ethanolGrams:sum(alcoholItems,"ethanolGrams"),
+  alcoholEnergyKcal:sum(alcoholItems,"alcoholEnergyKcal")
  };
 }
