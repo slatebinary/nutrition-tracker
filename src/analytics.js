@@ -1,4 +1,4 @@
-export const NUTRIENTS=["protein","fat","carbs","energy"];
+export const NUTRIENTS=["protein","fat","carbs","fiber","energy"];
 export function aggregateDaily(entries){
  const days=new Map();
  for(const entry of entries){
@@ -31,7 +31,7 @@ export function summarizePeriodAverages(daily,period){
   else if(period==="quarter")key=year+"-Q"+(Math.floor(month/3)+1);
   else if(period==="halfYear")key=year+"-H"+(month<6?1:2);
   else key=String(year);
-  if(!buckets.has(key))buckets.set(key,{protein:null,fat:null,carbs:null,energy:null});
+  if(!buckets.has(key))buckets.set(key,{protein:null,fat:null,carbs:null,fiber:null,energy:null});
   const bucket=buckets.get(key);
   for(const nutrient of NUTRIENTS){const value=day[nutrient];if(value!==null&&value!==undefined&&Number.isFinite(value))bucket[nutrient]=(bucket[nutrient]??0)+value;}
  }
