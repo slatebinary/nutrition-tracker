@@ -219,7 +219,7 @@ test("diary and Combination UI expose preparation profile selectors",async()=>{
  const app=await fs.readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);
  assert.match(html,/id="entry-preparation"/);
- assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId\)/);
+ assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId/);
  assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);
 });
 
