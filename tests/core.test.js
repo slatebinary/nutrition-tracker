@@ -254,11 +254,12 @@ test("gross-to-edible yield estimates are supported on the legacy default profil
 
 test("preparation profiles and historical profile snapshots survive JSON backup restore",async()=>{
  const food={id:"apple",name:"Apple",unit:"g",baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparations:structuredClone(appleFood.preparations)};
+ const milk={id:"milk",name:"Milk",unit:"ml",baseQuantity:100,protein:3.4,fat:3.6,carbs:4.8,fiber:0,energy:64,carbConvention:"eu",beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:null}};
  const profileSnapshot=snapshotPreparationConsumption(food,180,"g","whole",{quantityBasis:"edible"});
- const entry={id:"entry-apple",foodId:"apple",foodName:"Apple",amount:180,unit:"g",canonicalAmount:180,baseQuantity:100,sourceSnapshot:{baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparationSnapshot:profileSnapshot},date:"2026-12-12",time:"13:00",nutrients:profileSnapshot.nutrients};
- const source=fakeDatabase({foods:[food],entries:[entry]}),backup=await makeBackup(source.db),target=fakeDatabase();
+ const entry={id:"entry-apple",foodId:"apple",foodName:"Apple",amount:180,unit:"g",canonicalAmount:180,baseQuantity:100,sourceSnapshot:{baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparationSnapshot:profileSnapshot,combinationSnapshot:{ingredients:[{componentType:"direct-beverage",beverageKind:"tea",amount:200,unit:"ml"}]},beverageSnapshot:{isBeverage:true,volumeMl:250,nonAlcoholicVolumeMl:250,plainWaterMl:0,alcoholABV:0,ethanolGrams:0,alcoholEnergyKcal:0}},date:"2026-12-12",time:"13:00",nutrients:profileSnapshot.nutrients};
+ const source=fakeDatabase({foods:[food,milk],entries:[entry]}),backup=await makeBackup(source.db),target=fakeDatabase();
  await restoreBackup(target.db,backup);
- assert.deepEqual(target.state.foods,[food]);assert.deepEqual(target.state.entries,[entry]);
+ assert.deepEqual(target.state.foods,[food,milk]);assert.deepEqual(target.state.entries,[entry]);
 });
 
 
