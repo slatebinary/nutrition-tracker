@@ -1,4 +1,5 @@
 import {scalePreparationNutrients} from "./preparations.js";
+import {calculateBeverageContribution,calculateCombinationBeverage} from "./consumption.js";
 const KEYS=["protein","fat","carbs","fiber","energy"];
 export function calculateRecipeNutrients(recipe,foods){
  const totals={};
@@ -15,4 +16,17 @@ export function calculateRecipeNutrients(recipe,foods){
   totals[key]=sum===null?null:sum/recipe.servings;
  }
  return totals;
+}
+
+/** Calculate a Combination's explicit finished beverage volume and ingredient-derived ethanol. */
+export function calculateRecipeBeverage(recipe,foods){
+ const alcoholIngredients=[];
+ for(const ingredient of recipe.ingredients){
+  const food=foods.find(item=>item.id===ingredient.foodId);
+  if(!food)throw new Error("A Combination ingredient no longer exists.");
+  if(!food.beverageInfo||!(food.beverageInfo.alcoholABV>0))continue;
+  const scaled=scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null);
+  alcoholIngredients.push(calculateBeverageContribution(scaled.quantity/recipe.servings,food.beverageInfo));
+ }
+ return calculateCombinationBeverage(recipe.beverageVolumeMlPerServing??null,alcoholIngredients);
 }
