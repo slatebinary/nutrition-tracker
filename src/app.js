@@ -444,7 +444,7 @@ $("recipe-form").addEventListener("submit",async e=>{
   const ingredients=[...rows.map(row=>({foodId:row.querySelector(".recipe-food-select").value,preparationId:row.querySelector(".recipe-preparation-select").value||null,amount:decimalNumber(row.querySelector("input").value),unit:row.querySelector(".recipe-unit-select").value})),...beverageRows.map(row=>({componentType:"direct-beverage",beverageKind:row.querySelector(".recipe-beverage-kind").value,amount:decimalNumber(row.querySelector("input").value),unit:"ml"}))];
   const id=$("recipe-id").value||uid(),old=recipes.find(r=>r.id===id);
   const recipe=validateRecipe({id,name:$("recipe-name").value.trim(),description:$("recipe-description").value.trim(),servings:Number($("recipe-servings").value),beverageVolumeMlPerServing:numberOrNull($("recipe-beverage-volume").value),ingredients,favorite:old?.favorite===true,createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
-  for(const item of ingredients)if(!foods.some(food=>food.id===item.foodId))throw new Error(t("recipeInvalidIngredient"));
+  for(const item of ingredients)if(item.componentType!=="direct-beverage"&&!foods.some(food=>food.id===item.foodId))throw new Error(t("recipeInvalidIngredient"));
   await storeRequest(db,"recipes","readwrite","put",recipe);resetRecipe();await refresh();status(t("saved"));
  }catch(error){alert(error.message);}
 });
