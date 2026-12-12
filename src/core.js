@@ -73,7 +73,7 @@ export function localDateTimeSnapshot(value) {
   if(!Number.isFinite(instant.getTime())||localDateTime(instant)!==value) throw new RangeError("This local time does not exist because the clocks move forward for daylight saving time.");
   return {timestamp:instant.toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",utcOffsetMinutes:-instant.getTimezoneOffset()};
 }
-export export function normalizeFoodRecord(food) {
+export function normalizeFoodRecord(food) {
   food.fiber??=null;
   food.carbConvention??="eu";
   return food;
@@ -84,7 +84,7 @@ export function normalizeEntryRecord(entry) {
   if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}
   return entry;
 }
-function validateFood(food) {
+export function validateFood(food) {
   food.carbConvention??="eu";
   if(!["eu","us"].includes(food.carbConvention))throw new Error("Select a valid carbohydrate label convention.");
   if(food.carbConvention==="us"&&food.carbs!=null&&food.fiber!=null&&food.fiber>food.carbs)throw new Error("Fibre cannot exceed total carbohydrate on a US label.");
