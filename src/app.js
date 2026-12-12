@@ -290,11 +290,11 @@ function renderFluids(){
 }
 let lastSavedFluidId=null,fluidUndoTimer=null;
 function setFluidKind(kind){selectedFluidKind=kind;$("fluid-kind").value=kind;document.querySelectorAll(".fluid-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.fluidKind===kind)));}
-function beginFluidEntry(kind){editingFluid=null;setFluidKind(kind);$("fluid-amount").value="";$("fluid-note").value="";$("fluid-time").value=localDateTime().slice(11,16);$("fluid-cancel").hidden=true;$("fluid-undo").hidden=true;$("fluid-amount").focus();}
+function beginFluidEntry(kind){setFluidKind(kind);}
 function editFluid(id){const item=fluids.find(x=>x.id===id);if(!item)return;editingFluid=item;setFluidKind(item.kind);$("fluid-amount").value=String(item.amountMl);$("fluid-note").value=item.note||"";$("fluid-time").value=item.time;$("fluid-cancel").hidden=false;}
 function resetFluid(){editingFluid=null;$("fluid-amount").value="";$("fluid-note").value="";$("fluid-time").value=localDateTime().slice(11,16);$("fluid-cancel").hidden=true;}
 async function saveFluidEntry(){try{const wasEditing=Boolean(editingFluid),amountMl=numberOrNull($("fluid-amount").value),date=editingFluid?.date??($("diary-date").value||dateKey()),time=$("fluid-time").value,dt=date+"T"+time,kind=selectedFluidKind;if(!amountMl||amountMl<1||amountMl>10000||!Number.isInteger(amountMl)||!time)throw new Error(t("fluidInvalid"));const zone=localDateTimeMetadata(dt),record=validateFluidRecord({id:editingFluid?.id??uid(),date,time,...zone,kind,amountMl,note:$("fluid-note").value.trim(),createdAt:editingFluid?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});await storeRequest(db,"fluids","readwrite","put",record);lastSavedFluidId=wasEditing?null:record.id;resetFluid();await refresh();if(lastSavedFluidId){$("fluid-undo").hidden=false;$("fluid-undo-message").textContent=t("fluidSaved");if(fluidUndoTimer)clearTimeout(fluidUndoTimer);fluidUndoTimer=setTimeout(()=>{$("fluid-undo").hidden=true;lastSavedFluidId=null;},8000);}}catch(error){alert(error.message);}}
-document.querySelectorAll(".fluid-choice").forEach(button=>button.addEventListener("click",()=>beginFluidEntry(button.dataset.fluidKind)));
+document.querySelectorAll(".fluid-choice").forEach(button=>button.addEventListener("click",()=>setFluidKind(button.dataset.fluidKind)));
 document.querySelectorAll("[data-fluid-volume]").forEach(button=>button.addEventListener("click",()=>{$("fluid-amount").value=button.dataset.fluidVolume;}));
 $("fluid-submit").addEventListener("click",saveFluidEntry);
 $("fluid-cancel").addEventListener("click",resetFluid);
