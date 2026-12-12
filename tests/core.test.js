@@ -230,3 +230,21 @@ test("Combination diary logging captures immutable preparation snapshots for eac
  assert.match(app,/function snapshotRecipeIngredients\(recipe\)/);
  assert.match(app,/combinationSnapshot:\{recipeId:recipe\.id,recipeName:recipe\.name,servings:recipe\.servings,ingredients:snapshotRecipeIngredients\(recipe\)\}/);
 });
+
+
+test("legacy default profiles can use newly defined named portion variants",()=>{
+ const food={id:"egg",name:"Egg",unit:"g",baseQuantity:100,protein:13,fat:11,carbs:1,fiber:0,energy:155,carbConvention:"eu",preparations:[
+  {id:"legacy-default",name:"Without shell",isDefault:true,isLegacy:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:13,fat:11,carbs:1,fiber:0,energy:155,carbConvention:"eu"},portions:[{id:"large",name:"Large egg",unit:"large egg",quantity:1,edibleQuantity:60,edibleUnit:"g"}],yieldConversion:null}
+ ]};
+ const result=scalePreparationNutrients(food,2,"large egg","legacy-default");
+ assert.ok(Math.abs(result.nutrients.protein-15.6)<1e-10);
+ assert.equal(result.quantity,120);
+});
+
+test("gross-to-edible yield estimates are supported on the legacy default profile",()=>{
+ const food={id:"apple",name:"Apple",unit:"g",baseQuantity:100,protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu",preparations:[
+  {id:"legacy-default",name:"Whole apple",isDefault:true,isLegacy:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu"},portions:[],yieldConversion:{inputBasis:"gross",outputBasis:"edible",inputUnit:"g",outputUnit:"g",factor:0.88,method:"Measured batch average"}}
+ ]};
+ const result=scalePreparationNutrients(food,180,"g","legacy-default",{quantityBasis:"gross"});
+ assert.equal(result.estimated,true);assert.ok(Math.abs(result.quantity-158.4)<1e-10);
+});
