@@ -272,3 +272,12 @@ const grossWeightUnitMessages={
  fr:{grossWeightEstimateRequiresGrams:"Les estimations de poids brut doivent être saisies en grammes."}
 };
 for(const [locale,extra] of Object.entries(grossWeightUnitMessages))Object.assign(messages[locale],extra);
+
+
+const beverageFoodMessages={
+ "en-US":{beverageInfoHeading:"Beverage properties (optional)",foodIsBeverage:"This Food also counts as a beverage",foodBeverageVolume:"Beverage volume per Food unit (ml)",foodBeverageABV:"Alcohol by volume (ABV %)",beverageInfoHelp:"Use this for milk, beer, wine, spirits and other drinks that also have nutritional values. Plain water, tea and coffee can be recorded directly as beverages."},
+ "en-GB":{beverageInfoHeading:"Beverage properties (optional)",foodIsBeverage:"This Food also counts as a beverage",foodBeverageVolume:"Beverage volume per Food unit (ml)",foodBeverageABV:"Alcohol by volume (ABV %)",beverageInfoHelp:"Use this for milk, beer, wine, spirits and other drinks that also have nutritional values. Plain water, tea and coffee can be recorded directly as beverages."},
+ es:{beverageInfoHeading:"Propiedades de bebida (opcional)",foodIsBeverage:"Este alimento también cuenta como bebida",foodBeverageVolume:"Volumen de bebida por unidad de alimento (ml)",foodBeverageABV:"Alcohol por volumen (ABV %)",beverageInfoHelp:"Utiliza esta opción para leche, cerveza, vino, licores y otras bebidas con valores nutricionales. El agua, el té y el café solos pueden registrarse directamente como bebidas."},
+ fr:{beverageInfoHeading:"Propriétés de boisson (facultatif)",foodIsBeverage:"Cet aliment compte également comme boisson",foodBeverageVolume:"Volume de boisson par unité d’aliment (ml)",foodBeverageABV:"Titre alcoométrique volumique (ABV %)",beverageInfoHelp:"Utilisez cette option pour le lait, la bière, le vin, les spiritueux et les autres boissons ayant aussi des valeurs nutritionnelles. L’eau, le thé et le café nature peuvent être enregistrés directement comme boissons."}
+};
+for(const [locale,extra] of Object.entries(beverageFoodMessages))Object.assign(messages[locale],extra);
