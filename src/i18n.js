@@ -317,3 +317,12 @@ const beverageCombinationGuidance={
  fr:{fluidHelp:"L’eau, le thé et le café nature peuvent être enregistrés directement ici. Si vous ajoutez du lait, du miel, du sucre ou d’autres ingrédients et souhaitez compter leurs nutriments, utilisez une combinaison avec un composant de boisson nature et les ingrédients ; n’enregistrez pas deux fois la même boisson. Enregistrez le lait, la bière, le vin et les spiritueux comme aliments avec des propriétés de boisson lorsque leur valeur nutritionnelle compte."}
 };
 for(const [locale,extra] of Object.entries(beverageCombinationGuidance))Object.assign(messages[locale],extra);
+
+
+const plainBeverageNutrientHelp={
+ "en-US":{recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically. A plain beverage component requires a finished volume. Plain water, tea and coffee contribute zero to the core nutrient totals; use a Food definition if you need their detailed composition."},
+ "en-GB":{recipeBeverageHelp:"Enter the finished drink volume only when this Combination is a beverage. Ingredient volumes are not added automatically. A plain beverage component requires a finished volume. Plain water, tea and coffee contribute zero to the core nutrient totals; use a Food definition if you need their detailed composition."},
+ es:{recipeBeverageHelp:"Introduce el volumen final solo cuando esta combinación sea una bebida. Los volúmenes de los ingredientes no se suman automáticamente. Un componente de bebida simple requiere un volumen final. El agua, el té y el café solos aportan cero a los nutrientes principales; utiliza una definición de alimento si necesitas su composición detallada."},
+ fr:{recipeBeverageHelp:"Indiquez le volume final uniquement si cette combinaison est une boisson. Les volumes des ingrédients ne sont pas additionnés automatiquement. Un composant de boisson nature nécessite un volume final. L’eau, le thé et le café nature apportent zéro aux nutriments principaux ; utilisez une définition d’aliment si vous avez besoin de leur composition détaillée."}
+};
+for(const [locale,extra] of Object.entries(plainBeverageNutrientHelp))Object.assign(messages[locale],extra);
