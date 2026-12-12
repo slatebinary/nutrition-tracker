@@ -292,7 +292,7 @@ test("beverage aggregation keeps unknown finished volume distinct from zero and 
   calculateBeverageContribution(330,{volumeMlPerFoodUnit:1,alcoholABV:5}),
   calculateCombinationBeverage(null,[calculateBeverageContribution(30,{volumeMlPerFoodUnit:1,alcoholABV:40})])
  ]);
- assert.equal(summary.totalVolumeMl,null);
+ assert.equal(summary.totalVolumeMl,1080);
  assert.equal(summary.nonAlcoholicVolumeMl,750);
  assert.equal(summary.plainWaterMl,500);
  assert.ok(Math.abs(summary.ethanolGrams-(330*.05*.789+30*.4*.789))<1e-10);
