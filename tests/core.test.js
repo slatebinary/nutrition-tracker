@@ -170,7 +170,7 @@ test("consumption snapshots preserve profile, selected portion conversion and nu
  ]};
  const snapshot=snapshotPreparationConsumption(food,2,"slice","slice");
  assert.equal(snapshot.profileId,"slice");assert.equal(snapshot.enteredQuantity,2);assert.equal(snapshot.resolvedQuantity,90);
- assert.equal(snapshot.nutrients.protein,22.5);assert.equal(snapshot.conversion.portionId,"slice-45");
+ assert.equal(snapshot.nutrients.protein,22.5);assert.equal(snapshot.profileNutrients.protein,25);assert.equal(snapshot.calculationVersion,1);assert.equal(snapshot.conversion.portionId,"slice-45");
  food.preparations[0].nutrients.protein=99;
  assert.equal(snapshot.nutrients.protein,22.5);
 });
