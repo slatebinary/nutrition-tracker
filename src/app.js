@@ -3,7 +3,7 @@ import {messages,detectLocale} from "./i18n.js";
 import {aggregateDaily,summarize,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "./analytics.js";
 import {calculateRecipeNutrients} from "./recipes.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.23",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.8.24",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let triggerUpdateCheck=()=>{},waitingUpdateVersion="";
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",legacyFavouriteFoodIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]"));}catch{return new Set();}})(),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
 const t=k=>messages[locale][k]??k, uid=()=>crypto.randomUUID();
@@ -142,7 +142,7 @@ function applyLocale(){
  $("entry-submit").textContent=editingEntry?t("update"):t("add");
  $("food-add-toggle").textContent=$("food-form").hidden?t("addNewFood"):t("closeFoodForm");$("food-add-toggle").setAttribute("aria-expanded",String(!$("food-form").hidden));$("food-submit").textContent=t("foodSave");$("recipe-add-toggle").textContent=$("recipe-form").hidden?t("addRecipe"):t("closeForm");$("recipe-add-toggle").setAttribute("aria-expanded",String(!$("recipe-form").hidden));$("recipe-submit").textContent=$("recipe-id").value?t("update"):t("saveRecipe");$("inventory-add-toggle").textContent=$("inventory-form").hidden?t("addInventoryTransaction"):t("closeForm");$("inventory-add-toggle").setAttribute("aria-expanded",String(!$("inventory-form").hidden));$("weight-submit").textContent=t("saveWeight");$("inventory-submit").textContent=t("saveTransaction");
  for(const [id,key] of [["inventory-kind","transaction"],["entry-meal","meal"],["reminder-kind","reminderKind"]]){const el=$(id);for(const option of el.options){const k=option.value;option.textContent=t(k)||t(key);}}
- $("food-package-name").placeholder=t("packageNameExample");$("food-portion-name").placeholder=t("portionNameExample");renderFoodCategoryOptions();for(const id of ["entry-food-category","inventory-food-category","recipe-food-category","food-list-category"])if($(id))populateFoodCategoryFilter($(id));$("food-sort").querySelector('option[value="favourites"]').textContent=t("sortFavouritesFirst");$("food-sort").querySelector('option[value="name"]').textContent=t("sortName");$("food-sort").querySelector('option[value="category"]').textContent=t("sortCategory");$("food-sort").querySelector('option[value="recent"]').textContent=t("sortRecentlyUsed");$("recipe-sort").querySelector('option[value="favourites"]').textContent=t("sortFavouritesFirst");$("recipe-sort").querySelector('option[value="name"]').textContent=t("sortName");for(const id of ["food-list-favourites","recipe-list-favourites"]){$(id).querySelector('option[value="all"]').textContent=t("allItems");$(id).querySelector('option[value="favourites"]').textContent=t("favouritesOnly");}if(waitingUpdateVersion){const updateLabel=t("updateAvailableVersion").replace("{version}",waitingUpdateVersion);$("update-notice-header").textContent=updateLabel;$("update-notice-header").setAttribute("aria-label",updateLabel);$("update-status").textContent=updateLabel;$("update-status-header").textContent=updateLabel;}
+ $("food-package-name").placeholder=t("packageNameExample");$("food-portion-name").placeholder=t("portionNameExample");renderFoodCategoryOptions();for(const id of ["entry-food-category","inventory-food-category","recipe-food-category","food-list-category"])if($(id))populateFoodCategoryFilter($(id));$("food-sort").querySelector('option[value="favourites"]').textContent=t("sortFavouritesFirst");$("food-sort").querySelector('option[value="name"]').textContent=t("sortName");$("food-sort").querySelector('option[value="category"]').textContent=t("sortCategory");$("food-sort").querySelector('option[value="recent"]').textContent=t("sortRecentlyUsed");$("recipe-sort").querySelector('option[value="favourites"]').textContent=t("sortFavouritesFirst");$("recipe-sort").querySelector('option[value="name"]').textContent=t("sortName");for(const id of ["food-list-favourites","recipe-list-favourites"]){$(id).querySelector('option[value="all"]').textContent=t("allItems");$(id).querySelector('option[value="favourites"]').textContent=t("favouritesOnly");}if(waitingUpdateVersion){const updateLabel=t("updateAvailableVersion").replace("{version}",waitingUpdateVersion);$("update-notice-header").textContent=updateLabel;$("update-notice-header").setAttribute("aria-label",updateLabel);$("update-status").textContent=updateLabel;}
   for(const id of ["food-unit"]){const el=$(id);for(const option of el.options)option.textContent=unitName(option.value);}
  for(const [id,keys] of [["weight-range",{"30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["analytics-range",{"7":"range7","30":"range30","90":"range90","180":"range180","365":"range365","all":"rangeAll"}],["weight-history-limit",{"10":"last10","20":"last20","50":"last50","all":"allRecords"}]]){const el=$(id);for(const option of el.options)option.textContent=t(keys[option.value]||option.value);}for(const id of ["chart-density","analytics-chart-density"])$(id).querySelector('option[value="all"]').textContent=t("allPoints");
 }
@@ -534,7 +534,7 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v52"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  const cache=await caches.open("nutrition-tracker-shell-v53"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
   if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
@@ -545,7 +545,7 @@ if("serviceWorker"in navigator){
  function renderWaitingUpdateVersion(version){
   waitingUpdateVersion=version;
   const label=t("updateAvailableVersion").replace("{version}",version);
-  updateStatus.textContent=label;headerUpdateButton.textContent=label;headerUpdateButton.setAttribute("aria-label",label);$("update-status-header").textContent=label;
+  updateStatus.textContent=label;headerUpdateButton.textContent=label;headerUpdateButton.setAttribute("aria-label",label);
  }
  function requestWaitingUpdateVersion(waiting){
   if(waitingVersionRequestFor===waiting)return;
@@ -564,7 +564,7 @@ if("serviceWorker"in navigator){
   applyUpdateButton.hidden=!waiting;headerUpdateButton.hidden=!waiting;
   if(waiting){
    const label=t("updateAvailableVersion").replace("{version}",waitingUpdateVersion||t("versionChecking"));
-   updateStatus.textContent=label;headerUpdateButton.textContent=label;headerUpdateButton.setAttribute("aria-label",label);$("update-status-header").textContent=label;
+   updateStatus.textContent=label;headerUpdateButton.textContent=label;headerUpdateButton.setAttribute("aria-label",label);
    requestWaitingUpdateVersion(appRegistration.waiting);
   }else{
    updateStatus.textContent=updateCompletionMessage||t("updateCurrent");$("update-status-header").textContent="";
