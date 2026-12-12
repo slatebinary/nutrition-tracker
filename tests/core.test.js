@@ -219,10 +219,10 @@ test("diary and Combination UI expose preparation profile selectors",async()=>{
  const fs=await import("node:fs/promises");
  const html=await fs.readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await fs.readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);assert.match(html,/id="preparation-yield-enabled"/);assert.match(html,/id="entry-quantity-basis"/);assert.match(html,/id="food-is-beverage"/);assert.match(html,/id="recipe-beverage-volume"/);
+ assert.match(html,/id="food-preparation-select"/);assert.match(html,/id="preparation-portions"/);assert.match(html,/id="preparation-portion-add"/);assert.match(html,/id="preparation-yield-enabled"/);assert.match(html,/id="entry-quantity-basis"/);assert.match(html,/id="food-is-beverage"/);assert.match(html,/id="recipe-beverage-volume"/);assert.match(html,/id="recipe-add-beverage"/);
  assert.match(html,/id="entry-preparation"/);
  assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId/);
- assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);assert.match(app,/beverage_info_json/);assert.match(app,/beverage_snapshot_json/);assert.match(app,/beverageSnapshot:calculateRecipeBeverage\(recipe,foods\)/);assert.match(app,/summarizeBeverageContributions\(contributions\)/);
+ assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);assert.match(app,/preparation_snapshot_json/);assert.match(app,/preparations_json/);assert.match(app,/ingredient_preparation_id/);assert.match(app,/beverage_info_json/);assert.match(app,/beverage_snapshot_json/);assert.match(app,/beverageSnapshot:calculateRecipeBeverage\(recipe,foods\)/);assert.match(app,/summarizeBeverageContributions\(contributions\)/);assert.match(app,/componentType:"direct-beverage"/);
 });
 
 
@@ -317,4 +317,15 @@ test("Combination alcohol is calculated from ingredient ABV and divided by servi
 
 test("Combination validation rejects a non-positive finished beverage volume",()=>{
  assert.throws(()=>validateRecipe({name:"Drink",servings:1,beverageVolumeMlPerServing:0,ingredients:[{foodId:"tea",amount:250,unit:"ml"}]}),/Finished beverage volume/);
+});
+
+
+test("plain beverage components contribute zero core nutrients and require finished volume",()=>{
+ const tea={componentType:"direct-beverage",beverageKind:"tea",amount:250,unit:"ml"};
+ const recipe={servings:1,beverageVolumeMlPerServing:250,ingredients:[tea]};
+ assert.deepEqual(calculateRecipeNutrients(recipe,[]),{protein:0,fat:0,carbs:0,fiber:0,energy:0});
+ assert.throws(()=>validateRecipe({name:"Tea with milk",servings:1,ingredients:[tea]}),/finished beverage volume/);
+ assert.equal(validateRecipe({name:"Tea with milk",servings:1,beverageVolumeMlPerServing:250,ingredients:[tea]}).beverageVolumeMlPerServing,250);
+ const beverage=calculateRecipeBeverage(recipe,[]);
+ assert.equal(beverage.volumeMl,250);assert.equal(beverage.nonAlcoholicVolumeMl,250);
 });
