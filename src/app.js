@@ -261,10 +261,11 @@ function renderRecipes(){
  }
 }
 function showRecipeForm(open){$("recipe-form").hidden=!open;$("recipe-add-toggle").textContent=open?t("closeForm"):t("addRecipe");$("recipe-add-toggle").setAttribute("aria-expanded",String(open));if(open)$("recipe-form").scrollIntoView({behavior:"smooth",block:"start"});}
+function addRecipeBeverageRow(ingredient={}){const row=document.createElement("div");row.className="recipe-beverage-row";const kind=document.createElement("select");kind.className="recipe-beverage-kind";kind.setAttribute("aria-label",t("plainBeverage"));for(const value of ["water","tea","coffee","other"]){const option=document.createElement("option");option.value=value;option.textContent=t("beverage_"+value);kind.append(option);}kind.value=ingredient.beverageKind??"tea";const amount=document.createElement("input");amount.type="text";amount.inputMode="decimal";amount.pattern="(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})";amount.maxLength=12;amount.value=ingredient.amount??"250";amount.required=true;amount.setAttribute("aria-label",t("amountMl"));amount.addEventListener("input",()=>constrainDecimalInput(amount));const unit=document.createElement("span");unit.textContent="ml";const remove=actionButton(t("remove"),()=>{if(confirmDelete())row.remove();});remove.setAttribute("aria-label",t("removeBeverageComponent"));row.append(kind,amount,unit,remove);$("recipe-ingredients").append(row);}
 function editRecipe(id){
  const recipe=recipes.find(r=>r.id===id);if(!recipe)return;showRecipeForm(true);
  $("recipe-id").value=recipe.id;$("recipe-name").value=recipe.name;$("recipe-servings").value=recipe.servings;$("recipe-beverage-volume").value=recipe.beverageVolumeMlPerServing??"";$("recipe-description").value=recipe.description??"";
- $("recipe-ingredients").replaceChildren();for(const ingredient of recipe.ingredients)addRecipeIngredientRow(ingredient);
+ $("recipe-ingredients").replaceChildren();for(const ingredient of recipe.ingredients){if(ingredient.componentType==="direct-beverage")addRecipeBeverageRow(ingredient);else addRecipeIngredientRow(ingredient);}
  $("recipe-submit").textContent=t("update");$("recipe-cancel").hidden=false;$("recipe-name").focus();
 }
 function resetRecipe(){
@@ -431,6 +432,7 @@ for(const id of ["food-list-search","food-list-category","food-list-favourites"]
  $("food-add-toggle").addEventListener("click",()=>{if($("food-form").hidden){resetFood();showFoodForm(true);$("food-name").focus({preventScroll:true});}else resetFood();});
 
 $("recipe-add-ingredient").addEventListener("click",()=>addRecipeIngredientRow());
+$("recipe-add-beverage").addEventListener("click",()=>addRecipeBeverageRow());
 $("recipe-add-toggle").addEventListener("click",()=>{if($("recipe-form").hidden){resetRecipe();showRecipeForm(true);$("recipe-name").focus({preventScroll:true});}else resetRecipe();});
 $("inventory-add-toggle").addEventListener("click",()=>{$("inventory-form").hidden=!$("inventory-form").hidden;$("inventory-add-toggle").textContent=$("inventory-form").hidden?t("addInventoryTransaction"):t("closeForm");$("inventory-add-toggle").setAttribute("aria-expanded",String(!$("inventory-form").hidden));if(!$("inventory-form").hidden)$("inventory-form").scrollIntoView({behavior:"smooth",block:"start"});});
 $("recipe-cancel").addEventListener("click",resetRecipe);
@@ -438,8 +440,8 @@ startupStage="startup: recipe form listener";
 $("recipe-form").addEventListener("submit",async e=>{
  e.preventDefault();
  try{
-  const rows=[...$("recipe-ingredients").querySelectorAll(".recipe-ingredient-row")];
-  const ingredients=rows.map(row=>({foodId:row.querySelector(".recipe-food-select").value,preparationId:row.querySelector(".recipe-preparation-select").value||null,amount:decimalNumber(row.querySelector("input").value),unit:row.querySelector(".recipe-unit-select").value}));
+  const rows=[...$("recipe-ingredients").querySelectorAll(".recipe-ingredient-row")],beverageRows=[...$("recipe-ingredients").querySelectorAll(".recipe-beverage-row")];
+  const ingredients=[...rows.map(row=>({foodId:row.querySelector(".recipe-food-select").value,preparationId:row.querySelector(".recipe-preparation-select").value||null,amount:decimalNumber(row.querySelector("input").value),unit:row.querySelector(".recipe-unit-select").value})),...beverageRows.map(row=>({componentType:"direct-beverage",beverageKind:row.querySelector(".recipe-beverage-kind").value,amount:decimalNumber(row.querySelector("input").value),unit:"ml"}))];
   const id=$("recipe-id").value||uid(),old=recipes.find(r=>r.id===id);
   const recipe=validateRecipe({id,name:$("recipe-name").value.trim(),description:$("recipe-description").value.trim(),servings:Number($("recipe-servings").value),beverageVolumeMlPerServing:numberOrNull($("recipe-beverage-volume").value),ingredients,favorite:old?.favorite===true,createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
   for(const item of ingredients)if(!foods.some(food=>food.id===item.foodId))throw new Error(t("recipeInvalidIngredient"));
