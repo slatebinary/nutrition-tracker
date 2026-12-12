@@ -216,3 +216,11 @@ es:{fiberHelp:"Déjalo en blanco si se desconoce; cero significa un valor conoci
 fr:{fiberHelp:"Laissez vide si la valeur est inconnue ; zéro indique une valeur connue égale à zéro.",carbConvention:"Convention d’étiquetage des glucides",carbConventionHelp:"Dans l’UE, les glucides excluent les fibres. Aux États-Unis, les glucides totaux incluent les fibres ; les glucides disponibles ne sont calculés que si la quantité de fibres est connue.",carbConvention_eu:"UE — glucides disponibles",carbConvention_us:"États-Unis — glucides totaux"}
 };
 for(const [locale,extra] of Object.entries(v090CarbohydrateMessages))Object.assign(messages[locale],extra);
+
+const v090CarbLabels={
+"en-US":{carbs:"Available carbohydrates",declaredCarbs:"Carbohydrates on label"},
+"en-GB":{carbs:"Available carbohydrates",declaredCarbs:"Carbohydrates on label"},
+es:{carbs:"Carbohidratos disponibles",declaredCarbs:"Carbohidratos declarados en la etiqueta"},
+fr:{carbs:"Glucides disponibles",declaredCarbs:"Glucides indiqués sur l’étiquette"}
+};
+for(const [locale,extra] of Object.entries(v090CarbLabels))Object.assign(messages[locale],extra);
