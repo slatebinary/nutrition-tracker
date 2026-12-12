@@ -5,6 +5,7 @@
 - Add profile-specific named portion variants (for example, small/large eggs and individual almonds) with explicit edible-quantity conversions.
 - Add optional gross-to-edible yield configuration for gram-based profiles. Diary users must explicitly select gross weight; those entries are marked estimated, and inventory deduction uses the gross stock quantity.
 - Capture each ingredient's preparation and nutrient snapshot when logging a Combination serving.
+- Extend diary, food and Combination CSV exports with preparation-profile, yield-estimate and snapshot provenance.
 - Protect preparation profiles referenced by Diary records or saved Combinations from deletion.
 - Preserve v0.9.0 Food records and package conversions through an implicit legacy preparation profile; no IndexedDB schema migration is required for this increment.
 - Add domain validation and tests for profile-specific nutrient scaling, named portion conversions, explicit gross-to-edible yield estimates and historical snapshots.
