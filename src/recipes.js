@@ -8,7 +8,7 @@ export function calculateRecipeNutrients(recipe,foods){
   for(const ingredient of recipe.ingredients){
    const food=foods.find(item=>item.id===ingredient.foodId);
    if(!food){sum=null;break;}
-   const scaled=scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;
+   const scaled=ingredient.componentType==="direct-beverage"?{protein:0,fat:0,carbs:0,fiber:0,energy:0}:scalePreparationNutrients(food,ingredient.amount,ingredient.unit??food.unit,ingredient.preparationId??null).nutrients;
    const value=scaled[key];
    if(value===null||value===undefined||!Number.isFinite(value)){sum=null;break;}
    sum+=value;
@@ -22,6 +22,7 @@ export function calculateRecipeNutrients(recipe,foods){
 export function calculateRecipeBeverage(recipe,foods){
  const alcoholIngredients=[];
  for(const ingredient of recipe.ingredients){
+  if(ingredient.componentType==="direct-beverage")continue;
   const food=foods.find(item=>item.id===ingredient.foodId);
   if(!food)throw new Error("A Combination ingredient no longer exists.");
   if(!food.beverageInfo||!(food.beverageInfo.alcoholABV>0))continue;
