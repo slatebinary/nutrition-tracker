@@ -73,7 +73,18 @@ export function localDateTimeSnapshot(value) {
   if(!Number.isFinite(instant.getTime())||localDateTime(instant)!==value) throw new RangeError("This local time does not exist because the clocks move forward for daylight saving time.");
   return {timestamp:instant.toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",utcOffsetMinutes:-instant.getTimezoneOffset()};
 }
-export function validateFood(food) {
+export export function normalizeFoodRecord(food) {
+  food.fiber??=null;
+  food.carbConvention??="eu";
+  return food;
+}
+export function normalizeEntryRecord(entry) {
+  entry.nutrients??={};
+  entry.nutrients.fiber??=null;
+  if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}
+  return entry;
+}
+function validateFood(food) {
   food.carbConvention??="eu";
   if(!["eu","us"].includes(food.carbConvention))throw new Error("Select a valid carbohydrate label convention.");
   if(food.carbConvention==="us"&&food.carbs!=null&&food.fiber!=null&&food.fiber>food.carbs)throw new Error("Fibre cannot exceed total carbohydrate on a US label.");
@@ -139,8 +150,8 @@ export function openDatabase() {
       }
       if(event.oldVersion<4){
         const normalize=(name,fn)=>{const cursor=tx.objectStore(name).openCursor();cursor.onsuccess=()=>{const cur=cursor.result;if(!cur)return;const value=cur.value;fn(value);cur.update(value);cur.continue();};};
-        normalize("foods",food=>{food.fiber??=null;food.carbConvention??="eu";});
-        normalize("entries",entry=>{entry.nutrients??={};entry.nutrients.fiber??=null;if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}});
+        normalize("foods",normalizeFoodRecord);
+        normalize("entries",normalizeEntryRecord);
       }
     };
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
@@ -183,10 +194,10 @@ export async function restoreBackup(db,raw) {
   if(p.schemaVersion<4){p.data.fluids=[];p.data.settings=[];}
   for(const name of STORES)if(!Array.isArray(p.data?.[name]))throw new Error("Backup is missing "+name+".");
   for(const name of STORES){const ids=new Set();for(const item of p.data[name]){if(!item||typeof item.id!=="string"||!item.id||ids.has(item.id))throw new Error("Invalid or duplicate record ID in "+name+".");ids.add(item.id);}}
-  for(const f of p.data.foods){f.fiber??=null;validateFood(f);}
+  for(const f of p.data.foods){normalizeFoodRecord(f);validateFood(f);}
   const foodIds=new Set(p.data.foods.map(f=>f.id));
   for(const recipe of p.data.recipes){validateRecipe(recipe);for(const ingredient of recipe.ingredients)if(!foodIds.has(ingredient.foodId))throw new Error("Recipe refers to a missing food.");}
-  for(const e of p.data.entries){e.nutrients??={};e.nutrients.fiber??=null;if(e.sourceSnapshot){e.sourceSnapshot.fiber??=null;e.sourceSnapshot.carbConvention??="eu";}validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
+  for(const e of p.data.entries){normalizeEntryRecord(e);validateEntry(e);if(!foodIds.has(e.foodId))throw new Error("Diary entry refers to a missing food.");}
   for(const fluid of p.data.fluids)validateFluidRecord(fluid);
   for(const setting of p.data.settings)if(setting.id==="hydration"&&setting.dailyTargetMl!=null&&(!Number.isFinite(setting.dailyTargetMl)||setting.dailyTargetMl<100||setting.dailyTargetMl>10000))throw new Error("Invalid fluid target in backup.");
   for(const w of p.data.weights)if(!Number.isFinite(w.value)||w.value<=0||!w.timestamp)throw new Error("Invalid weight record in backup.");
