@@ -110,7 +110,6 @@ export function scalePreparationNutrients(food,amount,unit=food.unit,profileId=n
     return {nutrients:scaleNutrients(food,canonical),quantity:canonical,unit:food.unit,estimated:false,profile};
   }
   const converted=preparationQuantityInBasis(profile,amount,unit,options);
-  const factor=converted.quantity/profile.reference.quantity;
   const nutrientFood={...profile.nutrients,baseQuantity:profile.reference.quantity};
   return {
     nutrients:scaleNutrients(nutrientFood,converted.quantity),
@@ -120,6 +119,38 @@ export function scalePreparationNutrients(food,amount,unit=food.unit,profileId=n
     conversion:converted.conversion,
     profile
   };
+}
+
+
+export function validatePreparationProfiles(food) {
+  const profiles=getPreparationProfiles(food);
+  if(!profiles.length)throw new Error("A food must have at least one preparation profile.");
+  const ids=new Set();
+  let defaults=0;
+  for(const profile of profiles){
+    validatePreparationProfile(profile);
+    if(ids.has(profile.id))throw new Error("Preparation profile IDs must be unique within a food.");
+    ids.add(profile.id);
+    if(profile.isDefault)defaults++;
+  }
+  if(defaults!==1)throw new Error("Exactly one preparation profile must be the default.");
+  return profiles;
+}
+
+/** Snapshot the profile and the exact quantity conversion used for a consumption. */
+export function snapshotPreparationConsumption(food,amount,unit=food.unit,profileId=null,options={}) {
+  const result=scalePreparationNutrients(food,amount,unit,profileId,options);
+  return structuredClone({
+    ...snapshotPreparation(food,result.profile.id),
+    enteredQuantity:amount,
+    enteredUnit:unit,
+    quantityBasis:options.quantityBasis??"edible",
+    resolvedQuantity:result.quantity,
+    resolvedUnit:result.unit,
+    estimated:result.estimated,
+    conversion:result.conversion??null,
+    nutrients:result.nutrients
+  });
 }
 
 /** Build an immutable, JSON-safe snapshot of the selected profile and conversion. */
