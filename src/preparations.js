@@ -140,8 +140,11 @@ export function validatePreparationProfiles(food) {
 /** Snapshot the profile and the exact quantity conversion used for a consumption. */
 export function snapshotPreparationConsumption(food,amount,unit=food.unit,profileId=null,options={}) {
   const result=scalePreparationNutrients(food,amount,unit,profileId,options);
+  const profileSnapshot=snapshotPreparation(food,result.profile.id);
   return structuredClone({
-    ...snapshotPreparation(food,result.profile.id),
+    ...profileSnapshot,
+    profileNutrients:profileSnapshot.nutrients,
+    calculationVersion:1,
     enteredQuantity:amount,
     enteredUnit:unit,
     quantityBasis:options.quantityBasis??"edible",
