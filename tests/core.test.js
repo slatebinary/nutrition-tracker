@@ -222,3 +222,11 @@ test("diary and Combination UI expose preparation profile selectors",async()=>{
  assert.match(app,/snapshotPreparationConsumption\(food,amount,enteredUnit,profileId\)/);
  assert.match(app,/preparationId:row\.querySelector\("\.recipe-preparation-select"\)\.value/);
 });
+
+
+test("Combination diary logging captures immutable preparation snapshots for each ingredient",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(app,/function snapshotRecipeIngredients\(recipe\)/);
+ assert.match(app,/combinationSnapshot:\{recipeId:recipe\.id,recipeName:recipe\.name,servings:recipe\.servings,ingredients:snapshotRecipeIngredients\(recipe\)\}/);
+});
