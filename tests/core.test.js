@@ -6,6 +6,7 @@ import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
 import {getPreparationProfiles,validatePreparationProfile,validatePreparationProfiles,preparationQuantityInBasis,scalePreparationNutrients,snapshotPreparationConsumption} from "../src/preparations.js";
 import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions} from "../src/consumption.js";
+import {calculateRecipeBeverage} from "../src/recipes.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
@@ -295,4 +296,20 @@ test("beverage aggregation keeps unknown finished volume distinct from zero and 
  assert.equal(summary.nonAlcoholicVolumeMl,750);
  assert.equal(summary.plainWaterMl,500);
  assert.ok(Math.abs(summary.ethanolGrams-(330*.05*.789+30*.4*.789))<1e-10);
+});
+
+
+test("Food validation accepts valid beverage properties and rejects invalid ABV",()=>{
+ const base={id:"beer",name:"Beer",unit:"ml",baseQuantity:100,protein:0,fat:0,carbs:3,energy:43,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:5}};
+ assert.equal(validateFood(structuredClone(base)).beverageInfo.alcoholABV,5);
+ assert.throws(()=>validateFood({...base,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:105}}),/between 0 and 100/);
+ assert.throws(()=>validateFood({...base,beverageInfo:{volumeMlPerFoodUnit:0,alcoholABV:5}}),/volume per Food unit/);
+});
+
+test("Combination alcohol is calculated from ingredient ABV and divided by servings",()=>{
+ const beer={id:"beer",name:"Beer",unit:"ml",baseQuantity:100,protein:0,fat:0,carbs:3,fiber:0,energy:43,carbConvention:"eu",beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:5}};
+ const recipe={servings:2,beverageVolumeMlPerServing:250,ingredients:[{foodId:"beer",amount:500,unit:"ml"}]};
+ const result=calculateRecipeBeverage(recipe,[beer]);
+ assert.equal(result.volumeMl,250);assert.ok(Math.abs(result.ethanolGrams-9.8625)<1e-10);
+ assert.ok(Math.abs(result.alcoholABV-5)<1e-10);
 });
