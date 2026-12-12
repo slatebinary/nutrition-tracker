@@ -2,6 +2,8 @@
 
 - Add optional preparation profiles to Food definitions, with independent nutrient compositions and EU/US carbohydrate conventions.
 - Add preparation selection to Diary entries and individual Combination ingredients; preserve the selected profile and calculation snapshot in historical records.
+- Add profile-specific named portion variants (for example, small/large eggs and individual almonds) with explicit edible-quantity conversions.
+- Add optional gross-to-edible yield configuration for gram-based profiles. Diary users must explicitly select gross weight; those entries are marked estimated, and inventory deduction uses the gross stock quantity.
 - Capture each ingredient's preparation and nutrient snapshot when logging a Combination serving.
 - Protect preparation profiles referenced by Diary records or saved Combinations from deletion.
 - Preserve v0.9.0 Food records and package conversions through an implicit legacy preparation profile; no IndexedDB schema migration is required for this increment.
