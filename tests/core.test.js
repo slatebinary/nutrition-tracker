@@ -4,6 +4,7 @@ import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validate
 import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
+import {getPreparationProfiles,validatePreparationProfile,validatePreparationProfiles,preparationQuantityInBasis,scalePreparationNutrients,snapshotPreparationConsumption} from "../src/preparations.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
@@ -102,3 +103,88 @@ function fakeDatabase(seed={}){const state=Object.fromEntries(STORES.map(name=>[
 
 test("v4 JSON backup round-trips fluid records, preferences and carbohydrate conventions",async()=>{const seed={foods:[{id:"f",name:"US oats",unit:"g",baseQuantity:100,protein:10,fat:5,carbs:60,fiber:10,carbConvention:"us",energy:350}],entries:[{id:"e",foodId:"f",foodName:"US oats",amount:50,unit:"g",canonicalAmount:50,baseQuantity:100,sourceSnapshot:{baseQuantity:100,protein:10,fat:5,carbs:60,fiber:10,carbConvention:"us",energy:350},date:"2026-12-12",time:"08:00",nutrients:{protein:5,fat:2.5,carbs:25,fiber:5,energy:175}}],fluids:[{id:"w",date:"2026-12-12",time:"09:00",kind:"water",amountMl:300}],settings:[{id:"hydration",dailyTargetMl:2000}]};const source=fakeDatabase(seed),backup=await makeBackup(source.db),payload=JSON.parse(backup).payload;assert.equal(payload.schemaVersion,DB_VERSION);assert.equal(payload.formatVersion,1);const target=fakeDatabase();await restoreBackup(target.db,backup);assert.deepEqual(target.state.foods,seed.foods);assert.deepEqual(target.state.entries,seed.entries);assert.deepEqual(target.state.fluids,seed.fluids);assert.deepEqual(target.state.settings,seed.settings);});
 test("v3 JSON backups restore with fibre unknown and EU carbohydrate convention",async()=>{const payload={format:"nutrition-tracker-backup",schemaVersion:3,exportedAt:"2026-12-12T08:00:00.000Z",data:{foods:[{id:"f",name:"Old food",unit:"g",baseQuantity:100,protein:5,fat:2,carbs:10,energy:80}],entries:[{id:"e",foodId:"f",foodName:"Old food",amount:100,unit:"g",date:"2026-12-12",time:"08:00",nutrients:{protein:5,fat:2,carbs:10,energy:80},sourceSnapshot:{baseQuantity:100,protein:5,fat:2,carbs:10,energy:80}}],weights:[],inventory:[],recipes:[]}};const backup=JSON.stringify({payload,sha256:await checksum(JSON.stringify(payload))}),target=fakeDatabase();await restoreBackup(target.db,backup);assert.equal(target.state.foods[0].fiber,null);assert.equal(target.state.foods[0].carbConvention,"eu");assert.equal(target.state.entries[0].nutrients.fiber,null);assert.equal(target.state.entries[0].sourceSnapshot.carbConvention,"eu");assert.deepEqual(target.state.fluids,[]);assert.deepEqual(target.state.settings,[]);});
+
+
+const appleFood={
+ id:"apple",name:"Apple",unit:"g",baseQuantity:100,
+ preparations:[
+  {id:"whole",name:"Raw, with peel and core",isDefault:true,preparation:{state:"raw",peel:"present",core:"present"},reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu"},portions:[],yieldConversion:null},
+  {id:"peeled-cored",name:"Raw, peeled and cored",isDefault:false,preparation:{state:"raw",peel:"removed",core:"removed"},reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:0.2,fat:0.1,carbs:11,fiber:1.3,energy:45,carbConvention:"eu"},portions:[],yieldConversion:null}
+ ]
+};
+
+test("legacy foods resolve to one implicit preparation profile without changing their records",()=>{
+ const food={id:"old",name:"Old food",unit:"g",baseQuantity:100,protein:10,fat:2,carbs:20,fiber:4,energy:140,carbConvention:"eu",packageInfo:{netWeight:200,nutritionBasis:"net",packageName:"pack"}};
+ const before=structuredClone(food),profiles=getPreparationProfiles(food);
+ assert.equal(profiles.length,1);assert.equal(profiles[0].isLegacy,true);assert.equal(profiles[0].isDefault,true);
+ assert.deepEqual(food,before);
+ assert.deepEqual(scalePreparationNutrients(food,50,"g").nutrients,{protein:5,fat:1,carbs:10,fiber:2,energy:70});
+ assert.deepEqual(validatePreparationProfiles(food).map(x=>x.id),["legacy-default"]);
+});
+
+test("apple preparation profiles keep distinct nutrient compositions",()=>{
+ const whole=scalePreparationNutrients(appleFood,150,"g","whole").nutrients;
+ const peeled=scalePreparationNutrients(appleFood,150,"g","peeled-cored").nutrients;
+ assert.equal(whole.fiber,3.6);assert.equal(peeled.fiber,1.95);
+ assert.equal(whole.carbs,18);assert.equal(peeled.carbs,16.5);
+ assert.equal(getPreparationProfiles(appleFood).length,2);
+});
+
+test("portion conversions belong to a preparation profile and use edible reference quantities",()=>{
+ const food={id:"egg",name:"Egg",unit:"g",baseQuantity:100,preparations:[
+  {id:"shelled",name:"Without shell",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:13,fat:11,carbs:1,fiber:0,energy:155,carbConvention:"eu"},portions:[{id:"large",name:"Large egg",unit:"large egg",quantity:1,edibleQuantity:60,edibleUnit:"g"}]},
+  {id:"shell-on",name:"With shell",isDefault:false,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:11,fat:9,carbs:1,fiber:0,energy:140,carbConvention:"eu"},portions:[{id:"large-shell",name:"Large egg with shell",unit:"large egg with shell",quantity:1,edibleQuantity:68,edibleUnit:"g"}]}
+ ]};
+ assert.equal(preparationQuantityInBasis(getPreparationProfiles(food)[0],2,"large egg").quantity,120);
+ assert.equal(preparationQuantityInBasis(getPreparationProfiles(food)[1],2,"large egg with shell").quantity,136);
+ assert.throws(()=>preparationQuantityInBasis(getPreparationProfiles(food)[0],1,"large egg with shell"),/not available/);
+});
+
+test("gross weight is converted only when the user explicitly selects it and the profile has a yield",()=>{
+ const profile={id:"apple-whole",name:"Whole apple",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:0.3,fat:0.2,carbs:12,fiber:2.4,energy:52,carbConvention:"eu"},portions:[],yieldConversion:{inputBasis:"gross",outputBasis:"edible",inputUnit:"g",outputUnit:"g",factor:0.88,method:"Measured average from this batch"}};
+ assert.throws(()=>preparationQuantityInBasis({...profile,yieldConversion:null},180,"g",{quantityBasis:"gross"}),/No gross-to-edible/);
+ const converted=preparationQuantityInBasis(profile,180,"g",{quantityBasis:"gross"});
+ assert.equal(converted.quantity,158.4);assert.equal(converted.estimated,true);
+ const food={id:"apple",name:"Apple",unit:"g",baseQuantity:100,preparations:[profile]};
+ const result=scalePreparationNutrients(food,180,"g",profile.id,{quantityBasis:"gross"});
+ assert.equal(result.estimated,true);assert.equal(result.quantity,158.4);
+});
+
+test("shell-on egg gross mass cannot be treated as edible mass without a configured yield",()=>{
+ const profile={id:"shell-on",name:"Egg with shell",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:11,fat:9,carbs:1,fiber:0,energy:140,carbConvention:"eu"},portions:[],yieldConversion:null};
+ assert.throws(()=>preparationQuantityInBasis(profile,70,"g",{quantityBasis:"gross"}),/No gross-to-edible/);
+});
+
+test("preparation profiles retain independent EU/US carbohydrate conventions",()=>{
+ const food={id:"bread",name:"Bread",unit:"g",baseQuantity:100,preparations:[
+  {id:"eu",name:"EU label",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:10,fat:2,carbs:30,fiber:8,energy:180,carbConvention:"eu"},portions:[]},
+  {id:"us",name:"US label",isDefault:false,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:10,fat:2,carbs:30,fiber:8,energy:180,carbConvention:"us"},portions:[]}
+ ]};
+ assert.equal(scalePreparationNutrients(food,100,"g","eu").nutrients.carbs,30);
+ assert.equal(scalePreparationNutrients(food,100,"g","us").nutrients.carbs,22);
+});
+
+test("consumption snapshots preserve profile, selected portion conversion and nutrient values",()=>{
+ const food={id:"bread",name:"Protein bread",unit:"g",baseQuantity:100,preparations:[
+  {id:"slice",name:"Standard slice",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:25,fat:4,carbs:10,fiber:8,energy:180,carbConvention:"eu"},portions:[{id:"slice-45",name:"45 g slice",unit:"slice",quantity:1,edibleQuantity:45,edibleUnit:"g"}]}
+ ]};
+ const snapshot=snapshotPreparationConsumption(food,2,"slice","slice");
+ assert.equal(snapshot.profileId,"slice");assert.equal(snapshot.enteredQuantity,2);assert.equal(snapshot.resolvedQuantity,90);
+ assert.equal(snapshot.nutrients.protein,22.5);assert.equal(snapshot.conversion.portionId,"slice-45");
+ food.preparations[0].nutrients.protein=99;
+ assert.equal(snapshot.nutrients.protein,22.5);
+});
+
+test("preparation profile collections require unique IDs and exactly one default",()=>{
+ const valid=structuredClone(appleFood);assert.equal(validatePreparationProfiles(valid).length,2);
+ const duplicate=structuredClone(appleFood);duplicate.preparations[1].id="whole";
+ assert.throws(()=>validatePreparationProfiles(duplicate),/IDs must be unique/);
+ const noDefault=structuredClone(appleFood);noDefault.preparations.forEach(x=>x.isDefault=false);
+ assert.throws(()=>validatePreparationProfiles(noDefault),/Exactly one/);
+});
+
+test("preparation validation rejects invalid yield and nutrient reference data",()=>{
+ const base={id:"p",name:"Peeled",isDefault:true,reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:1,fat:1,carbs:2,fiber:3,energy:20,carbConvention:"us"},portions:[]};
+ assert.throws(()=>validatePreparationProfile(base),/Fibre cannot exceed/);
+ assert.throws(()=>validatePreparationProfile({...base,nutrients:{...base.nutrients,fiber:1},yieldConversion:{inputBasis:"gross",outputBasis:"edible",inputUnit:"g",outputUnit:"g",factor:1.2,method:"estimate"}}),/yield must be a factor/);
+});
