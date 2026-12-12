@@ -840,3 +840,17 @@ test("v0.10.3 beverage summary uses one row and hides unavailable volume metrics
  assert.match(app,/if\(value===null\|\|value===undefined\|\|!Number\.isFinite\(value\)\)continue/);
  assert.match(app,/summary\.hidden=summary\.querySelector\("\.metric"\)===null&&!hydrationTargetMl/);
 });
+
+
+test("v0.10.4 selected beverage buttons have clear states and Undo displays an eight-second countdown",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+ assert.equal(pkg.version,"0.10.4");assert.match(app,/APP_VERSION="v0\\.10\\.4"/);assert.match(html,/id="app-version-header">v0\\.10\\.4/);assert.match(sw,/APP_VERSION="v0\\.10\\.4"/);assert.match(sw,/nutrition-tracker-shell-v59/);
+ assert.match(html,/data-fluid-volume="250" aria-pressed="false"/);
+ assert.match(app,/function setFluidVolume\\(amount\\)/);assert.match(app,/button\\.setAttribute\\("aria-pressed",String\\(Number\\(button\\.dataset\\.fluidVolume\\)===Number\\(amount\\)\\)\\)/);
+ assert.match(css,/\\.fluid-volume-shortcuts button\\[aria-pressed="true"\\]/);assert.match(css,/\\.fluid-choice\\[aria-pressed="true"\\]/);
+ assert.match(app,/function startFluidUndo\\(id\\)/);assert.match(app,/fluidUndoExpiresAt=Date\\.now\\(\\)\\+8000/);assert.match(app,/Math\\.ceil\\(\\(fluidUndoExpiresAt-Date\\.now\\(\\)\\)\\/1000\\)/);assert.match(app,/setInterval\\(updateFluidUndoCountdown,250\\)/);assert.match(app,/clearInterval\\(fluidUndoTimer\\)/);
+});
