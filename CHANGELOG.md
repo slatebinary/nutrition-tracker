@@ -1,3 +1,10 @@
+## v0.10.5 — Beverage food category and food-save fix (2026-12-12)
+
+- Add a dedicated Beverages category to the food library in English (US/UK), Spanish and French, including category filtering and sorting.
+- Fix a temporal-dead-zone error in the food save handler by calculating the entered energy value before assigning it to the active default preparation.
+- Preserve alcohol ABV validation and ethanol-derived energy calculations; a 40% ABV spirit can now be saved as a Food with beverage properties.
+- Increment the offline shell cache so installed PWAs receive the updated application files.
+
 ## v0.10.4 — Clear selection states and countdown Undo (2026-12-12)
 
 - Increase contrast and visual weight for selected Water, Tea and Coffee buttons and selected volume shortcuts, with a visible keyboard-focus indicator and dark-mode colours.
