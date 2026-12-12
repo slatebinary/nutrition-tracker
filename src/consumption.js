@@ -48,7 +48,7 @@ export function fluidConsumptionContribution(record){
  */
 export function calculateCombinationBeverage(finishedVolumeMlPerServing,ingredientContributions=[]){
  if(finishedVolumeMlPerServing!=null&&!positive(finishedVolumeMlPerServing))throw new Error("Finished beverage volume must be greater than zero.");
- const beverageIngredients=ingredientContributions.filter(item=>item?.isBeverage);
+ const beverageIngredients=ingredientContributions.filter(item=>item?.ethanolGrams>0);
  const ethanolGrams=beverageIngredients.reduce((sum,item)=>sum+(item.ethanolGrams??0),0);
  const isBeverage=finishedVolumeMlPerServing!=null||beverageIngredients.length>0;
  const volumeMl=finishedVolumeMlPerServing??null;
