@@ -804,6 +804,7 @@ test("v0.10.3 Diary uses a single beverage-entry panel with equal-width type sel
  assert.match(html,/id="fluid-choice-water" aria-pressed="true"/);
  assert.match(html,/id="fluid-choice-tea" aria-pressed="false"/);
  assert.match(html,/id="fluid-choice-coffee" aria-pressed="false"/);
+ assert.match(html,/id="fluid-choice-group" role="group"/);
  assert.match(html,/id="fluid-amount" type="number"/);
  assert.match(html,/id="fluid-time" type="time"/);
  assert.match(html,/id="fluid-submit"/);
