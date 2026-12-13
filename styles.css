@@ -226,3 +226,6 @@ html[data-theme="dark"] .fluid-choice[aria-pressed="true"],html[data-theme="dark
 .food-advanced-section[open]>summary{margin-bottom:.65rem;}
 #food-nutrition-status{margin:.25rem 0;font-size:.88rem;}
 #food-nutrition-status.warning{color:#9a5b08;font-weight:600;}
+
+/* v0.10.11: make preparation management actions easier to scan. */
+#preparation-add,#preparation-remove{min-height:44px;}
