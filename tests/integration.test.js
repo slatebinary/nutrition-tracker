@@ -6,7 +6,7 @@ import {defaultFoodQuantity,localDateTimeSnapshot,dateKey} from "../src/core.js"
 import {aggregateDaily,summarizePeriodAverages,rollingAverageSeries,fixedAverageSeries,timeScalePositions} from "../src/analytics.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "../src/backup-reminders.js";
 import {defaultBeverageVolumePerFoodUnit} from "../src/consumption.js";
-import {getPreparationPresets} from "../src/preparations.js";
+import {getPreparationPresets,scalePreparationNutrients} from "../src/preparations.js";
 
 test("every statically referenced application element exists in the HTML shell",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -992,7 +992,7 @@ test("declared energy consistency uses a 10 kcal or 5 percent tolerance and incl
 });
 test("scaled nutrient data uses a calculated energy fallback without changing declared energy",()=>{
  const result=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:null,baseQuantity:100},50);
- assert.equal(result.energy,127.5);assert.equal(result.energyEstimated,true);
+ assert.equal(result.energy,132.5);assert.equal(result.energyEstimated,true);
  const declared=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:250,baseQuantity:100},50);
  assert.equal(declared.energy,125);assert.equal(declared.energyEstimated,false);
 });
@@ -1001,4 +1001,11 @@ test("food editor displays localized estimated-energy guidance and a live estima
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="food-energy-estimate"/);assert.match(app,/function updateFoodEnergyEstimate\(profile\)/);
  for(const locale of Object.keys(messages)){for(const key of ["energyEstimateUnavailable","energyEstimateFallback","energyEstimateConsistent","energyEstimateReview","energyEstimateLibrary","estimatedEnergy"])assert.ok(messages[locale][key],locale+" "+key);}
+});
+
+test("Diary nutrient scaling estimates ethanol energy and marks it as estimated",()=>{
+ const food={id:"spirit",name:"Spirit",unit:"ml",baseQuantity:100,protein:0,fat:0,carbs:0,fiber:0,carbConvention:"eu",energy:null,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:40}};
+ const scaled=scalePreparationNutrients(food,100).nutrients;
+ assert.ok(Math.abs(scaled.energy-220.92)<1e-9);
+ assert.equal(scaled.energyEstimated,true);
 });
