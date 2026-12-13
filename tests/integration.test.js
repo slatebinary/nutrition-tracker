@@ -797,16 +797,16 @@ test("beverage volume defaults only for millilitre-based Foods",async()=>{
  assert.match(app,/food-beverage-volume"\)\.addEventListener\("input"/);
 });
 
-test("v0.10.14 release metadata and offline shell cache are consistent",async()=>{
+test("v0.10.15 release metadata and offline shell cache are consistent",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.14");
- assert.match(app,/APP_VERSION="v0\.10\.14"/);
- assert.match(html,/id="app-version-header">v0\.10\.14/);
- assert.match(sw,/APP_VERSION="v0\.10\.14"/);
- assert.match(sw,/nutrition-tracker-shell-v69/);
+ assert.equal(pkg.version,"0.10.15");
+ assert.match(app,/APP_VERSION="v0\\.10\\.15"/);
+ assert.match(html,/id="app-version-header">v0\\.10\\.15/);
+ assert.match(sw,/APP_VERSION="v0\\.10\\.15"/);
+ assert.match(sw,/nutrition-tracker-shell-v70/);
 });
 
 
@@ -876,17 +876,17 @@ test("v0.10.11 places preparation profiles near the top of the Food form",async(
  assert.match(html,/id="preparation-add"/);
 });
 
-test("v0.10.14 selected beverage buttons have clear states and Undo displays an eight-second countdown",async()=>{
+test("v0.10.15 release metadata and selected beverage controls remain consistent",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.14");
- assert.ok(app.includes('APP_VERSION="v0.10.14"'));
- assert.ok(html.includes('id="app-version-header">v0.10.14'));
- assert.ok(sw.includes('APP_VERSION="v0.10.14"'));
- assert.ok(sw.includes("nutrition-tracker-shell-v69"));
+ assert.equal(pkg.version,"0.10.15");
+ assert.ok(app.includes('APP_VERSION="v0.10.15"'));
+ assert.ok(html.includes('id="app-version-header">v0.10.15'));
+ assert.ok(sw.includes('APP_VERSION="v0.10.15"'));
+ assert.ok(sw.includes("nutrition-tracker-shell-v70"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
  assert.ok(app.includes('button.setAttribute("aria-pressed",String(Number(button.dataset.fluidVolume)===Number(amount)))'));
@@ -1049,4 +1049,27 @@ test("Food editor clearly labels nutrient grams and provides localized live mass
  assert.match(app,/function updateFoodNutrientMassValidity\(\)/);
  assert.match(app,/setCustomValidity\(message\)/);
  for(const locale of Object.keys(messages))for(const key of ["proteinGrams","fatGrams","carbsGrams","fiberGrams","unitHint","nutrientMassError"])assert.ok(messages[locale][key],locale+" "+key);
+});
+
+
+test("v0.10.15 protects the default preparation name but leaves its nutrition editable",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/name:profile\.isDefault\?t\("preparationDefaultName"\):profile\.name/);
+ assert.match(app,/\$\("food-preparation-name"\)\.readOnly=profile\.isDefault/);
+ assert.match(app,/if\(!profile\.isDefault\)profile\.name=/);
+ assert.match(app,/if\(!profile\.isDefault\)profile\.name=t\(preset\.nameKey\)/);
+ assert.match(app,/\$\("preparation-remove"\)\.disabled=profile\.isDefault===true/);
+ assert.match(html,/id="preparation-name-help"/);
+});
+test("v0.10.15 preparation creation requires explicit confirmation and keeps the new profile active",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
+ assert.match(app,/pendingFoodPreparationId=profile\.id/);
+ assert.match(app,/preparationAddConfirm/);
+ assert.match(app,/pendingFoodPreparationId\)throw new Error\(t\("preparationAddMustConfirm"\)\)/);
+ assert.match(app,/loadPreparationDraft\(profile\.id\);\s*\$\("food-preparation-select"\)\.disabled=false/);
+ assert.match(app,/event=>\{if\(pendingFoodPreparationId\)/);
+ for(const locale of Object.keys(messages))for(const key of ["preparationAddConfirm","preparationAdded","preparationAddMustConfirm","preparationDefaultNameHelp"])assert.ok(messages[locale][key],locale+" "+key);
+ assert.match(i18n,/Add this profile/);
 });
