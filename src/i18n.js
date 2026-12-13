@@ -365,3 +365,12 @@ const preparationWorkflowMessages={
  fr:{preparationAdd:"Ajouter une autre préparation",preparationAddConfirm:"Ajouter ce profil",preparationAdded:"Profil de préparation ajouté et activé.",preparationAddMustConfirm:"Cliquez sur « Ajouter ce profil » pour confirmer la nouvelle préparation avant d’enregistrer l’aliment.",preparationDefaultNameHelp:"Le nom du profil par défaut est protégé. Ses valeurs nutritionnelles restent modifiables."}
 };
 for(const [locale,extra] of Object.entries(preparationWorkflowMessages))Object.assign(messages[locale],extra);
+
+
+const preparationWorkflowHelp={
+ "en-US":"Most foods need only the default preparation. To create another, click “Add another preparation”, edit the new profile, then click “Add this profile”. It will become active. Its nutrition values start blank; enter them before use.",
+ "en-GB":"Most foods need only the default preparation. To create another, click “Add another preparation”, edit the new profile, then click “Add this profile”. It will become active. Its nutrition values start blank; enter them before use.",
+ es:"La mayoría de los alimentos solo necesitan la preparación predeterminada. Para crear otra, pulsa «Añadir otra preparación», edita el nuevo perfil y después pulsa «Añadir este perfil». Quedará activado. Sus valores nutricionales empiezan vacíos; introdúcelos antes de utilizarlo.",
+ fr:"La plupart des aliments n’ont besoin que de la préparation par défaut. Pour en créer une autre, cliquez sur « Ajouter une autre préparation », modifiez le nouveau profil, puis cliquez sur « Ajouter ce profil ». Il sera activé. Ses valeurs nutritionnelles sont initialement vides ; renseignez-les avant de l’utiliser."
+};
+for(const [locale,help] of Object.entries(preparationWorkflowHelp))messages[locale].preparationProfilesHelp=help;
