@@ -1,4 +1,10 @@
 import {foodQuantityInBasis,scaleNutrients} from "./core.js";
+import {ETHANOL_DENSITY_G_PER_ML} from "./consumption.js";
+function alcoholGramsPerBase(food,baseQuantity){
+ const info=food.beverageInfo;
+ if(!info||!Number.isFinite(info.volumeMlPerFoodUnit)||info.volumeMlPerFoodUnit<=0||!Number.isFinite(info.alcoholABV)||info.alcoholABV<=0)return 0;
+ return baseQuantity*info.volumeMlPerFoodUnit*info.alcoholABV/100*ETHANOL_DENSITY_G_PER_ML;
+}
 
 const PREPARATION_PRESETS = [
   // Fruit: names are recognised in English, Spanish and French.
@@ -172,7 +178,7 @@ export function scalePreparationNutrients(food,amount,unit=food.unit,profileId=n
       const canonical=foodQuantityInBasis(food,amount,unit);
       converted={quantity:canonical,unit:food.unit,estimated:false,conversion:null};
     }
-    return {nutrients:scaleNutrients(food,converted.quantity),quantity:converted.quantity,unit:converted.unit,estimated:converted.estimated,conversion:converted.conversion,profile};
+    return {nutrients:scaleNutrients(food,converted.quantity,{alcoholGramsPerBase:alcoholGramsPerBase(food,food.baseQuantity||100)}),quantity:converted.quantity,unit:converted.unit,estimated:converted.estimated,conversion:converted.conversion,profile};
   }
   let converted;
   try{converted=preparationQuantityInBasis(profile,amount,unit,options);}
@@ -183,7 +189,7 @@ export function scalePreparationNutrients(food,amount,unit=food.unit,profileId=n
   }
   const nutrientFood={...profile.nutrients,baseQuantity:profile.reference.quantity};
   return {
-    nutrients:scaleNutrients(nutrientFood,converted.quantity),
+    nutrients:scaleNutrients(nutrientFood,converted.quantity,{alcoholGramsPerBase:alcoholGramsPerBase(food,profile.reference.quantity)}),
     quantity:converted.quantity,
     unit:converted.unit,
     estimated:converted.estimated,
