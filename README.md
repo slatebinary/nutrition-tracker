@@ -2,7 +2,7 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-**Current release:** v0.10.6. This patch clarifies beverage-volume conversions and applies a safe default only to millilitre-based Foods.
+**Current release:** v0.10.7. This patch separates alcohol metrics from hydration tiles and makes Preparation profiles more visible in the Food editor.
 
 ## Main features
 
@@ -76,6 +76,6 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Release status
 
-**Current release:** v0.10.6. See CHANGELOG.md for the release history and feature changes.
+**Current release:** v0.10.7. See CHANGELOG.md for the release history and feature changes.
 
 See CHANGELOG.md for the development history.
