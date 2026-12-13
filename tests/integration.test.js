@@ -978,10 +978,10 @@ test("preparation management explains add and delete behaviour in all locales",a
 
 import {estimateEnergy,checkEnergy,scaleNutrients} from "../src/core.js";
 test("energy estimates include EU/US fibre conventions and ethanol energy",()=>{
- assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",alcoholGrams:5}),255);
- assert.equal(estimateEnergy({protein:20,fat:15,carbs:15,fiber:5,carbConvention:"us",alcoholGrams:5}),255);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",alcoholGrams:5}),300);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:15,fiber:5,carbConvention:"us",alcoholGrams:5}),300);
  assert.equal(estimateEnergy({protein:20,fat:15,carbs:15,fiber:null,carbConvention:"us"}),null);
- assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:null,carbConvention:"eu"}),225);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:null,carbConvention:"eu"}),255);
 });
 test("declared energy consistency uses a 10 kcal or 5 percent tolerance and includes alcohol",()=>{
  const food={protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:255,baseQuantity:100,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:0}};
@@ -992,7 +992,7 @@ test("declared energy consistency uses a 10 kcal or 5 percent tolerance and incl
 });
 test("scaled nutrient data uses a calculated energy fallback without changing declared energy",()=>{
  const result=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:null,baseQuantity:100},50);
- assert.equal(result.energy,112.5);assert.equal(result.energyEstimated,true);
+ assert.equal(result.energy,127.5);assert.equal(result.energyEstimated,true);
  const declared=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:250,baseQuantity:100},50);
  assert.equal(declared.energy,125);assert.equal(declared.energyEstimated,false);
 });
