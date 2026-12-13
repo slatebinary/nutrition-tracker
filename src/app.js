@@ -226,7 +226,8 @@ function updateFoodNutritionStatus(profile){
  const values=profile?.nutrients??{},base=Number($("food-base").value)||100;
  const beverageInfo=$("food-is-beverage").checked?{volumeMlPerFoodUnit:numberOrNull($("food-beverage-volume").value),alcoholABV:numberOrNull($("food-beverage-abv").value)}:null;
  const alcoholGrams=beverageInfo?.volumeMlPerFoodUnit>0&&beverageInfo?.alcoholABV>0?base*beverageInfo.volumeMlPerFoodUnit*beverageInfo.alcoholABV/100*0.789:0;
- const estimated=estimateEnergy({...values,alcoholGrams})!==null;
+ const massInvalid=nutrientMassExceedsBasis(values,base,$("food-unit").value);
+ const estimated=!massInvalid&&estimateEnergy({...values,alcoholGrams})!==null;
  const hasEnergy=values.energy!==null&&values.energy!==undefined&&values.energy!=="";
  const known=["protein","fat","carbs"].filter(key=>values[key]!==null&&values[key]!==undefined&&values[key]!=="").length+(hasEnergy||estimated?1:0);
  const complete=known===4;
