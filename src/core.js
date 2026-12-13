@@ -20,7 +20,7 @@ export function checkEnergy(food, toleranceKcal = 10) {
   const estimate=estimateEnergy({...food,alcoholGrams});
   if(estimate===null)return {status:"insufficient-data",estimate,difference:null};
   if(food.energy==null)return {status:"estimate-only",estimate,difference:null};
-  const difference=food.energy-estimate,limit=Math.max(toleranceKcal,Math.abs(food.energy)*0.05);
+  const difference=food.energy-estimate,limit=Math.max(toleranceKcal,Math.abs(food.energy)*0.075);
   return {status:Math.abs(difference)<=limit?"consistent":"review",estimate,difference,limit};
 }
 export function foodQuantityInBasis(food, amount, unit = food.unit) {
