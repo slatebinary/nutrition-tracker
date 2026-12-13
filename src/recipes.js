@@ -16,7 +16,7 @@ export function calculateRecipeNutrients(recipe,foods){
   }
   totals[key]=sum===null?null:sum/recipe.servings;
  }
- totals.energyEstimated=totals.energy!==null&&estimatedEnergy;
+ if(totals.energy!==null&&estimatedEnergy)totals.energyEstimated=true;
  return totals;
 }
 
