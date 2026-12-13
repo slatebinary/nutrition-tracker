@@ -91,6 +91,16 @@ export function normalizeEntryRecord(entry) {
   if(entry.sourceSnapshot){entry.sourceSnapshot.fiber??=null;entry.sourceSnapshot.carbConvention??="eu";}
   return entry;
 }
+export function nutrientMassExceedsBasis(nutrients={},referenceQuantity,unit="g") {
+  if(unit!=="g"||!Number.isFinite(referenceQuantity)||referenceQuantity<=0)return false;
+  const convention=nutrients.carbConvention??"eu";
+  const keys=convention==="us"?["protein","fat","carbs"]:["protein","fat","carbs","fiber"];
+  const known=keys.filter(key=>nutrients[key]!==null&&nutrients[key]!==undefined&&nutrients[key]!=="");
+  if(!known.length)return false;
+  const total=known.reduce((sum,key)=>sum+Number(nutrients[key]),0);
+  // Allow 1% for label rounding, but never accept grossly impossible totals.
+  return total>referenceQuantity*1.01;
+}
 export function validateFood(food) {
   food.carbConvention??="eu";
   if(!["eu","us"].includes(food.carbConvention))throw new Error("Select a valid carbohydrate label convention.");
@@ -100,6 +110,7 @@ export function validateFood(food) {
   if(food.unit==="custom"&&!food.customUnit?.trim())throw new Error("Enter the name of the custom unit.");
   if (!Number.isFinite(food.baseQuantity)||food.baseQuantity<=0) throw new Error("Base quantity must be greater than zero.");
   for(const key of ["protein","fat","carbs","fiber","energy"]) if(food[key]!==null&&food[key]!==undefined&&(!Number.isFinite(food[key])||food[key]<0)) throw new Error("Nutrient values must be non-negative numbers or blank.");
+  if(nutrientMassExceedsBasis(food,food.baseQuantity,food.unit))throw new Error("NUTRIENT_MASS_EXCEEDS_BASIS");
   if(food.beverageInfo){const beverage=food.beverageInfo;if(!Number.isFinite(beverage.volumeMlPerFoodUnit)||beverage.volumeMlPerFoodUnit<=0)throw new Error("Beverage volume per Food unit must be greater than zero.");if(beverage.alcoholABV!=null&&(!Number.isFinite(beverage.alcoholABV)||beverage.alcoholABV<0||beverage.alcoholABV>100))throw new Error("Alcohol by volume must be between 0 and 100 percent.");}
   if (food.packageInfo) {
     const p = food.packageInfo;
