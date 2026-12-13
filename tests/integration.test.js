@@ -1001,7 +1001,7 @@ test("scaled nutrient data uses a calculated energy fallback without changing de
 });
 test("zero macronutrients count as known and calculated energy completes the nutrition status",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/const estimated=estimateEnergy\(\{\.\.\.values,alcoholGrams\}\)!==null/);
+ assert.match(app,/const estimated=!massInvalid&&estimateEnergy\(\{\.\.\.values,alcoholGrams\}\)!==null/);
  assert.match(app,/hasEnergy\|\|estimated\?1:0/);
  assert.match(app,/function updateFoodNutritionStatus\(profile\)/);
  const {estimateEnergy,scaleNutrients}=await import("../src/core.js");
