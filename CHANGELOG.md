@@ -1,3 +1,12 @@
+## v0.10.14 — explicit nutrient units and impossible-mass validation (2026-12-13)
+
+- Label Protein, Fat, Carbohydrates and Fibre with their expected unit, grams (g), and clarify that all nutrient values are entered per the nutrition-basis quantity shown in the form.
+- Add a white-sugar example to prevent confusing 400 kcal with 400 g of carbohydrate: 100 g of white sugar contains 100 g of carbohydrate.
+- Validate the combined mass of known macronutrients against gram-based reference quantities, allowing a 1% rounding margin. EU fibre is counted separately; US fibre is not double-counted because it is already included in total carbohydrate. Volume and discrete-unit references are not subjected to an inappropriate gram-to-millilitre assumption.
+- Apply the same validation to every preparation profile and imported/restored food record. Invalid values are blocked before saving, with localized guidance and live form feedback.
+- Suppress the energy estimate while the nutrient mass is physically inconsistent, preventing implausible values from entering Diary totals.
+- Add regression tests for white sugar, EU/US fibre conventions, preparation profiles, translations and UI validation. No database migration or changes to existing saved records; refresh offline cache.
+
 ## v0.10.13 — correct energy completeness and comparison tolerance (2026-12-13)
 
 - Treat explicitly entered zero values as known nutrient data and count a complete calculated energy estimate as satisfying the energy field in the Food form.
