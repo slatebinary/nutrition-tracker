@@ -217,8 +217,6 @@ function renderPreparationPresetOptions(){
 function selectedPreparationPreset(){const presets=getPreparationPresets({name:$("food-name").value,category:$("food-category").value});return presets.find(preset=>preset.id===$("preparation-preset-select").value)||null;}
 function applyPreparationPreset(){
  saveActivePreparationDraft();const profile=foodPreparationDrafts.find(item=>item.id===activeFoodPreparationId),preset=selectedPreparationPreset();if(!profile||!preset)return;
- const hasNutrients=Object.entries(profile.nutrients??{}).some(([key,value])=>key!=="carbConvention"&&value!==null&&value!==undefined);
- if(hasNutrients&&!confirm(t("preparationPresetApplyConfirm")))return;
  profile.name=t(preset.nameKey);profile.preparation=structuredClone(preset.preparation);profile.presetId=preset.id;
  refreshPreparationSelector();loadPreparationDraft(profile.id);
 }
