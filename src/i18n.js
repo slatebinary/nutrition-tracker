@@ -356,3 +356,12 @@ const nutrientEntryMessages={
  fr:{proteinGrams:"Protéines (g)",fatGrams:"Lipides (g)",carbsGrams:"Glucides (g)",fiberGrams:"Fibres (g)",unitHint:"Saisissez les quantités de nutriments en grammes (g) pour la quantité de référence indiquée ci-dessus. Par exemple, 100 g de sucre blanc contiennent 100 g de glucides, et non 400 g. Sur les étiquettes de l’UE, les fibres sont séparées ; sur les étiquettes américaines, elles sont incluses dans les glucides totaux.",nutrientMassError:"La masse des nutriments saisie dépasse le poids de référence de l’aliment. Vérifiez les valeurs et la quantité de référence nutritionnelle."}
 };
 for(const [locale,extra] of Object.entries(nutrientEntryMessages))Object.assign(messages[locale],extra);
+
+
+const preparationWorkflowMessages={
+ "en-US":{preparationAdd:"Add another preparation",preparationAddConfirm:"Add this profile",preparationAdded:"Preparation profile added and is now active.",preparationAddMustConfirm:"Click “Add this profile” to confirm the new preparation before saving the food.",preparationDefaultNameHelp:"The default profile name is protected. Its nutrition values remain editable."},
+ "en-GB":{preparationAdd:"Add another preparation",preparationAddConfirm:"Add this profile",preparationAdded:"Preparation profile added and is now active.",preparationAddMustConfirm:"Click “Add this profile” to confirm the new preparation before saving the food.",preparationDefaultNameHelp:"The default profile name is protected. Its nutrition values remain editable."},
+ es:{preparationAdd:"Añadir otra preparación",preparationAddConfirm:"Añadir este perfil",preparationAdded:"Perfil de preparación añadido y activado.",preparationAddMustConfirm:"Pulsa «Añadir este perfil» para confirmar la nueva preparación antes de guardar el alimento.",preparationDefaultNameHelp:"El nombre del perfil predeterminado está protegido. Sus valores nutricionales siguen siendo editables."},
+ fr:{preparationAdd:"Ajouter une autre préparation",preparationAddConfirm:"Ajouter ce profil",preparationAdded:"Profil de préparation ajouté et activé.",preparationAddMustConfirm:"Cliquez sur « Ajouter ce profil » pour confirmer la nouvelle préparation avant d’enregistrer l’aliment.",preparationDefaultNameHelp:"Le nom du profil par défaut est protégé. Ses valeurs nutritionnelles restent modifiables."}
+};
+for(const [locale,extra] of Object.entries(preparationWorkflowMessages))Object.assign(messages[locale],extra);
