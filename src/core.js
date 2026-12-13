@@ -7,17 +7,21 @@ export function numberOrNull(value) {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
-export function estimateEnergy({ protein, fat, carbs, fiber=null, carbConvention="eu" }) {
+export function estimateEnergy({ protein, fat, carbs, fiber=null, carbConvention="eu", alcoholGrams=0 }) {
   const availableCarbs=carbConvention==="us"?(fiber==null?null:carbs==null?null:carbs-fiber):carbs;
   const values=[protein,fat,availableCarbs];
-  if(values.some(v=>v===null||v===undefined||!Number.isFinite(v))||(fiber!=null&&(!Number.isFinite(fiber)||fiber<0)))return null;
-  return 4*protein+9*fat+4*availableCarbs+(fiber==null?0:2*fiber);
+  if(values.some(v=>v===null||v===undefined||!Number.isFinite(v))||(fiber!=null&&(!Number.isFinite(fiber)||fiber<0))||!Number.isFinite(alcoholGrams)||alcoholGrams<0)return null;
+  return 4*protein+9*fat+4*availableCarbs+(fiber==null?0:2*fiber)+7*alcoholGrams;
 }
 export function checkEnergy(food, toleranceKcal = 10) {
-  const estimate = estimateEnergy(food);
-  if (estimate === null || food.energy == null) return {status:"insufficient-data",estimate,difference:null};
-  const difference = food.energy - estimate;
-  return {status:Math.abs(difference)<=toleranceKcal?"consistent":"review",estimate,difference};
+  const info=food.beverageInfo,base=Number(food.baseQuantity)||100;
+  const alcoholGrams=info&&Number.isFinite(info.volumeMlPerFoodUnit)&&info.volumeMlPerFoodUnit>0&&Number.isFinite(info.alcoholABV)&&info.alcoholABV>0
+    ?base*info.volumeMlPerFoodUnit*info.alcoholABV/100*0.789:0;
+  const estimate=estimateEnergy({...food,alcoholGrams});
+  if(estimate===null)return {status:"insufficient-data",estimate,difference:null};
+  if(food.energy==null)return {status:"estimate-only",estimate,difference:null};
+  const difference=food.energy-estimate,limit=Math.max(toleranceKcal,Math.abs(food.energy)*0.05);
+  return {status:Math.abs(difference)<=limit?"consistent":"review",estimate,difference,limit};
 }
 export function foodQuantityInBasis(food, amount, unit = food.unit) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Quantity must be greater than zero.");
@@ -51,10 +55,13 @@ export function foodQuantityUnits(food) {
   if (hasBasisWeight && info.nutritionBasis === "drained" && info.portionName && (info.portionWeight > 0 || info.portionsPerPackage > 0)) units.push({ value: info.portionName, label: info.portionName });
   return units;
 }
-export function scaleNutrients(food, amount) {
+export function scaleNutrients(food, amount, options={}) {
   const factor = amount / (food.baseQuantity || 100);
   const availableCarbs=food.carbs==null?null:(food.carbConvention==="us"?(food.fiber==null||food.fiber>food.carbs?null:food.carbs-food.fiber):food.carbs);
-  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:food.energy==null?null:food.energy*factor};
+  const declaredEnergy=food.energy==null?null:food.energy*factor;
+  const estimatedBase=estimateEnergy({...food,alcoholGrams:options.alcoholGramsPerBase??0});
+  const estimatedEnergy=estimatedBase==null?null:estimatedBase*factor;
+  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:declaredEnergy??estimatedEnergy,energyEstimated:declaredEnergy==null&&estimatedEnergy!=null};
 }
 export function sumKnown(items,key) {
   const known=items.map(x=>x[key]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));
