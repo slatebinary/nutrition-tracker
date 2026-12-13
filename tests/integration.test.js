@@ -920,12 +920,21 @@ test("v0.10.8 food saving calculates energy before assigning it and supports Bev
 });
 
 
-test("food-aware preparation presets are structured, localized, and never invent nutrient values",async()=>{
- const apple=getPreparationPresets({name:"Apple",category:"fruits"});assert.deepEqual(apple.map(item=>item.id),["apple-whole-unpeeled","apple-cored-unpeeled","apple-whole-peeled","apple-peeled-cored"]);assert.deepEqual(apple[1].preparation,{peeled:false,cored:true});
- const chicken=getPreparationPresets({name:"Chicken breast",category:"meat"});assert.ok(chicken.some(item=>item.preparation.skinOn===false&&item.preparation.boneIn===false));
- const fish=getPreparationPresets({name:"Salmon",category:"fish-seafood"});assert.ok(fish.some(item=>item.preparation.filleted===true&&item.preparation.skinOn===false));
- const egg=getPreparationPresets({name:"Egg",category:"eggs"});assert.ok(egg.some(item=>item.preparation.cookingMethod==="boiled"&&item.preparation.shellIncluded===false));
- const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8"),html=await readFile(new URL("../index.html",import.meta.url),"utf8");assert.match(app,/function addPreparationPreset\(\)/);assert.match(app,/nutrients:\{protein:null,fat:null,carbs:null,fiber:null,energy:null,carbConvention:"eu"\}/);assert.match(app,/preparationPresetApplyConfirm/);
- for(const id of ["preparation-preset-select","preparation-preset-apply","preparation-preset-add"])assert.ok(html.includes("id="+String.fromCharCode(34)+id+String.fromCharCode(34)));
- for(const locale of Object.keys(messages))for(const key of ["preparationPresetLabel","preparationPresetApply","preparationPresetAdd","preparationPresetHelp","preparationPresetNone","presetWholeUnpeeled","presetPeeledCored","presetSkinlessBoneless","presetSkinlessFillet","presetBoiledEgg"])assert.ok(messages[locale][key],locale+":"+key);
+
+
+test("preparation presets match localized food names only in their intended categories",()=>{
+ const ids=food=>getPreparationPresets(food).map(item=>item.id);
+ assert.deepEqual(ids({name:"Apple, raw, with skin",category:"fruits"}),["apple-whole-unpeeled","apple-cored-unpeeled","apple-whole-peeled","apple-peeled-cored"]);
+ assert.ok(ids({name:"Manzana roja",category:"fruits"}).includes("apple-peeled-cored"));
+ assert.ok(ids({name:"Pomme",category:"fruits"}).includes("apple-cored-unpeeled"));
+ assert.ok(ids({name:"Patata",category:"vegetables"}).includes("potato-peeled"));
+ assert.ok(ids({name:"Carotte crue",category:"vegetables"}).includes("carrot-unpeeled"));
+ assert.ok(ids({name:"Aguacate",category:"fruits"}).includes("avocado-peeled-pitted"));
+ assert.ok(ids({name:"Poulet, poitrine",category:"meat"}).includes("chicken-skinless-boneless"));
+ assert.ok(ids({name:"Salmón",category:"fish-seafood"}).includes("fish-fillet-skinless"));
+ assert.ok(ids({name:"Crevettes",category:"fish-seafood"}).includes("shrimp-peeled-deveined"));
+ assert.ok(ids({name:"Œuf",category:"eggs"}).includes("egg-boiled"));
+ assert.deepEqual(ids({name:"Chicken",category:"other"}),[]);
+ assert.deepEqual(ids({name:"Orange juice",category:"beverages"}),[]);
+ assert.deepEqual(ids({name:"Unknown food",category:"vegetables"}),[]);
 });

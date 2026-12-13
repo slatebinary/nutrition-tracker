@@ -1,3 +1,12 @@
+## v0.10.9 — multilingual, category-aware preparation presets (2026-12-13)
+
+- Match curated preparation presets against English, Spanish and French food names, including accents and multi-word aliases.
+- Require the expected food category to reduce false-positive suggestions.
+- Expand the catalogue to banana, orange, avocado, carrot, cucumber, onion, garlic, broccoli, cauliflower and shrimp, while retaining existing apple, potato, chicken, fish, egg, almond and pea presets.
+- Add explicit tests for localized names, accents, category boundaries and unknown foods.
+- Keep presets descriptive only: they never assign nutrient values or infer edible yield.
+- Refresh the offline application shell and release metadata.
+
 ## v0.10.8 — food-aware preparation presets (2026-12-13)
 
 - Add food-specific preparation presets for common fruit, potato, chicken, fish, egg, almond and pea preparation states.
