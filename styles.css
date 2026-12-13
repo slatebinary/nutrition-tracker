@@ -219,3 +219,10 @@ html[data-theme="dark"] .fluid-choice[aria-pressed="true"],html[data-theme="dark
 .preparation-section>.form-grid{margin:.45rem 0;}
 
 .preparation-presets{border:1px solid #dce2e5;border-radius:.55rem;padding:.75rem;display:grid;gap:.55rem}.preparation-presets>label{display:grid;gap:.3rem;max-width:28rem}.preparation-presets .form-actions{gap:.45rem}.preparation-presets button:disabled{opacity:.45;cursor:not-allowed}html[data-theme="dark"] .preparation-presets{border-color:#43515a}@media(prefers-color-scheme:dark){html[data-theme="system"] .preparation-presets{border-color:#43515a}}
+
+/* v0.10.10: progressively disclose infrequent Food settings. */
+.food-advanced-section{margin:.65rem 0;border:1px solid var(--border,#dce2e5);border-radius:.6rem;padding:.65rem .8rem;}
+.food-advanced-section>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;}
+.food-advanced-section[open]>summary{margin-bottom:.65rem;}
+#food-nutrition-status{margin:.25rem 0;font-size:.88rem;}
+#food-nutrition-status.warning{color:#9a5b08;font-weight:600;}
