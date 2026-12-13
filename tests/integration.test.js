@@ -948,7 +948,7 @@ test("Food editor keeps core nutrition visible and progressively discloses advan
  assert.ok(prep>=0&&nutrition>prep,"nutrition inputs remain after the collapsed preparation section");
  assert.match(html,/id="advanced-package-summary"/);assert.match(html,/id="advanced-beverage-summary"/);
  assert.match(app,/function updateFoodNutritionStatus\(profile\)/);
- assert.match(app,/function addPreparationPreset\(\)\{applyPreparationPreset\(\);\}/);
+ assert.match(app,/function addPreparationPreset\(\)\{applyPreparationPreset\(\);\}/);assert.match(html,/id="preparation-preset-add" hidden/);
  assert.match(css,/\.food-advanced-section/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].nutritionDataComplete,locale);assert.ok(messages[locale].nutritionDataIncomplete,locale);}
 });
