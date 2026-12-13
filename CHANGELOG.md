@@ -1,3 +1,12 @@
+## v0.10.15 — safer preparation profile management (2026-12-13)
+
+- Protect the default preparation profile's identity: its name is read-only, cannot be deleted, and is restored to the canonical localized default name when an existing food is edited and saved. Its nutrient values and preparation details remain editable.
+- Applying a preparation preset no longer renames the default profile.
+- Clarify the add flow: the first action opens a new preparation draft and changes the button to “Add this profile”; confirming adds it to the profile list. The new profile remains selected and active.
+- Prevent switching profiles or saving the food while a new profile is awaiting confirmation.
+- Localize the updated workflow and default-profile guidance in English (US/UK), Spanish and French.
+- No database migration; existing diary entries and historical nutrition snapshots are preserved.
+
 ## v0.10.14 — explicit nutrient units and impossible-mass validation (2026-12-13)
 
 - Label Protein, Fat, Carbohydrates and Fibre with their expected unit, grams (g), and clarify that all nutrient values are entered per the nutrition-basis quantity shown in the form.
