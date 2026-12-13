@@ -203,7 +203,7 @@ function loadPreparationDraft(id){const profile=foodPreparationDrafts.find(item=
 function updateFoodNutrientMassValidity(){
  const nutrients=preparationNutrientsFromForm(),base=Number($("food-base").value),unit=$("food-unit").value;
  const invalid=nutrientMassExceedsBasis(nutrients,base,unit),message=invalid?t("nutrientMassError"):"";
- $("food-carbs").setCustomValidity(message);
+ $("food-protein").setCustomValidity(message);$("food-fat").setCustomValidity(message);$("food-carbs").setCustomValidity(message);$("food-fiber").setCustomValidity(message);
  $("food-nutrient-validation").textContent=message;
  $("food-nutrient-validation").classList.toggle("warning",invalid);
  return invalid;
