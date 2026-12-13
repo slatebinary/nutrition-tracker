@@ -1,3 +1,11 @@
+## v0.10.7 — separate alcohol summary and surface preparation profiles (2026-12-13)
+
+- Separate ethanol and alcohol-energy metrics from the hydration summary so hydration remains a compact three-metric row.
+- Give alcohol metrics their own responsive two-column section with wrapping labels and values.
+- Move Preparation profiles directly below the Food base quantity, before nutrient entry, and give the section a clear border and legend styling.
+- Add regression tests for separate summaries, preparation-profile placement and all supported translations.
+- Refresh the offline shell cache.
+
 ## v0.10.6 — beverage volume defaults and conversion guidance (2026-12-12)
 
 - Rename the field to **Beverage volume per unit (ml)** and explain the conversion in all supported languages.
