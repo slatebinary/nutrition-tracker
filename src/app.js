@@ -5,7 +5,7 @@ import {calculateRecipeNutrients,calculateRecipeBeverage} from "./recipes.js";
 import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions,defaultBeverageVolumePerFoodUnit} from "./consumption.js";
 import {getPreparationProfiles,getPreparationPresets,validatePreparationProfiles,scalePreparationNutrients,snapshotPreparationConsumption} from "./preparations.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.10.12",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.10.13",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let triggerUpdateCheck=()=>{},waitingUpdateVersion="";
 let foodPreparationDrafts=[],activeFoodPreparationId=null;
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],fluids=[],hydrationTargetMl=null,editingFluid=null,selectedFluidKind="water",editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",legacyFavouriteFoodIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]"));}catch{return new Set();}})(),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","fiber","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,fiber:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
@@ -208,11 +208,21 @@ function updateFoodEnergyEstimate(profile){
  if(estimate===null){output.textContent=t("energyEstimateUnavailable");output.classList.add("warning");return;}
  const estimateText=fmt(estimate,1)+" kcal ("+fmt(estimate*4.184,0)+" kJ)";
  if(declared==null){output.textContent=t("energyEstimateFallback").replace("{value}",estimateText);output.classList.remove("warning");return;}
- const difference=declared-estimate,limit=Math.max(10,Math.abs(declared)*0.05);
+ const difference=declared-estimate,limit=Math.max(10,Math.abs(declared)*0.075);
  output.textContent=t(Math.abs(difference)<=limit?"energyEstimateConsistent":"energyEstimateReview").replace("{value}",estimateText).replace("{difference}",fmt(Math.abs(difference),1)+" kcal");
  output.classList.toggle("warning",Math.abs(difference)>limit);
 }
-function updateFoodNutritionStatus(profile){const values=profile?.nutrients??{},known=["protein","fat","carbs","energy"].filter(key=>values[key]!==null&&values[key]!==undefined&&values[key]!=="").length,complete=known===4;$("food-nutrition-status").textContent=complete?t("nutritionDataComplete"):t("nutritionDataIncomplete")+" ("+known+"/4)";$("food-nutrition-status").classList.toggle("warning",!complete);updateFoodEnergyEstimate(profile);}
+function updateFoodNutritionStatus(profile){
+ const values=profile?.nutrients??{},base=Number($("food-base").value)||100;
+ const beverageInfo=$("food-is-beverage").checked?{volumeMlPerFoodUnit:numberOrNull($("food-beverage-volume").value),alcoholABV:numberOrNull($("food-beverage-abv").value)}:null;
+ const alcoholGrams=beverageInfo?.volumeMlPerFoodUnit>0&&beverageInfo?.alcoholABV>0?base*beverageInfo.volumeMlPerFoodUnit*beverageInfo.alcoholABV/100*0.789:0;
+ const estimated=estimateEnergy({...values,alcoholGrams})!==null;
+ const hasEnergy=values.energy!==null&&values.energy!==undefined&&values.energy!=="";
+ const known=["protein","fat","carbs"].filter(key=>values[key]!==null&&values[key]!==undefined&&values[key]!=="").length+(hasEnergy||estimated?1:0);
+ const complete=known===4;
+ $("food-nutrition-status").textContent=complete?t("nutritionDataComplete"):t("nutritionDataIncomplete")+" ("+known+"/4)";
+ $("food-nutrition-status").classList.toggle("warning",!complete);updateFoodEnergyEstimate(profile);
+}
 function refreshPreparationSelector(){const select=$("food-preparation-select"),selected=activeFoodPreparationId;select.replaceChildren();for(const profile of foodPreparationDrafts){const option=document.createElement("option");option.value=profile.id;option.textContent=(profile.isDefault?t("preparationDefaultPrefix"):"")+profile.name;select.append(option);}if(selected&&foodPreparationDrafts.some(p=>p.id===selected))select.value=selected;$("preparation-remove").disabled=!selected||foodPreparationDrafts.find(p=>p.id===selected)?.isDefault===true;}
 function renderPreparationPortions(profile){const root=$("preparation-portions");root.replaceChildren();for(const portion of profile.portions??[]){const row=document.createElement("div");row.className="preparation-portion-row";row.dataset.portionId=portion.id;const nameLabel=document.createElement("label"),nameText=document.createElement("span"),name=document.createElement("input");nameText.textContent=t("portionVariantName");name.value=portion.name??"";name.required=true;name.maxLength=60;name.className="preparation-portion-name";name.setAttribute("aria-label",t("portionVariantName"));nameLabel.append(nameText,name);const amountLabel=document.createElement("label"),amountText=document.createElement("span"),amount=document.createElement("input");amountText.textContent=t("portionVariantEquivalent")+" ("+unitName(profile.reference?.unit??"g",$("food-custom-unit").value)+")";amount.type="number";amount.min="0.001";amount.step="any";amount.value=portion.edibleQuantity??"";amount.required=true;amount.className="preparation-portion-amount";amount.setAttribute("aria-label",amountText.textContent);amountLabel.append(amountText,amount);const remove=actionButton(t("remove"),()=>{row.remove();saveActivePreparationDraft();});remove.setAttribute("aria-label",t("removePortionVariant"));row.append(nameLabel,amountLabel,remove);root.append(row);}}
 function initialiseFoodPreparations(food){foodPreparationDrafts=getPreparationProfiles(food).map(profile=>({...profile,reference:{...profile.reference},nutrients:{...profile.nutrients},portions:(profile.portions??[]).map(p=>({...p})),yieldConversion:profile.yieldConversion?{...profile.yieldConversion}:null}));activeFoodPreparationId=foodPreparationDrafts.find(p=>p.isDefault)?.id??foodPreparationDrafts[0]?.id;refreshPreparationSelector();if(activeFoodPreparationId)loadPreparationDraft(activeFoodPreparationId);renderPreparationPresetOptions();}
@@ -660,7 +670,7 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v67"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  const cache=await caches.open("nutrition-tracker-shell-v68"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
   if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
