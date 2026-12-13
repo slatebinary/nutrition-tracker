@@ -1,3 +1,13 @@
+## v0.10.8 — food-aware preparation presets (2026-12-13)
+
+- Add food-specific preparation presets for common fruit, potato, chicken, fish, egg, almond and pea preparation states.
+- Allow a preset to be applied to the current profile or added as a separate profile; preserve independent profile selection in Diary and Combinations.
+- Store structured preparation metadata rather than relying only on a free-text label.
+- Leave nutrient values blank on newly added profiles and never infer edible-yield percentages or nutritional changes from a preset.
+- Warn before applying a preset to a profile that already contains nutrient values; existing values are not silently changed.
+- Localize preset names, controls and guidance in English (US/UK), Spanish and French.
+- Precache the preparation module and refresh the offline shell cache; add regression tests.
+
 ## v0.10.7 — separate alcohol summary and surface preparation profiles (2026-12-13)
 
 - Separate ethanol and alcohol-energy metrics from the hydration summary so hydration remains a compact three-metric row.

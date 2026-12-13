@@ -1,5 +1,37 @@
 import {foodQuantityInBasis,scaleNutrients} from "./core.js";
 
+
+const PREPARATION_PRESETS = [
+  {id:"apple-whole-unpeeled",nameKey:"presetWholeUnpeeled",match:food=>/\b(apples?|pears?)\b/i.test(food.name),preparation:{peeled:false,cored:false}},
+  {id:"apple-cored-unpeeled",nameKey:"presetCoredUnpeeled",match:food=>/\b(apples?|pears?)\b/i.test(food.name),preparation:{peeled:false,cored:true}},
+  {id:"apple-whole-peeled",nameKey:"presetWholePeeled",match:food=>/\b(apples?|pears?)\b/i.test(food.name),preparation:{peeled:true,cored:false}},
+  {id:"apple-peeled-cored",nameKey:"presetPeeledCored",match:food=>/\b(apples?|pears?)\b/i.test(food.name),preparation:{peeled:true,cored:true}},
+  {id:"potato-unpeeled",nameKey:"presetUnpeeled",match:food=>/\bpotatoes?\b/i.test(food.name),preparation:{peeled:false}},
+  {id:"potato-peeled",nameKey:"presetPeeled",match:food=>/\bpotatoes?\b/i.test(food.name),preparation:{peeled:true}},
+  {id:"chicken-skin-bone",nameKey:"presetSkinOnBoneIn",match:food=>/\bchicken\b/i.test(food.name),preparation:{cooked:false,skinOn:true,boneIn:true}},
+  {id:"chicken-skinless-bone",nameKey:"presetSkinlessBoneIn",match:food=>/\bchicken\b/i.test(food.name),preparation:{cooked:false,skinOn:false,boneIn:true}},
+  {id:"chicken-skinless-boneless",nameKey:"presetSkinlessBoneless",match:food=>/\bchicken\b/i.test(food.name),preparation:{cooked:false,skinOn:false,boneIn:false}},
+  {id:"chicken-cooked-boneless",nameKey:"presetCookedSkinlessBoneless",match:food=>/\bchicken\b/i.test(food.name),preparation:{cooked:true,skinOn:false,boneIn:false}},
+  {id:"fish-whole",nameKey:"presetWholeFish",match:food=>/\b(fish|salmon|trout|cod|tuna|sea bass|mackerel|sardine)\b/i.test(food.name),preparation:{filleted:false,gutted:false,skinOn:true}},
+  {id:"fish-gutted",nameKey:"presetGuttedFish",match:food=>/\b(fish|salmon|trout|cod|tuna|sea bass|mackerel|sardine)\b/i.test(food.name),preparation:{filleted:false,gutted:true,skinOn:true}},
+  {id:"fish-fillet-skin",nameKey:"presetFilletSkinOn",match:food=>/\b(fish|salmon|trout|cod|tuna|sea bass|mackerel|sardine)\b/i.test(food.name),preparation:{filleted:true,gutted:true,skinOn:true}},
+  {id:"fish-fillet-skinless",nameKey:"presetSkinlessFillet",match:food=>/\b(fish|salmon|trout|cod|tuna|sea bass|mackerel|sardine)\b/i.test(food.name),preparation:{filleted:true,gutted:true,skinOn:false}},
+  {id:"egg-raw",nameKey:"presetRawEgg",match:food=>/\beggs?\b/i.test(food.name)||food.category==="eggs",preparation:{cooked:false,shellIncluded:false}},
+  {id:"egg-boiled",nameKey:"presetBoiledEgg",match:food=>/\beggs?\b/i.test(food.name)||food.category==="eggs",preparation:{cooked:true,cookingMethod:"boiled",shellIncluded:false}},
+  {id:"almond-skin",nameKey:"presetSkinOn",match:food=>/\balmonds?\b/i.test(food.name),preparation:{skinOn:true}},
+  {id:"almond-blanched",nameKey:"presetBlanched",match:food=>/\balmonds?\b/i.test(food.name),preparation:{skinOn:false,blanched:true}},
+  {id:"peas-in-pod",nameKey:"presetInPod",match:food=>/\bpeas?\b/i.test(food.name),preparation:{shelled:false}},
+  {id:"peas-shelled",nameKey:"presetShelled",match:food=>/\bpeas?\b/i.test(food.name),preparation:{shelled:true}}
+];
+
+/** Return food-aware preparation templates. Presets describe state only, not nutrient values or edible yield. */
+export function getPreparationPresets(food={}) {
+  const candidate={name:String(food.name??""),category:String(food.category??"other")};
+  const matches=PREPARATION_PRESETS.filter(preset=>preset.match(candidate));
+  const unique=new Map(matches.map(preset=>[preset.id,{id:preset.id,nameKey:preset.nameKey,preparation:{...preset.preparation}}]));
+  return [...unique.values()];
+}
+
 export const LEGACY_PREPARATION_ID = "legacy-default";
 const NUTRIENT_KEYS = ["protein","fat","carbs","fiber","energy"];
 

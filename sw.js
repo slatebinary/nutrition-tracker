@@ -1,6 +1,6 @@
-const APP_VERSION="v0.10.7";
-const CACHE="nutrition-tracker-shell-v62";
-const ASSETS=["./","./index.html","./styles.css","./manifest.webmanifest","./src/app.js","./src/core.js","./src/i18n.js","./src/analytics.js","./src/recipes.js","./src/backup-reminders.js","./icons/icon.svg"];
+const APP_VERSION="v0.10.8";
+const CACHE="nutrition-tracker-shell-v63";
+const ASSETS=["./","./index.html","./styles.css","./manifest.webmanifest","./src/app.js","./src/core.js","./src/i18n.js","./src/analytics.js","./src/recipes.js","./src/preparations.js","./src/backup-reminders.js","./icons/icon.svg"];
 self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();if(event.data?.type==="GET_VERSION")event.ports?.[0]?.postMessage({version:APP_VERSION});});
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(async()=>{if(self.registration.active){const cache=await caches.open(CACHE);await cache.put("./__nutrition_tracker_update__",new Response(APP_VERSION));}else await self.skipWaiting();})));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("nutrition-tracker-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
