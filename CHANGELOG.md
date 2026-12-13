@@ -1,3 +1,11 @@
+## v0.10.13 — correct energy completeness and comparison tolerance (2026-12-13)
+
+- Treat explicitly entered zero values as known nutrient data and count a complete calculated energy estimate as satisfying the energy field in the Food form.
+- Prevent the misleading "Nutrition data incomplete (3/4)" warning when protein, fat and carbohydrate are known and energy can be calculated.
+- Retain the general 4/9/4/2/7 estimate, but widen the consistency review tolerance from 5% to 7.5% (or 10 kcal, whichever is greater) to accommodate food-specific Atwater factors and rounded reference data. White sugar at 100 g therefore estimates to 400 kcal and is considered consistent with the cited 375 kcal reference.
+- Add regression coverage for white sugar, zero-valued macros, estimated-energy completeness and 100 g scaling.
+- No database migration or changes to existing saved records; refresh offline cache.
+
 ## v0.10.12 — energy estimates and consistency checks (2026-12-13)
 
 - Show a live calculated energy reference beside Declared energy, using protein, fat, carbohydrate, fibre and ethanol energy (4/9/4/2/7 kcal per gram).
