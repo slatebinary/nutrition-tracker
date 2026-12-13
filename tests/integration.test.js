@@ -802,10 +802,10 @@ test("v0.10.12 release metadata and offline shell cache are consistent",async()=
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.11");
- assert.match(app,/APP_VERSION="v0\.10\.11"/);
- assert.match(html,/id="app-version-header">v0\.10\.11/);
- assert.match(sw,/APP_VERSION="v0\.10\.11"/);
+ assert.equal(pkg.version,"0.10.12");
+ assert.match(app,/APP_VERSION="v0\.10\.12"/);
+ assert.match(html,/id="app-version-header">v0\.10\.12/);
+ assert.match(sw,/APP_VERSION="v0\.10\.12"/);
  assert.match(sw,/nutrition-tracker-shell-v67/);
 });
 
@@ -882,10 +882,10 @@ test("v0.10.12 selected beverage buttons have clear states and Undo displays an 
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.11");
- assert.ok(app.includes('APP_VERSION="v0.10.11"'));
+ assert.equal(pkg.version,"0.10.12");
+ assert.ok(app.includes('APP_VERSION="v0.10.12"'));
  assert.ok(html.includes('id="app-version-header">v0.10.12'));
- assert.ok(sw.includes('APP_VERSION="v0.10.11"'));
+ assert.ok(sw.includes('APP_VERSION="v0.10.12"'));
  assert.ok(sw.includes("nutrition-tracker-shell-v67"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
@@ -994,7 +994,7 @@ test("scaled nutrient data uses a calculated energy fallback without changing de
  const result=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:null,baseQuantity:100},50);
  assert.equal(result.energy,132.5);assert.equal(result.energyEstimated,true);
  const declared=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:250,baseQuantity:100},50);
- assert.equal(declared.energy,125);assert.equal(declared.energyEstimated,false);
+ assert.equal(declared.energy,125);assert.equal(declared.energyEstimated,undefined);
 });
 test("food editor displays localized estimated-energy guidance and a live estimate",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
