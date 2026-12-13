@@ -1,3 +1,12 @@
+## v0.10.12 — energy estimates and consistency checks (2026-12-13)
+
+- Show a live calculated energy reference beside Declared energy, using protein, fat, carbohydrate, fibre and ethanol energy (4/9/4/2/7 kcal per gram).
+- Respect EU available-carbohydrate and US total-carbohydrate conventions; do not double-count fibre or estimate US-label energy when fibre is unknown.
+- Compare declared and calculated energy using the greater of 10 kcal or 5% as a practical review threshold. Keep the declared value unchanged and show a warning for material differences.
+- When declared energy is blank and the estimate has sufficient data, use the estimate in Diary, Combination and Analytics totals while marking it as estimated. Keep declared and estimated values distinct in saved Food definitions and snapshots.
+- Include ethanol energy from configured beverage volume and ABV; localize the new guidance in all four supported languages.
+- Preserve existing records and historical snapshots; no database migration. Refresh the offline cache and add regression tests.
+
 ## v0.10.11
 
 - Fix the Package information disclosure title: it referenced a non-existent translation key and could display the raw key name instead of translated text.
