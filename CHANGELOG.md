@@ -1,3 +1,11 @@
+## v0.10.10
+
+- Simplify the Food editor by keeping the food identity, reference quantity and core nutrition fields in the primary view; move preparation profiles, package metadata and beverage properties into separate advanced disclosures.
+- Add an immediate completeness indicator for protein, fat, carbohydrate and energy values, clearly distinguishing incomplete nutrition data from known zero values.
+- Change the old “Add as new profile” preset action to apply the selected preset to the current profile instead of silently creating a blank-nutrient profile.
+- Preserve all existing records and historical diary snapshots; no database migration or data deletion.
+- Localize the new nutrition status in English (US/UK), Spanish and French; refresh the offline shell cache and add regression coverage.
+
 ## v0.10.9 — multilingual, category-aware preparation presets (2026-12-13)
 
 - Match curated preparation presets against English, Spanish and French food names, including accents and multi-word aliases.
