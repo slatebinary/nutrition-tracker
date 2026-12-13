@@ -204,3 +204,16 @@ html[data-theme="dark"] .favourite-toggle[aria-pressed="true"]{color:#e6b45e;bor
 .fluid-undo button{font-weight:700;min-width:6.5rem;font-variant-numeric:tabular-nums;}
 html[data-theme="dark"] .fluid-choice[aria-pressed="true"],html[data-theme="dark"] .fluid-volume-shortcuts button[aria-pressed="true"]{background:#247e73;color:#fff;border-color:#62b7a9;}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .fluid-choice[aria-pressed="true"],html[data-theme="system"] .fluid-volume-shortcuts button[aria-pressed="true"]{background:#247e73;color:#fff;border-color:#62b7a9;}}
+
+
+/* v0.10.7: keep alcohol metrics separate from hydration and make preparation profiles easy to find. */
+.alcohol-summary-section{margin:.25rem 0 .75rem;padding:.55rem .65rem;border:1px solid var(--border);border-radius:.6rem;}
+.alcohol-summary-section h3{margin:.1rem 0 .4rem;font-size:.95rem;}
+.alcohol-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:0;}
+.alcohol-summary .metric{min-width:0;padding:.4rem .5rem;text-align:center;}
+.alcohol-summary .metric span{display:block;font-size:.75rem;line-height:1.2;overflow-wrap:anywhere;color:var(--muted);}
+.alcohol-summary .metric strong{font-size:.9rem;white-space:normal;overflow-wrap:anywhere;}
+.alcohol-summary-section[hidden]{display:none;}
+.preparation-section{min-width:0;margin:.4rem 0;padding:.75rem;border:1px solid var(--border);border-radius:.65rem;}
+.preparation-section legend{font-weight:700;padding:0 .35rem;}
+.preparation-section>.form-grid{margin:.45rem 0;}
