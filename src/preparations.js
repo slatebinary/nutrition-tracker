@@ -1,4 +1,4 @@
-import {foodQuantityInBasis,scaleNutrients} from "./core.js";
+import {foodQuantityInBasis,scaleNutrients,nutrientMassExceedsBasis} from "./core.js";
 import {ETHANOL_DENSITY_G_PER_ML} from "./consumption.js";
 function alcoholGramsPerBase(food,baseQuantity){
  const info=food.beverageInfo;
@@ -130,6 +130,7 @@ export function validatePreparationProfile(profile) {
   if(!["eu","us"].includes(nutrients.carbConvention??"eu"))throw new Error("Select a valid carbohydrate label convention.");
   for(const key of NUTRIENT_KEYS)if(nutrients[key]!=null&&(!Number.isFinite(nutrients[key])||nutrients[key]<0))throw new Error("Nutrient values must be non-negative numbers or blank.");
   if((nutrients.carbConvention??"eu")==="us"&&nutrients.carbs!=null&&nutrients.fiber!=null&&nutrients.fiber>nutrients.carbs)throw new Error("Fibre cannot exceed total carbohydrate on a US label.");
+  if(nutrientMassExceedsBasis(nutrients,profile.reference.quantity,profile.reference.unit))throw new Error("NUTRIENT_MASS_EXCEEDS_BASIS");
   const portions=profile.portions??[];
   if(!Array.isArray(portions))throw new Error("Preparation portions must be a list.");
   const units=new Set();
