@@ -61,7 +61,7 @@ export function scaleNutrients(food, amount, options={}) {
   const declaredEnergy=food.energy==null?null:food.energy*factor;
   const estimatedBase=estimateEnergy({...food,alcoholGrams:options.alcoholGramsPerBase??0});
   const estimatedEnergy=estimatedBase==null?null:estimatedBase*factor;
-  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:declaredEnergy??estimatedEnergy,energyEstimated:declaredEnergy==null&&estimatedEnergy!=null};
+  return {protein:food.protein==null?null:food.protein*factor,fat:food.fat==null?null:food.fat*factor,carbs:availableCarbs==null?null:availableCarbs*factor,fiber:food.fiber==null?null:food.fiber*factor,energy:declaredEnergy??estimatedEnergy,...(declaredEnergy==null&&estimatedEnergy!=null?{energyEstimated:true}:{})};
 }
 export function sumKnown(items,key) {
   const known=items.map(x=>x[key]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));
