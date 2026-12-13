@@ -802,7 +802,7 @@ test("v0.10.13 release metadata and offline shell cache are consistent",async()=
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.12");
+ assert.equal(pkg.version,"0.10.13");
  assert.match(app,/APP_VERSION="v0\.10\.13"/);
  assert.match(html,/id="app-version-header">v0\.10\.12/);
  assert.match(sw,/APP_VERSION="v0\.10\.12"/);
@@ -882,7 +882,7 @@ test("v0.10.13 selected beverage buttons have clear states and Undo displays an 
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.12");
+ assert.equal(pkg.version,"0.10.13");
  assert.ok(app.includes('APP_VERSION="v0.10.13"'));
  assert.ok(html.includes('id="app-version-header">v0.10.13'));
  assert.ok(sw.includes('APP_VERSION="v0.10.13"'));
