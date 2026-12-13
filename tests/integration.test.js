@@ -37,7 +37,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.10.11");assert.match(app,/APP_VERSION="v0.10.11"/);assert.match(html,/v0.10.11/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.11"/);
+ assert.equal(pkg.version,"0.10.12");assert.match(app,/APP_VERSION="v0.10.12"/);assert.match(html,/v0.10.12/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.12"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -974,4 +974,31 @@ test("preparation management explains add and delete behaviour in all locales",a
   const localeBlock=i18n.slice(pos,end);
   for(const key of ["preparationProfilesHelp","preparationSelect","preparationAdd","preparationRemove","preparationDefaultHelp"])assert.ok(localeBlock.includes(key+":"),locale+" "+key);
  }
+});
+
+import {estimateEnergy,checkEnergy,scaleNutrients} from "../src/core.js";
+test("energy estimates include EU/US fibre conventions and ethanol energy",()=>{
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",alcoholGrams:5}),255);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:15,fiber:5,carbConvention:"us",alcoholGrams:5}),255);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:15,fiber:null,carbConvention:"us"}),null);
+ assert.equal(estimateEnergy({protein:20,fat:15,carbs:10,fiber:null,carbConvention:"eu"}),225);
+});
+test("declared energy consistency uses a 10 kcal or 5 percent tolerance and includes alcohol",()=>{
+ const food={protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:255,baseQuantity:100,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:0}};
+ assert.equal(checkEnergy(food).status,"consistent");
+ assert.equal(checkEnergy({...food,energy:230}).status,"review");
+ const spirit={protein:0,fat:0,carbs:0,fiber:0,carbConvention:"eu",energy:221,baseQuantity:100,beverageInfo:{volumeMlPerFoodUnit:1,alcoholABV:40}};
+ assert.ok(Math.abs(checkEnergy(spirit).estimate-221.0)<0.1);
+});
+test("scaled nutrient data uses a calculated energy fallback without changing declared energy",()=>{
+ const result=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:null,baseQuantity:100},50);
+ assert.equal(result.energy,112.5);assert.equal(result.energyEstimated,true);
+ const declared=scaleNutrients({protein:20,fat:15,carbs:10,fiber:5,carbConvention:"eu",energy:250,baseQuantity:100},50);
+ assert.equal(declared.energy,125);assert.equal(declared.energyEstimated,false);
+});
+test("food editor displays localized estimated-energy guidance and a live estimate",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.match(html,/id="food-energy-estimate"/);assert.match(app,/function updateFoodEnergyEstimate\(profile\)/);
+ for(const locale of Object.keys(messages)){for(const key of ["energyEstimateUnavailable","energyEstimateFallback","energyEstimateConsistent","energyEstimateReview","energyEstimateLibrary","estimatedEnergy"])assert.ok(messages[locale][key],locale+" "+key);}
 });
