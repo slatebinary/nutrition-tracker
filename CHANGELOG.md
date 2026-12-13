@@ -1,3 +1,11 @@
+## v0.10.11
+
+- Fix the Package information disclosure title: it referenced a non-existent translation key and could display the raw key name instead of translated text.
+- Clarify preparation management labels and guidance in English (US/UK), Spanish and French. The default preparation is explicitly described as the Diary fallback.
+- Make “Add another preparation” use the currently selected food-specific suggestion when one is selected; otherwise it creates a clearly named blank preparation. Nutrient values remain blank by design and must be entered for the new preparation.
+- Rename the removal action to “Delete selected preparation”; retain protection for the default profile and profiles already used by Diary entries or saved Combinations.
+- Preserve all existing food records and historical nutrition snapshots; refresh the offline cache and add regression tests.
+
 ## v0.10.10
 
 - Simplify the Food editor by keeping the food identity, reference quantity and core nutrition fields in the primary view; move preparation profiles, package metadata and beverage properties into separate advanced disclosures.
