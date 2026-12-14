@@ -37,7 +37,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.10.17");assert.match(app,/APP_VERSION="v0.10.18"/);assert.match(html,/v0.10.18/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.18"/);
+ assert.equal(pkg.version,"0.10.18");assert.match(app,/APP_VERSION="v0.10.18"/);assert.match(html,/v0.10.18/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.18"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -813,10 +813,10 @@ test("v0.10.18 release metadata and offline shell cache are consistent",async()=
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.17");
- assert.match(app,/APP_VERSION="v0\.10\.17"/);
- assert.match(html,/id="app-version-header">v0\.10\.17/);
- assert.match(sw,/APP_VERSION="v0\.10\.17"/);
+ assert.equal(pkg.version,"0.10.18");
+ assert.match(app,/APP_VERSION="v0\.10\.18"/);
+ assert.match(html,/id="app-version-header">v0\.10\.18/);
+ assert.match(sw,/APP_VERSION="v0\.10\.18"/);
  assert.match(sw,/nutrition-tracker-shell-v73/);
 });
 
@@ -893,7 +893,7 @@ test("v0.10.18 release metadata and selected beverage controls remain consistent
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.17");
+ assert.equal(pkg.version,"0.10.18");
  assert.ok(app.includes('APP_VERSION="v0.10.18"'));
  assert.ok(html.includes('id="app-version-header">v0.10.18'));
  assert.ok(sw.includes('APP_VERSION="v0.10.18"'));
@@ -959,7 +959,7 @@ test("Food editor keeps core nutrition visible and progressively discloses advan
  assert.ok(prep>=0&&nutrition>prep,"nutrition inputs remain after the collapsed preparation section");
  assert.match(html,/id="advanced-package-summary"/);assert.match(html,/id="advanced-beverage-summary"/);
  assert.match(app,/function updateFoodNutritionStatus\(profile\)/);
- assert.match(app,/function addPreparationPreset\(\)\{applyPreparationPreset\(\);\}/);assert.match(html,/id="preparation-preset-add" hidden/);
+ assert.match(app,/function addPreparationPreset\(\)[\s\S]*?name:t\(preset\.nameKey\)/);assert.match(html,/id="preparation-preset-add"/);
  assert.match(css,/\.food-advanced-section/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].nutritionDataComplete,locale);assert.ok(messages[locale].nutritionDataIncomplete,locale);}
 });
