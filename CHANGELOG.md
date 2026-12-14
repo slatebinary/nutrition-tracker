@@ -523,6 +523,13 @@ Reminder delivery remains best-effort while the application is open. Browser or 
 
 All versions above are development milestones until the corresponding automated and practical acceptance checks pass.
 
+## v0.10.18 — preparation preset naming workflow
+
+- Keep the default preparation profile name protected when applying a suggested preparation to it; show an explicit explanation instead of leaving the user to infer why the name did not change.
+- Make “Add as new profile” available whenever food-specific suggestions exist. It creates a separately named custom profile from the selected suggestion, leaves the default profile intact, and starts with blank nutrition values so values from a different preparation are not copied as if verified.
+- The new profile enters the existing confirmation workflow and becomes active for editing; the user must enter verified nutrition values and confirm “Add this profile”.
+- Localize the new guidance and status messages in English (US), English (UK), Spanish and French. No database or backup-format migration.
+
 ## v0.10.17 — preparation and food-entry usability
 
 - Replace boxed nutrient-unit suffixes with explicit, localized labels: Protein (g), Fat (g), Carbohydrates (g) and Fibre (g). Units now inherit the selected theme.
