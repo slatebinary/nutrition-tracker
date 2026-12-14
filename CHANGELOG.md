@@ -522,3 +522,12 @@ Reminder delivery remains best-effort while the application is open. Browser or 
 - Added unit and integration checks in GitHub Actions.
 
 All versions above are development milestones until the corresponding automated and practical acceptance checks pass.
+
+## v0.10.17 — preparation and food-entry usability
+
+- Replace boxed nutrient-unit suffixes with explicit, localized labels: Protein (g), Fat (g), Carbohydrates (g) and Fibre (g). Units now inherit the selected theme.
+- Keep beverage guidance directly below the beverage checkbox, including when beverage fields are collapsed.
+- Clarify preparation-profile management: explain the default/custom distinction, group portions and gross-to-edible settings under advanced profile settings, and provide a safe default-profile identity recovery action that does not alter nutrition values.
+- Persist the protected default profile name consistently; retain editable default nutrition data and existing profile IDs, quantities, portions, yield settings and diary snapshots.
+- Expand nut/seed presets with precise skin-on/skinless and hulled/unhulled terminology plus raw and dry-roasted states. Presets remain descriptive only and never infer nutrient values or edible yield.
+- Localize all new labels and guidance in English (US), English (UK), Spanish and French. No database or backup-format migration.
