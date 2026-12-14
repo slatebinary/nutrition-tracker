@@ -1052,7 +1052,7 @@ test("all preparation profiles enforce nutrient mass against their gram referenc
 test("Food editor shows fixed gram suffixes and uses the simplified localized nutrient explanation",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- for(const id of ["food-protein","food-fat","food-carbs","food-fiber"])assert.match(html,new RegExp('id="'+id+'"[^>]*><span class="unit-suffix">g</span>'));
+ for(const id of ["food-protein","food-fat","food-carbs","food-fiber"])assert.match(html,new RegExp('id="'+id+'"[^>]*type="number"'));
  assert.match(html,/id="unit-hint">Enter each nutrient amount in grams/);
  assert.match(app,/"unit-hint":"unitHint"/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].unitHint,locale);assert.ok(messages[locale].proteinGrams,locale);}
@@ -1060,11 +1060,11 @@ test("Food editor shows fixed gram suffixes and uses the simplified localized nu
 test("Food editor clearly labels nutrient grams and provides localized live mass validation",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(html,/id="protein-label">Protein</);
- assert.match(html,/id="fat-label">Fat</);
- assert.match(html,/id="carbs-label">Carbohydrates</);
- assert.match(html,/id="fiber-label">Fibre</);
- for(const id of ["food-protein","food-fat","food-carbs","food-fiber"])assert.match(html,new RegExp('id="'+id+'"[^>]*><span class="unit-suffix">g</span>'));
+ assert.match(html,/id="protein-label">Protein \\(g\\)</);
+ assert.match(html,/id="fat-label">Fat \\(g\\)</);
+ assert.match(html,/id="carbs-label">Carbohydrates \\(g\\)</);
+ assert.match(html,/id="fiber-label">Fibre \\(g\\)</);
+ for(const id of ["food-protein","food-fat","food-carbs","food-fiber"])assert.match(html,new RegExp('id="'+id+'"[^>]*type="number"'));
  assert.match(html,/id="food-nutrient-validation"/);
  assert.match(app,/function updateFoodNutrientMassValidity\(\)/);
  assert.match(app,/setCustomValidity\(message\)/);
@@ -1105,4 +1105,32 @@ test("v0.10.16 preparation creation requires explicit confirmation and keeps the
  assert.match(app,/event=>\{if\(pendingFoodPreparationId\)/);
  for(const locale of Object.keys(messages))for(const key of ["preparationAddConfirm","preparationAdded","preparationAddMustConfirm","preparationDefaultNameHelp"])assert.ok(messages[locale][key],locale+" "+key);
  assert.match(i18n,/Add this profile/);
+});
+
+test("v0.10.17 uses themed nutrient labels and keeps beverage guidance visible",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ for(const [id,label] of [["protein-label","Protein (g)"],["fat-label","Fat (g)"],["carbs-label","Carbohydrates (g)"],["fiber-label","Fibre (g)"]])assert.ok(html.includes('id="'+id+'">'+label+'</'));
+ assert.doesNotMatch(html,/class="unit-suffix"/);
+ assert.doesNotMatch(css,/background:#f1f4f5;color:#52616a/);
+ const checkbox=html.indexOf('id="food-is-beverage"'),help=html.indexOf('id="beverage-info-help"'),fields=html.indexOf('id="food-beverage-fields"');
+ assert.ok(checkbox>=0&&help>checkbox&&fields>help);
+});
+test("v0.10.17 restores default profile identity without replacing its nutrient data",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/if\(profile\.isDefault\)profile\.name=t\("preparationDefaultName"\)/);
+ assert.match(app,/preparation-restore-default/);
+ assert.match(app,/profile\.isDefault=profile\.id===chosen\.id/);
+ assert.match(app,/loadPreparationDraft\(chosen\.id\)/);
+ assert.match(html,/id="preparation-restore-default"/);
+ for(const locale of Object.keys(messages))for(const key of ["preparationManagerHelp","preparationAdvanced","preparationRestoreDefault","preparationDefaultRestored"])assert.ok(messages[locale][key],locale+" "+key);
+});
+test("v0.10.17 provides specific raw, roasted, skin and hull nut-seed presets",async()=>{
+ const {getPreparationPresets}=await import("../src/preparations.js");
+ const almond=getPreparationPresets({name:"Almond",category:"nuts-seeds"});
+ for(const id of ["almond-raw-skin-on","almond-raw-skinless","almond-dry-roasted-skin-on","almond-dry-roasted-skinless"])assert.ok(almond.some(x=>x.id===id),id);
+ const seeds=getPreparationPresets({name:"Pumpkin seeds",category:"nuts-seeds"});
+ assert.ok(seeds.some(x=>x.id==="seed-raw-hulled"));
+ assert.ok(seeds.some(x=>x.id==="seed-raw-unhulled"));
 });
