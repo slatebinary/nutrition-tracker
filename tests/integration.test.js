@@ -37,7 +37,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.10.17");assert.match(app,/APP_VERSION="v0.10.16"/);assert.match(html,/v0.10.16/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.16"/);
+ assert.equal(pkg.version,"0.10.17");assert.match(app,/APP_VERSION="v0.10.17"/);assert.match(html,/v0.10.17/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.10.17"/);
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
@@ -154,7 +154,7 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.10.16/);
+ assert.match(html,/id="app-version-header">v0.10.17/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -808,12 +808,12 @@ test("beverage volume defaults only for millilitre-based Foods",async()=>{
  assert.match(app,/food-beverage-volume"\)\.addEventListener\("input"/);
 });
 
-test("v0.10.16 release metadata and offline shell cache are consistent",async()=>{
+test("v0.10.17 release metadata and offline shell cache are consistent",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.16");
+ assert.equal(pkg.version,"0.10.17");
  assert.match(app,/APP_VERSION="v0\.10\.16"/);
  assert.match(html,/id="app-version-header">v0\.10\.16/);
  assert.match(sw,/APP_VERSION="v0\.10\.16"/);
@@ -887,16 +887,16 @@ test("v0.10.11 places preparation profiles near the top of the Food form",async(
  assert.match(html,/id="preparation-add"/);
 });
 
-test("v0.10.16 release metadata and selected beverage controls remain consistent",async()=>{
+test("v0.10.17 release metadata and selected beverage controls remain consistent",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.10.16");
- assert.ok(app.includes('APP_VERSION="v0.10.16"'));
- assert.ok(html.includes('id="app-version-header">v0.10.16'));
- assert.ok(sw.includes('APP_VERSION="v0.10.16"'));
+ assert.equal(pkg.version,"0.10.17");
+ assert.ok(app.includes('APP_VERSION="v0.10.17"'));
+ assert.ok(html.includes('id="app-version-header">v0.10.17'));
+ assert.ok(sw.includes('APP_VERSION="v0.10.17"'));
  assert.ok(sw.includes("nutrition-tracker-shell-v72"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
@@ -1072,7 +1072,7 @@ test("Food editor clearly labels nutrient grams and provides localized live mass
 });
 
 
-test("v0.10.16 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
+test("v0.10.17 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="backup-due-notice"[^>]*hidden/);
@@ -1085,7 +1085,7 @@ test("v0.10.16 adds a persistent seven-day in-app backup reminder without empty-
  assert.match(app,/if\(!hasBackupData\(\)\|\|typeof Notification==="undefined"/);
  for(const locale of Object.keys(messages))for(const key of ["backupNoticeTitle","backupNoticeNoBackup","backupNoticeOldBackup","backupNoticeButton","backupLastExternalLabel","backupNextReminderLabel","backupNoticeNever","backupNoticeNoData","backupNoticeDueNow"])assert.ok(messages[locale][key],locale+" "+key);
 });
-test("v0.10.16 protects the default preparation name but leaves its nutrition editable",async()=>{
+test("v0.10.17 protects the default preparation name but leaves its nutrition editable",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/name:profile\.isDefault\?t\("preparationDefaultName"\):profile\.name/);
@@ -1095,7 +1095,7 @@ test("v0.10.16 protects the default preparation name but leaves its nutrition ed
  assert.match(app,/\$\("preparation-remove"\)\.disabled=profile\.isDefault===true/);
  assert.match(html,/id="preparation-name-help"/);
 });
-test("v0.10.16 preparation creation requires explicit confirmation and keeps the new profile active",async()=>{
+test("v0.10.17 preparation creation requires explicit confirmation and keeps the new profile active",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(app,/pendingFoodPreparationId=profile\.id/);
