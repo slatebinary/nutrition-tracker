@@ -581,8 +581,8 @@ test("backup reminder policy waits seven days after the later of first data and 
  const now=Date.parse("2026-12-14T10:00:00Z"),week=7*24*60*60*1000;
  assert.deepEqual(resolveBackupReminderPolicy({hasData:false,firstDataAt:null,lastBackupAt:null,nowMs:now}),{due:false,baseMs:null,nextAtMs:null,token:null});
  const first="2026-12-07T10:00:00Z";
- assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now-week}).due,true);
- assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now-week+1}).due,false);
+ assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now}).due,true);
+ assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now-1}).due,false);
  const last="2026-12-10T10:00:00Z";
  const state=resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:last,nowMs:now});
  assert.equal(state.baseMs,Date.parse(last));assert.equal(state.due,false);assert.equal(state.nextAtMs,Date.parse(last)+week);
