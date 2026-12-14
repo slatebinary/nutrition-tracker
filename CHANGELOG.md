@@ -1,3 +1,12 @@
+## v0.10.16 — clearer nutrient entry and persistent backup reminder (2026-12-14)
+
+- Display a fixed “g” suffix beside Protein, Fat, Carbohydrates and Fibre inputs; keep units out of the numeric values.
+- Replace the white-sugar example with a direct food-quantity example and retain the EU/US fibre convention explanation in all four locales.
+- Add a persistent Diary-screen backup reminder when meaningful records exist and the seven-day backup interval is due. It offers a one-tap JSON export and disappears after export.
+- Follow the Fasting Tracker policy: no reminder on an empty installation; the seven-day interval begins from the later of the first meaningful data date or the last external backup.
+- Show the last external backup and next reminder date in Settings. Existing daily and weekly notification preferences remain intact; backup notifications are suppressed while there is no user data.
+- No database schema or backup-format changes; preserve all existing records and export compatibility.
+
 ## v0.10.15 — safer preparation profile management (2026-12-13)
 
 - Protect the default preparation profile's identity: its name is read-only, cannot be deleted, and is restored to the canonical localized default name when an existing food is edited and saved. Its nutrient values and preparation details remain editable.
