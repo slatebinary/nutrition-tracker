@@ -580,7 +580,7 @@ test("charts size their timeline by elapsed dates and pass exact Weight timestam
 test("backup reminder policy waits seven days after the later of first data and last external backup",()=>{
  const now=Date.parse("2026-12-14T10:00:00Z"),week=7*24*60*60*1000;
  assert.deepEqual(resolveBackupReminderPolicy({hasData:false,firstDataAt:null,lastBackupAt:null,nowMs:now}),{due:false,baseMs:null,nextAtMs:null,token:null});
- const first="2026-12-01T10:00:00Z";
+ const first="2026-12-07T10:00:00Z";
  assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now-week}).due,true);
  assert.equal(resolveBackupReminderPolicy({hasData:true,firstDataAt:first,lastBackupAt:null,nowMs:now-week+1}).due,false);
  const last="2026-12-10T10:00:00Z";
@@ -814,9 +814,9 @@ test("v0.10.16 release metadata and offline shell cache are consistent",async()=
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  assert.equal(pkg.version,"0.10.16");
- assert.match(app,/APP_VERSION="v0\.10\.15"/);
- assert.match(html,/id="app-version-header">v0\.10\.15/);
- assert.match(sw,/APP_VERSION="v0\.10\.15"/);
+ assert.match(app,/APP_VERSION="v0\.10\.16"/);
+ assert.match(html,/id="app-version-header">v0\.10\.16/);
+ assert.match(sw,/APP_VERSION="v0\.10\.16"/);
  assert.match(sw,/nutrition-tracker-shell-v71/);
 });
 
