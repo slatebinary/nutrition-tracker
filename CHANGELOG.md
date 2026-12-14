@@ -1,3 +1,10 @@
+## v0.10.19 — preparation profile workflow
+
+- Update a custom profile's name immediately when its suggested preparation is changed; applying the preset also updates its preparation description. The protected default profile retains its fixed identity.
+- Remove the one-pending-profile restriction. Users can create multiple preparation profiles, switch between them, enter independent nutritional values, and save the food once.
+- Keep new profiles' nutrition values blank until the user enters verified data; retain all profiles as drafts until the food is saved.
+- Clarify the multi-profile workflow in English (US), English (UK), Spanish and French. No database or backup-format migration.
+
 ## v0.10.16 — clearer nutrient entry and persistent backup reminder (2026-12-14)
 
 - Display a fixed “g” suffix beside Protein, Fat, Carbohydrates and Fibre inputs; keep units out of the numeric values.
