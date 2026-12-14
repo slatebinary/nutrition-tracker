@@ -1060,10 +1060,11 @@ test("Food editor shows fixed gram suffixes and uses the simplified localized nu
 test("Food editor clearly labels nutrient grams and provides localized live mass validation",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(html,/id="protein-label">Protein \(g\)/);
- assert.match(html,/id="fat-label">Fat \(g\)/);
- assert.match(html,/id="carbs-label">Carbohydrates \(g\)/);
- assert.match(html,/id="fiber-label">Fibre \(g\)/);
+ assert.match(html,/id="protein-label">Protein</);
+ assert.match(html,/id="fat-label">Fat</);
+ assert.match(html,/id="carbs-label">Carbohydrates</);
+ assert.match(html,/id="fiber-label">Fibre</);
+ for(const id of ["food-protein","food-fat","food-carbs","food-fiber"])assert.match(html,new RegExp('id="'+id+'"[^>]*><span class="unit-suffix">g</span>'));
  assert.match(html,/id="food-nutrient-validation"/);
  assert.match(app,/function updateFoodNutrientMassValidity\(\)/);
  assert.match(app,/setCustomValidity\(message\)/);
