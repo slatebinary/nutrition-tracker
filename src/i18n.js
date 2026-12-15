@@ -400,7 +400,7 @@ for(const [locale,extra] of Object.entries(preparationUxMessages))Object.assign(
 
 
 const diaryEntryUxMessages={
- "en-US":{addFoodHeading:"Add food",recentFoodsHeading:"Recent foods",favouriteFoodsHeading:"Favourites",searchFullLibrary:"Search the full food library",selectedFood:"Selected food"},
+ "en-US":{addFoodHeading:"Add food",recentFoodsHeading:"Recent foods",favouriteFoodsHeading:"Favorites",searchFullLibrary:"Search the full food library",selectedFood:"Selected food"},
  "en-GB":{addFoodHeading:"Add food",recentFoodsHeading:"Recent foods",favouriteFoodsHeading:"Favourites",searchFullLibrary:"Search the full food library",selectedFood:"Selected food"},
  es:{addFoodHeading:"Añadir alimento",recentFoodsHeading:"Alimentos recientes",favouriteFoodsHeading:"Favoritos",searchFullLibrary:"Buscar en toda la biblioteca de alimentos",selectedFood:"Alimento seleccionado"},
  fr:{addFoodHeading:"Ajouter un aliment",recentFoodsHeading:"Aliments récents",favouriteFoodsHeading:"Favoris",searchFullLibrary:"Rechercher dans toute la bibliothèque d’aliments",selectedFood:"Aliment sélectionné"}
