@@ -1,4 +1,4 @@
-## v0.12.1 — robust preparation portion saving
+## v0.12.2 — visible preparation distinctions\n\n- Show every saved food preparation profile by name in the Saved Foods list, each with its own available nutrient summary and reference quantity/unit.\n- Show the selected preparation name alongside the food name when adding or editing a Diary entry, and update that label immediately when the preparation changes.\n- Keep one Food record with multiple preparation profiles; no duplicate food records, database schema changes or backup-format migration.\n- Refresh the offline shell cache to v81.\n\n## v0.12.1 — robust preparation portion saving
 
 - Ignore completely empty, unused named-portion rows when saving a preparation profile, so they cannot block saving a food or a predefined preparation.
 - Generate a missing portion ID when rendering or saving an existing portion record.
