@@ -490,7 +490,7 @@ $("food-unit").addEventListener("change",()=>{const profile=foodPreparationDraft
 $("food-is-beverage").addEventListener("change",()=>{$("food-beverage-fields").hidden=!$("food-is-beverage").checked;updateBeverageVolumeDefault($("food-unit").value,$("food-is-beverage").checked);});
 $("food-beverage-volume").addEventListener("input",()=>{delete $("food-beverage-volume").dataset.autoDefault;});
 $("food-preparation-select").addEventListener("change",event=>{saveActivePreparationDraft();loadPreparationDraft(event.target.value);});
- $("preparation-preset-select").addEventListener("change",syncPreparationPresetName);$("preparation-custom-description").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();$("preparation-custom-create").click();}});
+ $("preparation-preset-select").addEventListener("change",syncPreparationPresetName);$("preparation-custom-description").placeholder=t("preparationCustomPlaceholder");$("preparation-custom-description").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();$("preparation-custom-create").click();}});
  $("preparation-preset-apply").addEventListener("click",applyPreparationPreset);
  $("preparation-preset-add").addEventListener("click",addPreparationPreset);
  $("food-name").addEventListener("input",renderPreparationPresetOptions);
