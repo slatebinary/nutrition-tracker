@@ -467,3 +467,32 @@ const foodConsolidationMessages={
  }
 };
 for(const [locale,extra] of Object.entries(foodConsolidationMessages))Object.assign(messages[locale],extra);
+
+
+const foodConsolidationValidationMessages={
+ "en-US":{
+  foodConsolidationGenerated:"Combination-generated food records cannot be consolidated.",
+  foodConsolidationUnitMismatch:"These foods use different measurement units. Their quantities cannot be safely combined.",
+  foodConsolidationPackageMismatch:"Their package or portion definitions differ. Only matching definitions can be consolidated.",
+  foodConsolidationBeverageMismatch:"Their beverage properties differ. Only matching beverage definitions can be consolidated."
+ },
+ "en-GB":{
+  foodConsolidationGenerated:"Combination-generated food records cannot be consolidated.",
+  foodConsolidationUnitMismatch:"These foods use different measurement units. Their quantities cannot be safely combined.",
+  foodConsolidationPackageMismatch:"Their package or portion definitions differ. Only matching definitions can be consolidated.",
+  foodConsolidationBeverageMismatch:"Their beverage properties differ. Only matching beverage definitions can be consolidated."
+ },
+ es:{
+  foodConsolidationGenerated:"No se pueden integrar registros de alimentos generados por combinaciones.",
+  foodConsolidationUnitMismatch:"Estos alimentos utilizan unidades de medida diferentes. No se pueden combinar sus cantidades de forma segura.",
+  foodConsolidationPackageMismatch:"Sus definiciones de envase o porción son diferentes. Solo se pueden integrar definiciones coincidentes.",
+  foodConsolidationBeverageMismatch:"Sus propiedades de bebida son diferentes. Solo se pueden integrar definiciones de bebida coincidentes."
+ },
+ fr:{
+  foodConsolidationGenerated:"Les aliments générés par une combinaison ne peuvent pas être regroupés.",
+  foodConsolidationUnitMismatch:"Ces aliments utilisent des unités de mesure différentes. Leurs quantités ne peuvent pas être regroupées en toute sécurité.",
+  foodConsolidationPackageMismatch:"Leurs définitions d’emballage ou de portion sont différentes. Seules des définitions identiques peuvent être regroupées.",
+  foodConsolidationBeverageMismatch:"Leurs propriétés de boisson sont différentes. Seules des définitions de boisson identiques peuvent être regroupées."
+ }
+};
+for(const [locale,extra] of Object.entries(foodConsolidationValidationMessages))Object.assign(messages[locale],extra);
