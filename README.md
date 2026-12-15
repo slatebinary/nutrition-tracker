@@ -16,7 +16,7 @@ An offline-first, privacy-oriented nutrition and weight diary PWA. It is an inde
 - **Reminders:** optional local daily reminder for food logging or weight recording, with a 30-minute snooze. Delivery is best-effort while the application is open and is not guaranteed if the browser or operating system suspends it.
 - **Inventory:** purchases, adjustments, waste and optional diary-linked consumption deductions. Corrections are appended rather than silently rewriting history.
 - **Historical snapshots:** diary entries preserve the nutrient values used when they were recorded. Editing a food later does not rewrite previous entries.
-- **Energy plausibility check:** compares declared kcal with the 4/9/4 macro estimate only when all three macros are known. It never replaces declared energy.
+- **Energy plausibility check:** compares declared energy with a detailed estimate that accounts for carbohydrate convention, fibre and alcohol where applicable. It never replaces declared energy.
 - **Data portability:** SHA-256-verified JSON backup and restore, plus diary, weight and inventory CSV exports.
 - **Localization:** English (US), English (UK), Spanish and French. The interface detects the browser language initially; a manual choice is saved. Food names and notes are not translated.
 - **Settings:** language and appearance are separate sections. Appearance supports system, light and dark modes.
@@ -34,7 +34,9 @@ Each nutrient field is optional and stored independently. A blank value means *u
 
 The approximate macro estimate is:
 
-    energy (kcal) = 4 × protein (g) + 9 × fat (g) + 4 × carbohydrate (g)
+    energy estimate = protein energy + fat energy + carbohydrate energy + alcohol energy
+
+The estimate uses the appropriate carbohydrate and alcohol factors, including 3.75 kcal/g available carbohydrate and 7 kcal/g ethanol where applicable. It is a plausibility check, not a replacement for declared label energy.
 
 This is a screening comparison, not a substitute for declared label energy. Food-specific energy factors, fibre, polyols, alcohol and label-rounding conventions can cause legitimate differences.
 
