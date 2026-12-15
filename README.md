@@ -2,7 +2,7 @@
 
 An offline-first, privacy-oriented nutrition and weight diary PWA. It is an independent application and does not share code or data with Fasting Tracker.
 
-**Current release:** v0.11.0. Preparation profiles use selectable tiles, with suggested and custom preparations created as independent profiles with blank nutrition values.
+**Current release:** v0.12.2. Preparation profiles are listed by name with their own nutrient summaries; Diary entries display the selected preparation.
 
 ## Main features
 
@@ -78,6 +78,6 @@ GitHub Actions runs JavaScript syntax checks, unit tests, locale-key parity chec
 
 ## Release status
 
-**Current release:** v0.11.0. See CHANGELOG.md for the release history and feature changes.
+**Current release:** v0.12.2. See CHANGELOG.md for the release history and feature changes.
 
 See CHANGELOG.md for the development history.
