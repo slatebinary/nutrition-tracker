@@ -45,6 +45,9 @@ export function defaultFoodQuantity(food, unit = food.unit) {
   if (unit === food.unit) return food.baseQuantity;
   return unit === "g" || unit === "ml" ? 100 : 1;
 }
+export function defaultDiaryAmount(unit) {
+  return unit === "g" || unit === "ml" ? 100 : 1;
+}
 export function foodQuantityUnits(food) {
   const info = food.packageInfo;
   if (!info) return [{ value: food.unit, label: food.customUnit || food.unit }];
