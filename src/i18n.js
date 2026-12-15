@@ -406,3 +406,64 @@ const diaryEntryUxMessages={
  fr:{addFoodHeading:"Ajouter un aliment",recentFoodsHeading:"Aliments récents",favouriteFoodsHeading:"Favoris",searchFullLibrary:"Rechercher dans toute la bibliothèque d’aliments",selectedFood:"Aliment sélectionné"}
 };
 for(const [locale,extra] of Object.entries(diaryEntryUxMessages))Object.assign(messages[locale],extra);
+
+
+const foodConsolidationMessages={
+ "en-US":{
+  foodConsolidationHeading:"Consolidate duplicate foods",
+  foodConsolidationHelp:"Move one food into another while keeping its preparation profiles, Diary history, inventory and Combination ingredients. The selected source food is removed only after all references are safely redirected.",
+  foodConsolidationSource:"Food to consolidate",
+  foodConsolidationTarget:"Keep this food",
+  foodConsolidationDefaultName:"Name the source food’s default preparation",
+  foodConsolidationDefaultHelp:"Give its existing default nutrition values a clear preparation name in the destination food.",
+  foodConsolidationAction:"Review and consolidate",
+  foodConsolidationChoose:"Choose two different foods.",
+  foodConsolidationPreview:"This will move {entries} Diary entries, {inventory} inventory records, {recipes} Combination ingredients and {profiles} preparation profiles. Historical Diary names and nutrient snapshots will be retained.",
+  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. Export a JSON backup first if you may want to reverse it.",
+  foodConsolidationDone:"Consolidation completed. “{source}” is now part of “{target}”.",
+  foodConsolidationError:"Consolidation could not be completed: "
+ },
+ "en-GB":{
+  foodConsolidationHeading:"Consolidate duplicate foods",
+  foodConsolidationHelp:"Move one food into another while keeping its preparation profiles, Diary history, inventory and Combination ingredients. The selected source food is removed only after all references are safely redirected.",
+  foodConsolidationSource:"Food to consolidate",
+  foodConsolidationTarget:"Keep this food",
+  foodConsolidationDefaultName:"Name the source food’s default preparation",
+  foodConsolidationDefaultHelp:"Give its existing default nutrition values a clear preparation name in the destination food.",
+  foodConsolidationAction:"Review and consolidate",
+  foodConsolidationChoose:"Choose two different foods.",
+  foodConsolidationPreview:"This will move {entries} Diary entries, {inventory} inventory records, {recipes} Combination ingredients and {profiles} preparation profiles. Historical Diary names and nutrient snapshots will be retained.",
+  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. Export a JSON backup first if you may want to reverse it.",
+  foodConsolidationDone:"Consolidation completed. “{source}” is now part of “{target}”.",
+  foodConsolidationError:"Consolidation could not be completed: "
+ },
+ es:{
+  foodConsolidationHeading:"Unificar alimentos duplicados",
+  foodConsolidationHelp:"Integra un alimento en otro conservando sus preparaciones, el historial del diario, el inventario y los ingredientes de las combinaciones. El alimento de origen solo se elimina después de redirigir todas sus referencias.",
+  foodConsolidationSource:"Alimento que se va a integrar",
+  foodConsolidationTarget:"Conservar este alimento",
+  foodConsolidationDefaultName:"Nombre de la preparación predeterminada del alimento de origen",
+  foodConsolidationDefaultHelp:"Asigna un nombre claro a sus valores nutricionales actuales dentro del alimento de destino.",
+  foodConsolidationAction:"Revisar e integrar",
+  foodConsolidationChoose:"Selecciona dos alimentos diferentes.",
+  foodConsolidationPreview:"Se trasladarán {entries} entradas del diario, {inventory} registros de inventario, {recipes} ingredientes de combinaciones y {profiles} preparaciones. Se conservarán los nombres históricos y las instantáneas nutricionales del diario.",
+  foodConsolidationConfirm:"¿Integrar «{source}» en «{target}»? No se puede deshacer desde la aplicación. Exporta primero una copia JSON si necesitas poder revertirlo.",
+  foodConsolidationDone:"Integración completada. «{source}» ahora forma parte de «{target}».",
+  foodConsolidationError:"No se pudo completar la integración: "
+ },
+ fr:{
+  foodConsolidationHeading:"Regrouper les aliments en double",
+  foodConsolidationHelp:"Regroupez un aliment dans un autre en conservant ses préparations, l’historique du journal, l’inventaire et les ingrédients des combinaisons. L’aliment source n’est supprimé qu’après la redirection de toutes ses références.",
+  foodConsolidationSource:"Aliment à regrouper",
+  foodConsolidationTarget:"Conserver cet aliment",
+  foodConsolidationDefaultName:"Nommer la préparation par défaut de l’aliment source",
+  foodConsolidationDefaultHelp:"Donnez un nom clair à ses valeurs nutritionnelles actuelles dans l’aliment de destination.",
+  foodConsolidationAction:"Vérifier et regrouper",
+  foodConsolidationChoose:"Choisissez deux aliments différents.",
+  foodConsolidationPreview:"Cela déplacera {entries} entrées du journal, {inventory} mouvements d’inventaire, {recipes} ingrédients de combinaisons et {profiles} préparations. Les noms historiques et les instantanés nutritionnels du journal seront conservés.",
+  foodConsolidationConfirm:"Regrouper « {source} » dans « {target} » ? Cette opération ne peut pas être annulée dans l’application. Exportez d’abord une sauvegarde JSON si vous souhaitez pouvoir revenir en arrière.",
+  foodConsolidationDone:"Regroupement terminé. « {source} » fait désormais partie de « {target} ».",
+  foodConsolidationError:"Le regroupement a échoué : "
+ }
+};
+for(const [locale,extra] of Object.entries(foodConsolidationMessages))Object.assign(messages[locale],extra);
