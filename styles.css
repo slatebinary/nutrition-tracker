@@ -259,3 +259,14 @@ html[data-theme="dark"] .preparation-tile[aria-pressed="true"]{background:#287c7
 .food-nutrition-summary{margin:.25rem 0;font-size:.88rem;font-weight:600;line-height:1.45;color:#263944;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 html[data-theme="dark"] .food-nutrition-summary{color:#d5e0e5}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .food-nutrition-summary{color:#d5e0e5}}
+
+/* v0.12.0: make common Diary food choices immediately visible. */
+.diary-search-tools{display:grid;gap:.65rem;min-width:0}
+.diary-search-tools>h3{margin:.1rem 0}
+.diary-quick-food-section{display:grid;gap:.35rem}
+.diary-quick-food-section h4{margin:0;font-size:.9rem}
+.diary-quick-food-list{display:flex;flex-wrap:wrap;gap:.4rem}
+.diary-quick-food{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:.55rem .8rem}
+.diary-selected-food{margin:0;padding:.45rem .6rem;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:.25rem;font-weight:650}
+#entry-food-results-wrap{display:grid;gap:.3rem}
+#entry-food-results-wrap[hidden],#diary-recent-section[hidden],#diary-favourite-section[hidden]{display:none}

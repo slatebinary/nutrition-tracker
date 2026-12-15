@@ -1,3 +1,12 @@
+## v0.12.0 — faster, simpler Diary food entry
+
+- Keep the Add food area visible instead of hiding the main food-entry workflow behind a disclosure.
+- Show the most recently logged foods as direct-selection buttons, followed by saved Favourites not already shown in Recent foods.
+- Use one search field for the full food library and combinations; remove the Diary category filter from the ordinary entry flow while retaining category filters elsewhere.
+- Remember the last selected preparation profile per food, without carrying forward the previous amount. New food entries start with Amount 1.
+- Preserve the selected Diary date, current local time, meal default, preparation-specific nutrition snapshots, inventory handling and offline/local-only storage.
+- No IndexedDB schema, diary record or backup-format migration. Refresh the offline shell cache to v79.
+
 ## v0.11.3 — visible nutrition in the Saved Foods list
 
 - Show the default preparation profile's available protein, fat, carbohydrate, fibre and declared energy values directly beneath each saved food name, together with the nutritional reference quantity and unit.
