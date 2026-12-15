@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,validateFluidRecord,normalizeFoodRecord,normalizeEntryRecord,inventoryBalance,makeBackup,restoreBackup,STORES,DB_VERSION,checksum,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits} from "../src/core.js";
+import {numberOrNull,estimateEnergy,checkEnergy,scaleNutrients,sumKnown,validateFood,validateEntry,validateFluidRecord,normalizeFoodRecord,normalizeEntryRecord,inventoryBalance,makeBackup,restoreBackup,STORES,DB_VERSION,checksum,weightToKg,weightFromKg,foodQuantityInBasis,foodQuantityUnits,defaultDiaryAmount} from "../src/core.js";
 import {aggregateDaily,summarize} from "../src/analytics.js";
 import {calculateRecipeNutrients} from "../src/recipes.js";
 import {validateRecipe} from "../src/core.js";
@@ -10,6 +10,8 @@ import {calculateRecipeBeverage} from "../src/recipes.js";
 test("blank nutrient values remain unknown and zero remains zero",()=>{assert.equal(numberOrNull(""),null);assert.equal(numberOrNull("0"),0);});
 test("4/9/4 energy estimate requires all three macros",()=>{assert.equal(estimateEnergy({protein:10,fat:5,carbs:20}),165);assert.equal(estimateEnergy({protein:10,fat:null,carbs:20}),null);});
 test("energy comparison distinguishes consistent, review and insufficient data",()=>{assert.equal(checkEnergy({protein:10,fat:5,carbs:20,energy:165}).status,"consistent");assert.equal(checkEnergy({protein:10,fat:10,carbs:10,energy:300}).status,"review");assert.equal(checkEnergy({protein:10,fat:null,carbs:null,energy:40}).status,"insufficient-data");});
+test("Diary amount defaults are 100 for grams and millilitres, and 1 for discrete units",()=>{assert.equal(defaultDiaryAmount("g"),100);assert.equal(defaultDiaryAmount("ml"),100);for(const unit of ["piece","portion","slice","large egg","serving","custom"])assert.equal(defaultDiaryAmount(unit),1);});
+
 test("nutrient scaling uses basis quantity and preserves unknowns",()=>{assert.deepEqual(scaleNutrients({baseQuantity:1,protein:20,fat:null,carbs:10,energy:150},.5),{protein:10,fat:null,carbs:5,energy:75,fiber:null});assert.deepEqual(scaleNutrients({baseQuantity:100,protein:20,fat:null,carbs:10,energy:150},50),{protein:10,fat:null,carbs:5,fiber:null,energy:75});});
 test("daily sums ignore unknown values but include recorded zero",()=>{assert.equal(sumKnown([{p:0},{p:null},{p:2}],"p"),2);assert.equal(sumKnown([{p:null}],"p"),null);});
 test("food validation rejects missing names and nonpositive basis quantity",()=>{assert.throws(()=>validateFood({name:"",unit:"g",baseQuantity:100}));assert.throws(()=>validateFood({name:"Egg",unit:"g",baseQuantity:0}));});
