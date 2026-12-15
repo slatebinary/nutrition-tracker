@@ -38,12 +38,12 @@ test("consolidation controls are localized and included in the offline release",
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.13.0");
+ assert.equal(pkg.version,"0.13.1");
  assert.match(app,/foodConsolidationBlockReason/);
  assert.match(app,/await exportJsonBackup\(\);[\s\S]*?consolidateFoodRecords/);
- assert.match(html,/id="food-consolidation-source"/);
+ assert.match(html,/id="food-consolidation-source"/);\n  assert.match(html,/<details id="food-consolidation-section" class="saved-library-section/);\n  assert.doesNotMatch(html,/food-consolidation-default-name/);\n  assert.match(app,/sourceDefaultName:source\\.name/);\n  assert.doesNotMatch(app,/if\\(!confirm\\(message\\)\\)/);
  assert.match(html,/id="food-consolidation-target"/);
- assert.match(sw,/nutrition-tracker-shell-v83/);
+ assert.match(sw,/nutrition-tracker-shell-v84/);
  assert.match(sw,/\.\/src\/food-consolidation\.js/);
  for(const locale of Object.keys(messages)){
   for(const key of ["foodConsolidationHeading","foodConsolidationPreview","foodConsolidationConfirm","foodConsolidationUnitMismatch","foodConsolidationCloseEditor"])assert.ok(messages[locale][key],locale+" "+key);
