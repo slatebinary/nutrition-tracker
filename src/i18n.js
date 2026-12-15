@@ -419,7 +419,7 @@ const foodConsolidationMessages={
   foodConsolidationAction:"Review and consolidate",
   foodConsolidationChoose:"Choose two different foods.",
   foodConsolidationPreview:"This will move {entries} Diary entries, {inventory} inventory records, {recipes} Combination ingredients and {profiles} preparation profiles. Historical Diary names and nutrient snapshots will be retained.",
-  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. Export a JSON backup first if you may want to reverse it.",
+  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. The app will download a JSON backup before proceeding.",
   foodConsolidationDone:"Consolidation completed. “{source}” is now part of “{target}”.",
   foodConsolidationError:"Consolidation could not be completed: "
  },
@@ -447,7 +447,7 @@ const foodConsolidationMessages={
   foodConsolidationAction:"Revisar e integrar",
   foodConsolidationChoose:"Selecciona dos alimentos diferentes.",
   foodConsolidationPreview:"Se trasladarán {entries} entradas del diario, {inventory} registros de inventario, {recipes} ingredientes de combinaciones y {profiles} preparaciones. Se conservarán los nombres históricos y las instantáneas nutricionales del diario.",
-  foodConsolidationConfirm:"¿Integrar «{source}» en «{target}»? No se puede deshacer desde la aplicación. Exporta primero una copia JSON si necesitas poder revertirlo.",
+  foodConsolidationConfirm:"¿Integrar «{source}» en «{target}»? No se puede deshacer desde la aplicación. La aplicación descargará una copia JSON antes de continuar.",
   foodConsolidationDone:"Integración completada. «{source}» ahora forma parte de «{target}».",
   foodConsolidationError:"No se pudo completar la integración: "
  },
@@ -461,7 +461,7 @@ const foodConsolidationMessages={
   foodConsolidationAction:"Vérifier et regrouper",
   foodConsolidationChoose:"Choisissez deux aliments différents.",
   foodConsolidationPreview:"Cela déplacera {entries} entrées du journal, {inventory} mouvements d’inventaire, {recipes} ingrédients de combinaisons et {profiles} préparations. Les noms historiques et les instantanés nutritionnels du journal seront conservés.",
-  foodConsolidationConfirm:"Regrouper « {source} » dans « {target} » ? Cette opération ne peut pas être annulée dans l’application. Exportez d’abord une sauvegarde JSON si vous souhaitez pouvoir revenir en arrière.",
+  foodConsolidationConfirm:"Regrouper « {source} » dans « {target} » ? Cette opération ne peut pas être annulée dans l’application. L’application téléchargera une sauvegarde JSON avant de continuer.",
   foodConsolidationDone:"Regroupement terminé. « {source} » fait désormais partie de « {target} ».",
   foodConsolidationError:"Le regroupement a échoué : "
  }
