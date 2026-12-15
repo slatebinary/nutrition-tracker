@@ -1,3 +1,11 @@
+## v0.13.1 — simpler food consolidation (2026-12-15)
+
+- Give Consolidate foods its own native collapsible section, at the same level as Saved foods, closed by default.
+- Replace technical source/target language with Food to remove and Food to keep. Remove the mandatory preparation-name field; the source food name is used automatically for its former default preparation, with duplicate profile names safely disambiguated.
+- Show the affected Diary, inventory, Combination ingredient and preparation-profile counts before the final Consolidate foods action. Remove the extra browser confirmation dialog; the explicit final button is the confirmation.
+- Clarify that a fresh JSON backup is created before consolidation without claiming that the file is downloaded.
+- Preserve the existing compatibility checks, atomic IndexedDB transaction, historical Diary snapshots and reference remapping. No database schema or backup-format migration.
+
 ## v0.13.0 — safe duplicate-food consolidation
 
 - Add an explicit consolidation workflow to Saved foods. The user selects the source record and the destination record; matching names never trigger an automatic merge.
