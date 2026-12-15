@@ -744,7 +744,7 @@ test("update discovery runs automatically on startup, return to foreground, Diar
 test("successful update notice is temporary and uses the active shell cache marker",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/setTimeout\(\(\)=>\{if\(updateCompletionMessage!==message\)return;updateCompletionMessage="";/);
- assert.match(app,/caches\.open\("nutrition-tracker-shell-v74"\)/);
+ assert.match(app,/caches\.open\("nutrition-tracker-shell-v75"\)/);
 });
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
@@ -897,7 +897,7 @@ test("v0.11.0 release metadata and selected beverage controls remain consistent"
  assert.ok(app.includes('APP_VERSION="v0.11.0"'));
  assert.ok(html.includes('id="app-version-header">v0.11.0'));
  assert.ok(sw.includes('APP_VERSION="v0.11.0"'));
- assert.ok(sw.includes("nutrition-tracker-shell-v74"));
+ assert.ok(sw.includes("nutrition-tracker-shell-v75"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
  assert.ok(app.includes('button.setAttribute("aria-pressed",String(Number(button.dataset.fluidVolume)===Number(amount)))'));
