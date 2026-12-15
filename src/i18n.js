@@ -433,7 +433,7 @@ const foodConsolidationMessages={
   foodConsolidationAction:"Review and consolidate",
   foodConsolidationChoose:"Choose two different foods.",
   foodConsolidationPreview:"This will move {entries} Diary entries, {inventory} inventory records, {recipes} Combination ingredients and {profiles} preparation profiles. Historical Diary names and nutrient snapshots will be retained.",
-  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. Export a JSON backup first if you may want to reverse it.",
+  foodConsolidationConfirm:"Consolidate “{source}” into “{target}”? This cannot be undone inside the app. The app will download a JSON backup before proceeding.",
   foodConsolidationDone:"Consolidation completed. “{source}” is now part of “{target}”.",
   foodConsolidationError:"Consolidation could not be completed: "
  },
