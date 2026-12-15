@@ -270,3 +270,5 @@ html[data-theme="dark"] .food-nutrition-summary{color:#d5e0e5}
 .diary-selected-food{margin:0;padding:.45rem .6rem;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:.25rem;font-weight:650}
 #entry-food-results-wrap{display:grid;gap:.3rem}
 #entry-food-results-wrap[hidden],#diary-recent-section[hidden],#diary-favourite-section[hidden]{display:none}
+
+.food-nutrition-summary{white-space:pre-line;line-height:1.55}.food-nutrition-summary:not(:empty){overflow-wrap:anywhere}
