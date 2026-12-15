@@ -173,7 +173,7 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.11.1/);
+ assert.match(html,/id="app-version-header">v0.11.2/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -914,7 +914,7 @@ test("v0.11.2 release metadata and selected beverage controls remain consistent"
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  assert.equal(pkg.version,"0.11.2");
  assert.ok(app.includes('APP_VERSION="v0.11.2"'));
- assert.ok(html.includes('id="app-version-header">v0.11.1'));
+ assert.ok(html.includes('id="app-version-header">v0.11.2'));
  assert.ok(sw.includes('APP_VERSION="v0.11.2"'));
  assert.ok(sw.includes("nutrition-tracker-shell-v77"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
