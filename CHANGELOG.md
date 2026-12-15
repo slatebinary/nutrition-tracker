@@ -1,3 +1,10 @@
+## v0.12.3 — clearer Diary preparation and quantity defaults
+
+- Label the preparation selector in the Diary simply **Preparation**, while retaining the more descriptive “Preparation to edit” wording in the food-library editor.
+- Default Diary amounts to **100** for grams and millilitres, and **1** for portions and other discrete/custom units. Recalculate the suggested amount when the selected food, unit or preparation changes; editing an existing entry keeps its recorded amount.
+- Add regression coverage for all Diary quantity-unit defaults. No database schema, existing food, diary record or backup-format migration.
+- Refresh the offline shell cache to v82.
+
 ## v0.12.2 — visible preparation distinctions
 
 - Show every saved food preparation profile by name in the Saved Foods list, each with its own available nutrient summary and reference quantity/unit.
