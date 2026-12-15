@@ -1194,3 +1194,18 @@ test("v0.12.0 simplifies Diary food selection with visible Recent foods and Favo
  for(const locale of Object.keys(messages))for(const key of ["addFoodHeading","recentFoodsHeading","favouriteFoodsHeading","searchFullLibrary","selectedFood"])assert.ok(messages[locale][key],locale+" "+key);
  assert.match(css,/\.diary-quick-food-list/);
 });
+
+
+test("v0.12.1 safely saves preparation profiles with empty or legacy named-portion rows",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const save=app.slice(app.indexOf("function saveActivePreparationDraft"),app.indexOf("function loadPreparationDraft"));
+ const render=app.slice(app.indexOf("function renderPreparationPortions"),app.indexOf("function initialiseFoodPreparations"));
+ assert.match(save,/\.flatMap\(row=>\{/);
+ assert.match(save,/if\(!name&&edibleQuantity===null\)return \[\]/);
+ assert.match(save,/id:row\.dataset\.portionId\|\|uid\(\)/);
+ assert.match(render,/row\.dataset\.portionId=portion\.id\|\|uid\(\)/);
+ assert.match(render,/name\.value=portion\.name\?\?portion\.unit\?\?""/);
+ const {validatePreparationProfile}=await import("../src/preparations.js");
+ const valid={id:"chicken-profile",name:"Skinless, boneless",reference:{quantity:100,unit:"g",weightBasis:"edible"},nutrients:{protein:null,fat:null,carbs:null,fiber:null,energy:null,carbConvention:"eu"},portions:[],yieldConversion:null};
+ assert.equal(validatePreparationProfile(valid),valid);
+});

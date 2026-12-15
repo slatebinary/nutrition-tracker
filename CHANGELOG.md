@@ -1,3 +1,11 @@
+## v0.12.1 — robust preparation portion saving
+
+- Ignore completely empty, unused named-portion rows when saving a preparation profile, so they cannot block saving a food or a predefined preparation.
+- Generate a missing portion ID when rendering or saving an existing portion record.
+- Use an existing portion unit as its display name when older data has no explicit name.
+- Keep validation for partially completed portions and invalid quantity conversions; valid existing portion definitions are retained.
+- No database schema or backup-format migration.
+
 ## v0.12.0 — faster, simpler Diary food entry
 
 - Keep the Add food area visible instead of hiding the main food-entry workflow behind a disclosure.
