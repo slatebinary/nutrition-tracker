@@ -1,12 +1,12 @@
 function sameJson(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null);}
 
 export function foodConsolidationBlockReason(source,target){
- if(!source||!target)return "Select both foods.";
- if(source.id===target.id)return "Choose two different foods.";
- if(source.sourceType==="recipe"||target.sourceType==="recipe")return "Combination-generated foods cannot be consolidated.";
- if(source.unit!==target.unit||String(source.customUnit??"")!==String(target.customUnit??""))return "The foods use different measurement units. Their quantities cannot be safely combined.";
- if(!sameJson(source.packageInfo,target.packageInfo))return "The package or portion definitions differ. Consolidate only foods with matching package definitions.";
- if(!sameJson(source.beverageInfo,target.beverageInfo))return "The beverage properties differ. Consolidate only foods with matching beverage properties.";
+ if(!source||!target)return "foodConsolidationChoose";
+ if(source.id===target.id)return "foodConsolidationChoose";
+ if(source.sourceType==="recipe"||target.sourceType==="recipe")return "foodConsolidationGenerated";
+ if(source.unit!==target.unit||String(source.customUnit??"")!==String(target.customUnit??""))return "foodConsolidationUnitMismatch";
+ if(!sameJson(source.packageInfo,target.packageInfo))return "foodConsolidationPackageMismatch";
+ if(!sameJson(source.beverageInfo,target.beverageInfo))return "foodConsolidationBeverageMismatch";
  return "";
 }
 
@@ -61,7 +61,7 @@ export function consolidateFoodRecords(db,{sourceId,targetId,sourceDefaultName,s
       merged.note=[retained,source.name+": "+source.note.trim()].filter(Boolean).join("\n\n");
      }
      merged.updatedAt=new Date().toISOString();
-     const changedEntries=results.entries.filter(entry=>entry.foodId===sourceId),changedInventory=results.inventory.filter(record=>record.foodId===sourceId),changedRecipes=results.recipes.filter(recipe=>(recipe.ingredients??[]).some(item=>item.foodId===sourceId));
+     const changedEntries=results.entries.filter(entry=>entry.foodId===sourceId),changedInventory=results.inventory.filter(record=>record.foodId===sourceId),changedRecipes=results.recipes.filter(recipe=>(recipe.ingredients??[]).some(item=>item.foodId===sourceId)),changedRecipeIngredients=changedRecipes.reduce((sum,recipe)=>sum+(recipe.ingredients??[]).filter(item=>item.foodId===sourceId).length,0);
      for(const entry of changedEntries){
       entry.foodId=targetId;
       const snapshot=entry.sourceSnapshot?.preparationSnapshot;
@@ -84,7 +84,7 @@ export function consolidateFoodRecords(db,{sourceId,targetId,sourceDefaultName,s
      }
      stores.foods.put(merged);
      stores.foods.delete(sourceId);
-     result={sourceId,targetId,foodName:source.name,entries:changedEntries.length,inventory:changedInventory.length,recipes:changedRecipes.length,profileCount:sourceProfiles.length};
+     result={sourceId,targetId,foodName:source.name,entries:changedEntries.length,inventory:changedInventory.length,recipes:changedRecipeIngredients,profileCount:sourceProfiles.length,profileMap:Object.fromEntries(profileMap)};
     }catch(error){abort(error);}
    };
    request.onerror=()=>abort(request.error??new Error("Could not read food records for consolidation."));
