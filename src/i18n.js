@@ -504,3 +504,11 @@ const foodConsolidationEditorMessages={
  fr:{foodConsolidationCloseEditor:"Enregistrez ou annulez le formulaire d’aliment ouvert avant de regrouper des enregistrements."}
 };
 for(const [locale,extra] of Object.entries(foodConsolidationEditorMessages))Object.assign(messages[locale],extra);
+
+const foodConsolidationPlaceholderMessages={
+ "en-US":{foodConsolidationDefaultPlaceholder:"For example, Raw, skin-on"},
+ "en-GB":{foodConsolidationDefaultPlaceholder:"For example, Raw, skin-on"},
+ es:{foodConsolidationDefaultPlaceholder:"Por ejemplo, Crudo, con piel"},
+ fr:{foodConsolidationDefaultPlaceholder:"Par exemple, cru, avec la peau"}
+};
+for(const [locale,extra] of Object.entries(foodConsolidationPlaceholderMessages))Object.assign(messages[locale],extra);
