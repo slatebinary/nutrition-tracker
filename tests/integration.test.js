@@ -22,10 +22,10 @@ test("locale rendering safely skips optional elements missing from the HTML shel
  const start=app.indexOf("const map={",app.indexOf("function applyLocale"));
  const end=app.indexOf("};",start);
  assert.ok(start>=0&&end>start,"applyLocale translation map exists");
- const ids=[...app.slice(start,end).matchAll(/"([^"]+)"\\s*:/g)].map(m=>m[1]);
- const present=new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+ const ids=[...app.slice(start,end).matchAll(/"([^"]+)":/g)].map(m=>m[1]);
+ const present=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
  assert.deepEqual([...new Set(ids)].filter(id=>!present.has(id)),[]);
- assert.match(app,/const el=\\$\\(id\\);if\\(!el\\)continue;/);
+ assert.ok(app.includes("const el=$(id);if(!el)continue;"));
 });
 test("all four locales expose the same translation keys",()=>{
  const locales=Object.keys(messages),baseline=Object.keys(messages[locales[0]]).sort();
