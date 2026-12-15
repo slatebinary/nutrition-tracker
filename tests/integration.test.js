@@ -824,7 +824,7 @@ test("v0.11.1 release metadata and offline shell cache are consistent",async()=>
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.11.0");
+ assert.equal(pkg.version,"0.11.1");
  assert.match(app,/APP_VERSION="v0\.11\.0"/);
  assert.match(html,/id="app-version-header">v0\.11\.0/);
  assert.match(sw,/APP_VERSION="v0\.11\.0"/);
@@ -904,7 +904,7 @@ test("v0.11.1 release metadata and selected beverage controls remain consistent"
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.11.0");
+ assert.equal(pkg.version,"0.11.1");
  assert.ok(app.includes('APP_VERSION="v0.11.1"'));
  assert.ok(html.includes('id="app-version-header">v0.11.1'));
  assert.ok(sw.includes('APP_VERSION="v0.11.1"'));
