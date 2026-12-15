@@ -397,3 +397,12 @@ const preparationUxMessages={
  fr:{proteinGrams:"Protéines (g)",fatGrams:"Lipides (g)",carbsGrams:"Glucides (g)",fiberGrams:"Fibres (g)",preparationManagerHelp:"Choisissez un profil pour modifier ses valeurs nutritionnelles. Le profil par défaut ne peut être ni renommé ni supprimé. Vous pouvez restaurer son identité sans modifier ses données nutritionnelles.",preparationAdvanced:"Paramètres avancés du profil",preparationRestoreDefault:"Restaurer le profil par défaut",preparationDefaultRestored:"L’identité du profil par défaut a été restaurée. Ses valeurs nutritionnelles n’ont pas été modifiées.",presetRawSkinOn:"Cru, avec peau",presetRawSkinless:"Cru, sans peau (blanchi)",presetDryRoastedSkinOn:"Grillé à sec, avec peau",presetDryRoastedSkinless:"Grillé à sec, sans peau",presetRawUnhulled:"Cru, non décortiqué",presetRawHulled:"Cru, décortiqué",presetDryRoastedHulled:"Grillé à sec, décortiqué"}
 };
 for(const [locale,extra] of Object.entries(preparationUxMessages))Object.assign(messages[locale],extra);
+
+
+const diaryEntryUxMessages={
+ "en-US":{addFoodHeading:"Add food",recentFoodsHeading:"Recent foods",favouriteFoodsHeading:"Favourites",searchFullLibrary:"Search the full food library",selectedFood:"Selected food"},
+ "en-GB":{addFoodHeading:"Add food",recentFoodsHeading:"Recent foods",favouriteFoodsHeading:"Favourites",searchFullLibrary:"Search the full food library",selectedFood:"Selected food"},
+ es:{addFoodHeading:"Añadir alimento",recentFoodsHeading:"Alimentos recientes",favouriteFoodsHeading:"Favoritos",searchFullLibrary:"Buscar en toda la biblioteca de alimentos",selectedFood:"Alimento seleccionado"},
+ fr:{addFoodHeading:"Ajouter un aliment",recentFoodsHeading:"Aliments récents",favouriteFoodsHeading:"Favoris",searchFullLibrary:"Rechercher dans toute la bibliothèque d’aliments",selectedFood:"Aliment sélectionné"}
+};
+for(const [locale,extra] of Object.entries(diaryEntryUxMessages))Object.assign(messages[locale],extra);

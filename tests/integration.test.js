@@ -375,7 +375,7 @@ test("recipe logging and editing use serving snapshots without requiring a food-
 
 test("diary amount defaults update on food and unit selection without affecting saved entries",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)/);assert.match(app,/entry-food"\)\.addEventListener\("change",\(\)=>\{const f=resolveDiaryFood\(\$\("entry-food"\)\.value\);if\(f\)\{populateQuantityUnits\(\$\("entry-unit"\),f\);setEntryDefaultAmount\(f\);/);assert.match(app,/entry-unit"\)\.addEventListener\("change"/);assert.match(app,/function editEntry\(id\)[\s\S]*?\$\("entry-amount"\)\.value=e\.amount/);
+ assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)/);assert.match(app,/entry-food"\)\.addEventListener\("change",\(\)=>\{const f=resolveDiaryFood\(\$\("entry-food"\)\.value\);if\(f\)\{[\s\S]*?populateQuantityUnits\(\$\("entry-unit"\),f\);[\s\S]*?setEntryDefaultAmount\(f\);/);assert.match(app,/entry-unit"\)\.addEventListener\("change"/);assert.match(app,/function editEntry\(id\)[\s\S]*?\$\("entry-amount"\)\.value=e\.amount/);
 });
 
 test("all destructive actions require two confirmations in every supported language",async()=>{
@@ -1178,4 +1178,22 @@ test("v0.11.3 updates custom profile names as soon as a suggested preparation ch
  assert.doesNotMatch(html,/id="preparation-preset-add"[^>]*hidden/);
  for(const locale of Object.keys(messages))for(const key of ["preparationPresetAppliedDefault","preparationPresetDraftCreated"])assert.ok(messages[locale][key],locale+" "+key);
  assert.match(i18n,/preparationDraftCreated/);
+});
+
+
+test("v0.12.0 simplifies Diary food selection with visible Recent foods and Favourites",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
+ for(const id of ["diary-recent-section","diary-recent-heading","diary-recent-foods","diary-favourite-section","diary-favourite-heading","diary-favourite-foods","entry-selected-food","entry-food-results-wrap","entry-food-results-status"])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/id="diary-search-tools"[^>]*>/);
+ assert.doesNotMatch(html,/id="food-category-filter-label"/);
+ assert.match(app,/function renderDiaryQuickFoods\(\)/);
+ assert.match(app,/function chooseDiaryFood\(foodId\)/);
+ assert.match(app,/nutrition-recent-foods/);
+ assert.match(app,/nutrition-last-preparation-by-food/);
+ assert.match(app,/rememberPreparationForFood\(food,profileId\)/);
+ assert.match(app,/function setEntryDefaultAmount\(food,unit=\$\("entry-unit"\)\.value\)\{\$\("entry-amount"\)\.value="1";\}/);
+ for(const locale of Object.keys(messages))for(const key of ["addFoodHeading","recentFoodsHeading","favouriteFoodsHeading","searchFullLibrary","selectedFood"])assert.ok(messages[locale][key],locale+" "+key);
+ assert.match(css,/\.diary-quick-food-list/);
 });
