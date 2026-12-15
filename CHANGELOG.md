@@ -1,3 +1,10 @@
+## v0.11.2 — reliable system appearance detection
+
+- Resolve the selected System theme explicitly from the device dark-mode preference, rather than relying solely on CSS media-query matching.
+- Listen for system appearance changes while the app is open and update the app theme immediately.
+- Synchronize the browser theme colour with the resolved light or dark appearance. Preserve the user's System/Light/Dark preference; no database or backup-format migration.
+- Refresh the offline shell cache to v77.
+
 ## v0.11.1 — startup locale initialisation fix
 
 - Fix a startup failure caused by the locale renderer querying an obsolete/missing preparation-profile label. Missing optional translated elements are now safely skipped.
