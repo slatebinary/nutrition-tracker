@@ -825,9 +825,9 @@ test("v0.11.1 release metadata and offline shell cache are consistent",async()=>
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  assert.equal(pkg.version,"0.11.1");
- assert.match(app,/APP_VERSION="v0\.11\.0"/);
- assert.match(html,/id="app-version-header">v0\.11\.0/);
- assert.match(sw,/APP_VERSION="v0\.11\.0"/);
+ assert.match(app,/APP_VERSION="v0\.11\.1"/);
+ assert.match(html,/id="app-version-header">v0\.11\.1/);
+ assert.match(sw,/APP_VERSION="v0\.11\.1"/);
  assert.match(sw,/nutrition-tracker-shell-v76/);
 });
 
