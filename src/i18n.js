@@ -496,3 +496,11 @@ const foodConsolidationValidationMessages={
  }
 };
 for(const [locale,extra] of Object.entries(foodConsolidationValidationMessages))Object.assign(messages[locale],extra);
+
+const foodConsolidationEditorMessages={
+ "en-US":{foodConsolidationCloseEditor:"Save or cancel the open food form before consolidating records."},
+ "en-GB":{foodConsolidationCloseEditor:"Save or cancel the open food form before consolidating records."},
+ es:{foodConsolidationCloseEditor:"Guarda o cancela el formulario de alimento abierto antes de integrar registros."},
+ fr:{foodConsolidationCloseEditor:"Enregistrez ou annulez le formulaire d’aliment ouvert avant de regrouper des enregistrements."}
+};
+for(const [locale,extra] of Object.entries(foodConsolidationEditorMessages))Object.assign(messages[locale],extra);
