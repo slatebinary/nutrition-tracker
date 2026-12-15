@@ -48,7 +48,8 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.11.1");assert.match(app,/APP_VERSION="v0.11.2"/);assert.match(html,/v0.11.2/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.11.2"/);
+ assert.equal(pkg.version,"0.11.2");assert.match(app,/APP_VERSION="v0.11.2"/);assert.match(html,/v0.11.2/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.11.2"/);
+});
 test("System appearance follows the device preference and updates when it changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/const systemThemeMedia=window\.matchMedia\?\.\("\(prefers-color-scheme: dark\)"\)\?\?null/);
@@ -56,7 +57,6 @@ test("System appearance follows the device preference and updates when it change
  assert.match(app,/systemThemeMedia\.addEventListener\("change",updateSystemTheme\)/);
  assert.match(app,/if\(\$\("theme"\)\.value==="system"\)applyTheme\(\)/);
  assert.match(app,/themeColor\.setAttribute\("content",resolved==="dark"\?"#0b1217":"#18232d"\)/);
-});
 });
 test("header places Share app after the version and before one update notice",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
