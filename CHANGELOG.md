@@ -1,3 +1,10 @@
+## v0.11.1 — startup locale initialisation fix
+
+- Fix a startup failure caused by the locale renderer querying an obsolete/missing preparation-profile label. Missing optional translated elements are now safely skipped.
+- Add regression coverage verifying all translated element IDs exist and locale rendering guards against missing optional elements.
+- Preserve the existing IndexedDB database and all stored records; no database or backup-format migration.
+- Refresh the offline shell cache to v76.
+
 ## v0.11.0 — tile-based preparation management
 
 - Replace preparation-profile dropdown selection with accessible, responsive tiles. Saved profiles are visually distinct from suggested preparations.
