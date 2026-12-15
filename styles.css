@@ -254,3 +254,8 @@ html[data-theme="dark"] .preparation-tile{background:#202b32;border-color:#52616
 html[data-theme="dark"] .preparation-tile[aria-pressed="true"]{background:#287c70;color:#fff;border-color:#62b7a9}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .preparation-tile{background:#202b32;border-color:#52616a;color:#e5ecef}html[data-theme="system"] .preparation-tile[aria-pressed="true"]{background:#287c70;color:#fff;border-color:#62b7a9}}
 @media(max-width:380px){.preparation-tile-grid{grid-template-columns:1fr}}
+
+/* Keep the saved-food nutrition summary visible without opening details. */
+.food-nutrition-summary{margin:.25rem 0;font-size:.88rem;font-weight:600;line-height:1.45;color:#263944;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme="dark"] .food-nutrition-summary{color:#d5e0e5}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .food-nutrition-summary{color:#d5e0e5}}
