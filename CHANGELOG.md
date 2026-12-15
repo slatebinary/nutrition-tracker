@@ -1,3 +1,12 @@
+## v0.13.0 — safe duplicate-food consolidation
+
+- Add an explicit consolidation workflow to Saved foods. The user selects the source record and the destination record; matching names never trigger an automatic merge.
+- Before enabling consolidation, check that both foods use the same measurement unit, package/portion definitions and beverage properties. Incompatible records are blocked rather than silently losing conversion or beverage data.
+- Require a descriptive name for the source food’s former default preparation. Copy all source preparation profiles into the destination as separately identified custom profiles, retaining their reference quantities, nutrient values, portions and yield settings.
+- Atomically redirect Diary entries, inventory records and Combination ingredient references, then remove the source food in the same IndexedDB transaction. Keep historical Diary food names and nutrient snapshots unchanged; remap preparation IDs for future edits.
+- Preserve source notes and favourites, update local recent-food and last-preparation preferences, and block consolidation while a food editor is open.
+- Localize the workflow in English (US), English (UK), Spanish and French. No database schema or backup-format migration.
+
 ## v0.12.3 — clearer Diary preparation and quantity defaults
 
 - Label the preparation selector in the Diary simply **Preparation**, while retaining the more descriptive “Preparation to edit” wording in the food-library editor.
