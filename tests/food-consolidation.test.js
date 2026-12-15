@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {foodConsolidationBlockReason} from "../src/food-consolidation.js";
+import {messages} from "../src/i18n.js";
 
 const base=(overrides={})=>({id:"food-a",name:"Chicken",unit:"g",customUnit:"",packageInfo:null,beverageInfo:null,...overrides});
 
@@ -30,4 +31,21 @@ test("consolidation uses one atomic transaction and redirects all live reference
  assert.match(source,/stores\.foods\.delete\(sourceId\)/);
  assert.match(source,/snapshot\.profileId=profileMap\.get\(snapshot\.profileId\)/);
  assert.match(source,/tx\.oncomplete=\(\)=>\{if\(!failed\)resolve\(result\);\}/);
+});
+
+test("consolidation controls are localized and included in the offline release",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+ assert.equal(pkg.version,"0.13.0");
+ assert.match(app,/foodConsolidationBlockReason/);
+ assert.match(app,/await exportJsonBackup\(\);[\s\S]*?consolidateFoodRecords/);
+ assert.match(html,/id="food-consolidation-source"/);
+ assert.match(html,/id="food-consolidation-target"/);
+ assert.match(sw,/nutrition-tracker-shell-v83/);
+ assert.match(sw,/\.\/src\/food-consolidation\.js/);
+ for(const locale of Object.keys(messages)){
+  for(const key of ["foodConsolidationHeading","foodConsolidationPreview","foodConsolidationConfirm","foodConsolidationUnitMismatch","foodConsolidationCloseEditor"])assert.ok(messages[locale][key],locale+" "+key);
+ }
 });
