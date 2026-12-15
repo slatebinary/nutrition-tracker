@@ -1,4 +1,9 @@
-function sameJson(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null);}
+function stableValue(value){
+ if(Array.isArray(value))return value.map(stableValue);
+ if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(key=>[key,stableValue(value[key])]));
+ return value;
+}
+function sameJson(a,b){return JSON.stringify(stableValue(a??null))===JSON.stringify(stableValue(b??null));}
 
 export function foodConsolidationBlockReason(source,target){
  if(!source||!target)return "foodConsolidationChoose";
