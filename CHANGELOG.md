@@ -1,3 +1,11 @@
+## v0.11.3 — visible nutrition in the Saved Foods list
+
+- Show the default preparation profile's available protein, fat, carbohydrate, fibre and declared energy values directly beneath each saved food name, together with the nutritional reference quantity and unit.
+- Use the profile's own nutrient data and reference basis, rather than relying on potentially stale top-level food fields.
+- Keep the detailed validation, package information and notes available under View details.
+- Localize the empty-nutrition message in English (US), English (UK), Spanish and French. No database or backup-format migration.
+- Refresh the offline shell cache to v78.
+
 ## v0.11.2 — reliable system appearance detection
 
 - Resolve the selected System theme explicitly from the device dark-mode preference, rather than relying solely on CSS media-query matching.
