@@ -48,7 +48,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.12.0");assert.match(app,/APP_VERSION="v0.12.1"/);assert.match(html,/v0.12.1/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.12.1"/);
+ assert.equal(pkg.version,"0.12.1");assert.match(app,/APP_VERSION="v0.12.1"/);assert.match(html,/v0.12.1/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.12.1"/);
 });
 test("System appearance follows the device preference and updates when it changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -842,7 +842,7 @@ test("v0.12.1 release metadata and offline shell cache are consistent",async()=>
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.12.0");
+ assert.equal(pkg.version,"0.12.1");
  assert.match(app,/APP_VERSION="v0\.12\.0"/);
  assert.match(html,/id="app-version-header">v0\.12\.0/);
  assert.match(sw,/APP_VERSION="v0\.12\.0"/);
@@ -922,7 +922,7 @@ test("v0.12.1 release metadata and selected beverage controls remain consistent"
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.12.0");
+ assert.equal(pkg.version,"0.12.1");
  assert.ok(app.includes('APP_VERSION="v0.12.1"'));
  assert.ok(html.includes('id="app-version-header">v0.12.1'));
  assert.ok(sw.includes('APP_VERSION="v0.12.1"'));
