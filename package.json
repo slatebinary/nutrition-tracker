@@ -1,11 +1,11 @@
 {
   "name": "nutrition-tracker",
-  "version": "0.12.3",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/core.js && node --check src/preparations.js && node --check src/consumption.js && node --check src/i18n.js && node --check src/analytics.js && node --check src/recipes.js && node --check src/backup-reminders.js && node --check src/app.js && node --check sw.js"
+    "check": "node --check src/food-consolidation.js && node --check src/core.js && node --check src/preparations.js && node --check src/consumption.js && node --check src/i18n.js && node --check src/analytics.js && node --check src/recipes.js && node --check src/backup-reminders.js && node --check src/app.js && node --check sw.js"
   },
   "engines": {
     "node": ">=20"
