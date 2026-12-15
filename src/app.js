@@ -5,7 +5,7 @@ import {calculateRecipeNutrients,calculateRecipeBeverage} from "./recipes.js";
 import {calculateBeverageContribution,fluidConsumptionContribution,calculateCombinationBeverage,summarizeBeverageContributions,defaultBeverageVolumePerFoodUnit} from "./consumption.js";
 import {getPreparationProfiles,getPreparationPresets,validatePreparationProfiles,scalePreparationNutrients,snapshotPreparationConsumption} from "./preparations.js";
 import {backupIsFresh,mostRecentDailyOccurrence,mostRecentScheduledOccurrence,nextScheduledOccurrence,resolveBackupReminderPolicy} from "./backup-reminders.js";
-const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.11.1",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
+const $=id=>document.getElementById(id), db=await openDatabase(),APP_VERSION="v0.11.2",APP_URL="https://slatebinary.github.io/nutrition-tracker/";
 let triggerUpdateCheck=()=>{},waitingUpdateVersion="";
 let foodPreparationDrafts=[],activeFoodPreparationId=null;
 let languagePreference=localStorage.getItem("nutrition-locale")||"system",locale=detectLocale(),weightUnit=localStorage.getItem("nutrition-weight-unit")==="lb"?"lb":"kg",foods=[],entries=[],weights=[],inventory=[],recipes=[],fluids=[],hydrationTargetMl=null,editingFluid=null,selectedFluidKind="water",editingEntry=null,editingWeight=null,weightRange="90",weightHistoryLimit="20",analyticsRange="30",chartDensity=localStorage.getItem("nutrition-chart-density")||"12",chartMode=localStorage.getItem("nutrition-chart-mode")||"daily",chartPeriod=localStorage.getItem("nutrition-chart-period")||"7",legacyFavouriteFoodIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem("nutrition-favourite-foods")||"[]"));}catch{return new Set();}})(),recentFoods=JSON.parse(localStorage.getItem("nutrition-recent-foods")||"[]"),analyticsVisibility=(()=>{try{const saved=JSON.parse(localStorage.getItem("nutrition-analytics-visibility")||"{}");return Object.fromEntries(["protein","fat","carbs","fiber","energy"].map(k=>[k,saved[k]!==false]));}catch{return{protein:true,fat:true,carbs:true,fiber:true,energy:true};}})(),energyGraphUnit=localStorage.getItem("nutrition-energy-graph-unit")==="kJ"?"kJ":"kcal",reminderTimer=null,reminderSnoozeTimer=null,backupReminderTimer=null,backupReminderSnoozeTimer=null,weeklyBackupReminderTimer=null,weeklyBackupReminderSnoozeTimer=null;
@@ -32,7 +32,21 @@ const displayWeight=kg=>weightFromKg(kg,weightUnit);
 const unitName=(u,custom)=>u==="custom"?(custom||t("unit_custom")):t("unit_"+u)||u;
 function constrainDecimalInput(input){let value=input.value.replace(/[^0-9.,]/g,"");const separatorIndex=value.search(/[.,]/);if(separatorIndex>=0){const separator=value[separatorIndex];value=value.slice(0,separatorIndex+1)+value.slice(separatorIndex+1).replace(/[.,]/g,"").slice(0,3);}if(value[0]==="."||value[0]===",")value="0"+value;input.value=value;}
 const decimalNumber=value=>Number(String(value).replace(",", "."));
-function applyTheme(){document.documentElement.dataset.theme=$("theme").value;localStorage.setItem("nutrition-theme",$("theme").value);}
+const systemThemeMedia=window.matchMedia?.("(prefers-color-scheme: dark)")??null;
+function applyTheme(){
+ const preference=$("theme").value;
+ const resolved=preference==="system"?(systemThemeMedia?(systemThemeMedia.matches?"dark":"light"):"system"):preference;
+ document.documentElement.dataset.theme=resolved;
+ document.documentElement.style.colorScheme=resolved==="system"?"normal":resolved;
+ const themeColor=document.querySelector('meta[name="theme-color"]');
+ if(themeColor)themeColor.setAttribute("content",resolved==="dark"?"#0b1217":"#18232d");
+ localStorage.setItem("nutrition-theme",preference);
+}
+if(systemThemeMedia){
+ const updateSystemTheme=()=>{if($("theme").value==="system")applyTheme();};
+ if(typeof systemThemeMedia.addEventListener==="function")systemThemeMedia.addEventListener("change",updateSystemTheme);
+ else if(typeof systemThemeMedia.addListener==="function")systemThemeMedia.addListener(updateSystemTheme);
+}
 function status(s){$("data-status").textContent=s;}
 async function inspectCurrentStorage(){
  const button=$("storage-diagnostic-run"),output=$("storage-diagnostic-output"),state=$("storage-diagnostic-status"),view=$("storage-diagnostic-view");
@@ -715,7 +729,7 @@ if(pendingUpdateFrom){
 }
 async function consumeServiceWorkerUpdateNotice(){
  try{
-  const cache=await caches.open("nutrition-tracker-shell-v76"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
+  const cache=await caches.open("nutrition-tracker-shell-v77"),key="./__nutrition_tracker_update__",marker=await cache.match(key);
   if(marker){await cache.delete(key);if(!pendingUpdateFrom)announceUpdateCompletion(t("updateInstalled").replace("{version}",APP_VERSION));}
  }catch{}
 }
