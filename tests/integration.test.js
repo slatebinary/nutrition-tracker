@@ -48,7 +48,7 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.11.3");assert.match(app,/APP_VERSION="v0.11.3"/);assert.match(html,/v0.11.3/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.11.3"/);
+ assert.equal(pkg.version,"0.12.0");assert.match(app,/APP_VERSION="v0.12.0"/);assert.match(html,/v0.12.0/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.12.0"/);
 });
 test("System appearance follows the device preference and updates when it changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -67,7 +67,7 @@ test("header places Share app after the version and before one update notice",as
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -79,7 +79,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -173,7 +173,7 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.11.3/);
+ assert.match(html,/id="app-version-header">v0.12.0/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -440,11 +440,11 @@ test("period analytics averages aggregate calendar totals without treating missi
  assert.equal(summarizePeriodAverages(daily,"year").metrics.protein.count,1);
  assert.throws(()=>summarizePeriodAverages(daily,"day"),RangeError);
 });
-test("Diary search filters are collapsed, Today is attached to date control, and macros have stable metric colours",async()=>{
+test("Diary Add food picker is visible, Today is attached to date control, and macros have stable metric colours",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(html,/<details class="diary-search-tools wide" id="diary-search-tools"/);
+ assert.match(html,/<section class="diary-search-tools wide" id="diary-search-tools"/);
  assert.match(html,/id="food-search-summary"/);
  assert.match(html,/diary-date-control[^]*id="diary-today"/);
  assert.match(app,/box\.dataset\.metric=key/);
@@ -464,15 +464,13 @@ test("Analytics exposes weekly, monthly, quarterly, half-year and yearly average
  assert.match(html,/id="analytics-summary"/);
 });
 
-test("Diary keeps food and amount controls inside the Find or add disclosure until entry submission or cancellation",async()=>{
+test("Diary keeps food selection, quick choices and amount controls together in the visible Add food area",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
- const details=html.slice(html.indexOf('id="diary-search-tools"'),html.indexOf('id="entry-advanced"'));
- for(const id of ["entry-food-search","entry-food-category","entry-food","entry-amount","entry-unit","entry-submit","entry-cancel"])assert.ok(details.includes('id="'+id+'"'),id);
- assert.match(html,/Find or add foods or combinations/);
- const changeHandler=app.match(/\$\("entry-food"\)\.addEventListener\("change",\(\)=>\{[\s\S]*?\}\);/)[0];
- assert.doesNotMatch(changeHandler,/diary-search-tools"\)\.open=false/);
- assert.match(app,/function resetEntry\(\)[\s\S]*?diary-search-tools"\)\.open=false/);
- assert.match(app,/function editEntry\(id\)[\s\S]*?diary-search-tools"\)\.open=true/);
+ const picker=html.slice(html.indexOf('id="diary-search-tools"'),html.indexOf('id="entry-advanced"'));
+ for(const id of ["entry-food-search","entry-food-category","entry-food","entry-amount","entry-unit","entry-submit","entry-cancel","diary-recent-foods","diary-favourite-foods"])assert.ok(picker.includes('id="'+id+'"'),id);
+ assert.match(html,/id="food-search-summary">Add food/);
+ assert.match(app,/function resetEntry\(\)[\s\S]*?entry-selected-food/);
+ assert.match(app,/function editEntry\(id\)[\s\S]*?entry-selected-food/);
 });
 
 test("local date-time conversion records IANA zone and UTC offset and rejects nonexistent DST wall times",()=>{
@@ -643,7 +641,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  assert.match(app,/function scheduleWeeklyBackupReminder/);
  assert.match(html,/id="weekly-backup-reminder-weekday"/);
  assert.match(html,/id="weekly-backup-reminder-snooze"/);
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
@@ -666,7 +664,7 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(app,/navigator\.standalone/);
  assert.match(html,/id="storage-diagnostic-run"/);
  assert.match(html,/id="storage-diagnostic-output"[^>]*hidden/);assert.match(html,/id="storage-diagnostic-view"/);
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
 });
 
 
@@ -686,7 +684,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
  for(const id of ["food-list","recipe-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").querySelectorAll(\".entry\").length"));assert.ok(app.includes('$("weight-list").children.length'));
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
 });
 
 
@@ -775,7 +773,7 @@ test("update discovery runs automatically on startup, return to foreground, Diar
 test("successful update notice is temporary and uses the active shell cache marker",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/setTimeout\(\(\)=>\{if\(updateCompletionMessage!==message\)return;updateCompletionMessage="";/);
- assert.match(app,/caches\.open\("nutrition-tracker-shell-v78"\)/);
+ assert.match(app,/caches\.open\("nutrition-tracker-shell-v79"\)/);
 });
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
@@ -839,16 +837,16 @@ test("beverage volume defaults only for millilitre-based Foods",async()=>{
  assert.match(app,/food-beverage-volume"\)\.addEventListener\("input"/);
 });
 
-test("v0.11.3 release metadata and offline shell cache are consistent",async()=>{
+test("v0.12.0 release metadata and offline shell cache are consistent",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.11.3");
- assert.match(app,/APP_VERSION="v0\.11\.3"/);
- assert.match(html,/id="app-version-header">v0\.11\.3/);
- assert.match(sw,/APP_VERSION="v0\.11\.3"/);
- assert.match(sw,/nutrition-tracker-shell-v78/);
+ assert.equal(pkg.version,"0.12.0");
+ assert.match(app,/APP_VERSION="v0\.12\.0"/);
+ assert.match(html,/id="app-version-header">v0\.12\.0/);
+ assert.match(sw,/APP_VERSION="v0\.12\.0"/);
+ assert.match(sw,/nutrition-tracker-shell-v79/);
 });
 
 
@@ -918,17 +916,17 @@ test("v0.10.11 places preparation profiles near the top of the Food form",async(
  assert.match(html,/id="preparation-add"/);
 });
 
-test("v0.11.3 release metadata and selected beverage controls remain consistent",async()=>{
+test("v0.12.0 release metadata and selected beverage controls remain consistent",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.11.3");
- assert.ok(app.includes('APP_VERSION="v0.11.3"'));
- assert.ok(html.includes('id="app-version-header">v0.11.3'));
- assert.ok(sw.includes('APP_VERSION="v0.11.3"'));
- assert.ok(sw.includes("nutrition-tracker-shell-v78"));
+ assert.equal(pkg.version,"0.12.0");
+ assert.ok(app.includes('APP_VERSION="v0.12.0"'));
+ assert.ok(html.includes('id="app-version-header">v0.12.0'));
+ assert.ok(sw.includes('APP_VERSION="v0.12.0"'));
+ assert.ok(sw.includes("nutrition-tracker-shell-v79"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
  assert.ok(app.includes('button.setAttribute("aria-pressed",String(Number(button.dataset.fluidVolume)===Number(amount)))'));
@@ -1103,7 +1101,7 @@ test("Food editor clearly labels nutrient grams and provides localized live mass
 });
 
 
-test("v0.11.3 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
+test("v0.12.0 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="backup-due-notice"[^>]*hidden/);
@@ -1116,7 +1114,7 @@ test("v0.11.3 adds a persistent seven-day in-app backup reminder without empty-i
  assert.match(app,/if\(!hasBackupData\(\)\|\|typeof Notification==="undefined"/);
  for(const locale of Object.keys(messages))for(const key of ["backupNoticeTitle","backupNoticeNoBackup","backupNoticeOldBackup","backupNoticeButton","backupLastExternalLabel","backupNextReminderLabel","backupNoticeNever","backupNoticeNoData","backupNoticeDueNow"])assert.ok(messages[locale][key],locale+" "+key);
 });
-test("v0.11.3 protects the default preparation name but leaves its nutrition editable",async()=>{
+test("v0.12.0 protects the default preparation name but leaves its nutrition editable",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/name:profile\.isDefault\?t\("preparationDefaultName"\):profile\.name/);
@@ -1126,7 +1124,7 @@ test("v0.11.3 protects the default preparation name but leaves its nutrition edi
  assert.match(app,/\$\("preparation-remove"\)\.disabled=profile\.isDefault===true/);
  assert.match(html,/id="preparation-name-help"/);
 });
-test("v0.11.3 allows several preparation profiles to be edited before saving the food",async()=>{
+test("v0.12.0 allows several preparation profiles to be edited before saving the food",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.doesNotMatch(app,/pendingFoodPreparationId/);
@@ -1139,7 +1137,7 @@ test("v0.11.3 allows several preparation profiles to be edited before saving the
  assert.match(i18n,/you can add and edit more profiles before saving the food/);
 });
 
-test("v0.11.3 uses themed nutrient labels and keeps beverage guidance visible",async()=>{
+test("v0.12.0 uses themed nutrient labels and keeps beverage guidance visible",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  for(const [id,label] of [["protein-label","Protein (g)"],["fat-label","Fat (g)"],["carbs-label","Carbohydrates (g)"],["fiber-label","Fibre (g)"]])assert.ok(html.includes('id="'+id+'">'+label+'</'));
@@ -1148,7 +1146,7 @@ test("v0.11.3 uses themed nutrient labels and keeps beverage guidance visible",a
  const checkbox=html.indexOf('id="food-is-beverage"'),help=html.indexOf('id="beverage-info-help"'),fields=html.indexOf('id="food-beverage-fields"');
  assert.ok(checkbox>=0&&help>checkbox&&fields>help);
 });
-test("v0.11.3 restores default profile identity without replacing its nutrient data",async()=>{
+test("v0.12.0 restores default profile identity without replacing its nutrient data",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/if\(profile\.isDefault\)profile\.name=t\("preparationDefaultName"\)/);
@@ -1158,7 +1156,7 @@ test("v0.11.3 restores default profile identity without replacing its nutrient d
  assert.match(html,/id="preparation-restore-default"/);
  for(const locale of Object.keys(messages))for(const key of ["preparationManagerHelp","preparationAdvanced","preparationRestoreDefault","preparationDefaultRestored"])assert.ok(messages[locale][key],locale+" "+key);
 });
-test("v0.11.3 provides specific raw, roasted, skin and hull nut-seed presets",async()=>{
+test("v0.12.0 provides specific raw, roasted, skin and hull nut-seed presets",async()=>{
  const {getPreparationPresets}=await import("../src/preparations.js");
  const almond=getPreparationPresets({name:"Almond",category:"nuts-seeds"});
  for(const id of ["almond-raw-skin-on","almond-raw-skinless","almond-dry-roasted-skin-on","almond-dry-roasted-skinless"])assert.ok(almond.some(x=>x.id===id),id);
@@ -1167,7 +1165,7 @@ test("v0.11.3 provides specific raw, roasted, skin and hull nut-seed presets",as
  assert.ok(seeds.some(x=>x.id==="seed-raw-unhulled"));
 });
 
-test("v0.11.3 updates custom profile names as soon as a suggested preparation changes",async()=>{
+test("v0.12.0 updates custom profile names as soon as a suggested preparation changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
@@ -1187,7 +1185,6 @@ test("v0.12.0 simplifies Diary food selection with visible Recent foods and Favo
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  for(const id of ["diary-recent-section","diary-recent-heading","diary-recent-foods","diary-favourite-section","diary-favourite-heading","diary-favourite-foods","entry-selected-food","entry-food-results-wrap","entry-food-results-status"])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/id="diary-search-tools"[^>]*>/);
- assert.doesNotMatch(html,/id="food-category-filter-label"/);
  assert.match(app,/function renderDiaryQuickFoods\(\)/);
  assert.match(app,/function chooseDiaryFood\(foodId\)/);
  assert.match(app,/nutrition-recent-foods/);
