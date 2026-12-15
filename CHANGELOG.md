@@ -1,3 +1,12 @@
+## v0.11.0 — tile-based preparation management
+
+- Replace preparation-profile dropdown selection with accessible, responsive tiles. Saved profiles are visually distinct from suggested preparations.
+- Move suggested preparation choices behind one “Add preparation” action. Selecting a suggestion creates and activates a new profile immediately.
+- Add custom preparation descriptions without requiring a preset. New profiles always start with blank nutrition values; no values are copied or inferred.
+- Keep the default profile protected, retain independent nutrition values, and preserve the existing profile data model and historical diary snapshots.
+- Move default-profile recovery into advanced settings and keep deletion contextual to the selected custom profile.
+- Localize the new controls and guidance in English (US), English (UK), Spanish and French. No database or backup-format migration.
+
 ## v0.10.19 — preparation profile workflow
 
 - Update a custom profile's name immediately when its suggested preparation is changed; applying the preset also updates its preparation description. The protected default profile retains its fixed identity.
