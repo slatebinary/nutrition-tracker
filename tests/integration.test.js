@@ -238,7 +238,9 @@ test("saved food library shows default-profile nutrition beside each food name",
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(app,/const profiles=getPreparationProfiles\(f\),defaultProfile=profiles\.find\(profile=>profile\.isDefault\)\|\|profiles\[0\]/);
- assert.match(app,/nutritionSummary\.className="food-nutrition-summary"/);\n assert.match(app,/nutritionSummary\.textContent=profiles\.map\(profile=>/);\n assert.match(app,/profileLabel\+" — "\+\(parts\.length\?parts\.join\(" · "\):t\("nutritionNotEntered"\)\)/);
+ assert.match(app,/nutritionSummary\.className="food-nutrition-summary"/);
+ assert.match(app,/nutritionSummary\.textContent=profiles\.map\(profile=>/);
+ assert.match(app,/profileLabel\+" — "\+\(parts\.length\?parts\.join\(" · "\):t\("nutritionNotEntered"\)\)/);
  assert.match(app,/info\.append\(name,categoryLabel,nutritionSummary,details\)/);
  assert.match(app,/checkEnergy\(\{\.\.\.profileNutrients,baseQuantity:reference\.quantity\}\)/);
  for(const locale of Object.keys(messages))assert.ok(messages[locale].nutritionNotEntered,locale);
