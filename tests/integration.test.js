@@ -1091,7 +1091,7 @@ test("Food editor clearly labels nutrient grams and provides localized live mass
 });
 
 
-test("v0.11.1 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
+test("v0.11.2 adds a persistent seven-day in-app backup reminder without empty-install warnings",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(html,/id="backup-due-notice"[^>]*hidden/);
@@ -1104,7 +1104,7 @@ test("v0.11.1 adds a persistent seven-day in-app backup reminder without empty-i
  assert.match(app,/if\(!hasBackupData\(\)\|\|typeof Notification==="undefined"/);
  for(const locale of Object.keys(messages))for(const key of ["backupNoticeTitle","backupNoticeNoBackup","backupNoticeOldBackup","backupNoticeButton","backupLastExternalLabel","backupNextReminderLabel","backupNoticeNever","backupNoticeNoData","backupNoticeDueNow"])assert.ok(messages[locale][key],locale+" "+key);
 });
-test("v0.11.1 protects the default preparation name but leaves its nutrition editable",async()=>{
+test("v0.11.2 protects the default preparation name but leaves its nutrition editable",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/name:profile\.isDefault\?t\("preparationDefaultName"\):profile\.name/);
@@ -1114,7 +1114,7 @@ test("v0.11.1 protects the default preparation name but leaves its nutrition edi
  assert.match(app,/\$\("preparation-remove"\)\.disabled=profile\.isDefault===true/);
  assert.match(html,/id="preparation-name-help"/);
 });
-test("v0.11.1 allows several preparation profiles to be edited before saving the food",async()=>{
+test("v0.11.2 allows several preparation profiles to be edited before saving the food",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.doesNotMatch(app,/pendingFoodPreparationId/);
@@ -1127,7 +1127,7 @@ test("v0.11.1 allows several preparation profiles to be edited before saving the
  assert.match(i18n,/you can add and edit more profiles before saving the food/);
 });
 
-test("v0.11.1 uses themed nutrient labels and keeps beverage guidance visible",async()=>{
+test("v0.11.2 uses themed nutrient labels and keeps beverage guidance visible",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  for(const [id,label] of [["protein-label","Protein (g)"],["fat-label","Fat (g)"],["carbs-label","Carbohydrates (g)"],["fiber-label","Fibre (g)"]])assert.ok(html.includes('id="'+id+'">'+label+'</'));
@@ -1136,7 +1136,7 @@ test("v0.11.1 uses themed nutrient labels and keeps beverage guidance visible",a
  const checkbox=html.indexOf('id="food-is-beverage"'),help=html.indexOf('id="beverage-info-help"'),fields=html.indexOf('id="food-beverage-fields"');
  assert.ok(checkbox>=0&&help>checkbox&&fields>help);
 });
-test("v0.11.1 restores default profile identity without replacing its nutrient data",async()=>{
+test("v0.11.2 restores default profile identity without replacing its nutrient data",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  assert.match(app,/if\(profile\.isDefault\)profile\.name=t\("preparationDefaultName"\)/);
@@ -1146,7 +1146,7 @@ test("v0.11.1 restores default profile identity without replacing its nutrient d
  assert.match(html,/id="preparation-restore-default"/);
  for(const locale of Object.keys(messages))for(const key of ["preparationManagerHelp","preparationAdvanced","preparationRestoreDefault","preparationDefaultRestored"])assert.ok(messages[locale][key],locale+" "+key);
 });
-test("v0.11.1 provides specific raw, roasted, skin and hull nut-seed presets",async()=>{
+test("v0.11.2 provides specific raw, roasted, skin and hull nut-seed presets",async()=>{
  const {getPreparationPresets}=await import("../src/preparations.js");
  const almond=getPreparationPresets({name:"Almond",category:"nuts-seeds"});
  for(const id of ["almond-raw-skin-on","almond-raw-skinless","almond-dry-roasted-skin-on","almond-dry-roasted-skinless"])assert.ok(almond.some(x=>x.id===id),id);
@@ -1155,7 +1155,7 @@ test("v0.11.1 provides specific raw, roasted, skin and hull nut-seed presets",as
  assert.ok(seeds.some(x=>x.id==="seed-raw-unhulled"));
 });
 
-test("v0.11.1 updates custom profile names as soon as a suggested preparation changes",async()=>{
+test("v0.11.2 updates custom profile names as soon as a suggested preparation changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
