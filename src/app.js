@@ -238,7 +238,8 @@ function renderFoodConsolidationControls(){
 }
 function updateFoodConsolidationPreview(){
  const source=foods.find(food=>food.id===$("food-consolidation-source").value),target=foods.find(food=>food.id===$("food-consolidation-target").value),button=$("food-consolidation-submit"),statusText=$("food-consolidation-status");
- if(!source||!target){statusText.textContent=t("foodConsolidationChoose");button.disabled=true;return;}\n if(!$("food-form").hidden){statusText.textContent=t("foodConsolidationCloseEditor");button.disabled=true;return;}
+ if(!source||!target){statusText.textContent=t("foodConsolidationChoose");button.disabled=true;return;}
+ if(!$("food-form").hidden){statusText.textContent=t("foodConsolidationCloseEditor");button.disabled=true;return;}
  const reason=foodConsolidationBlockReason(source,target);
  if(reason){statusText.textContent=t(reason);button.disabled=true;return;}
  const profileCount=getPreparationProfiles(source).length,entryCount=entries.filter(item=>item.foodId===source.id).length,inventoryCount=inventory.filter(item=>item.foodId===source.id).length,recipeCount=recipes.reduce((sum,recipe)=>sum+(recipe.ingredients??[]).filter(item=>item.foodId===source.id).length,0);
@@ -248,6 +249,7 @@ function updateFoodConsolidationPreview(){
 async function runFoodConsolidation(){
  const source=foods.find(food=>food.id===$("food-consolidation-source").value),target=foods.find(food=>food.id===$("food-consolidation-target").value),sourceDefaultName=$("food-consolidation-default-name").value.trim();
  if(!source||!target)return;
+ if(!$("food-form").hidden){$("food-consolidation-status").textContent=t("foodConsolidationCloseEditor");return;}
  const reason=foodConsolidationBlockReason(source,target);
  if(reason){$("food-consolidation-status").textContent=t(reason);return;}
  if(!sourceDefaultName){$("food-consolidation-default-name").focus();return;}
@@ -255,6 +257,7 @@ async function runFoodConsolidation(){
  if(!confirm(message))return;
  const button=$("food-consolidation-submit");button.disabled=true;
  try{
+  await exportJsonBackup();
   const result=await consolidateFoodRecords(db,{sourceId:source.id,targetId:target.id,sourceDefaultName,sourceProfiles:getPreparationProfiles(source),targetProfiles:getPreparationProfiles(target)});
   try{
    const saved=JSON.parse(localStorage.getItem("nutrition-last-preparation-by-food")||"{}");
