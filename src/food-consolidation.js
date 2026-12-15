@@ -29,7 +29,7 @@ export function consolidateFoodRecords(db,{sourceId,targetId,sourceDefaultName,s
   catch(error){reject(error);return;}
   const stores=Object.fromEntries(["foods","entries","inventory","recipes"].map(name=>[name,tx.objectStore(name)]));
   const results={},names=Object.keys(stores);let remaining=names.length,failed=false;
-  let failure=null;
+  let failure=null,result=null;
   const abort=error=>{if(failed)return;failed=true;failure=error;try{tx.abort();}catch{}};
   for(const name of names){
    const request=stores[name].getAll();
@@ -61,18 +61,18 @@ export function consolidateFoodRecords(db,{sourceId,targetId,sourceDefaultName,s
       merged.note=[retained,source.name+": "+source.note.trim()].filter(Boolean).join("\n\n");
      }
      merged.updatedAt=new Date().toISOString();
-     const changedEntries=results.entries.filter(entry=>entry.foodId===sourceId);
+     const changedEntries=results.entries.filter(entry=>entry.foodId===sourceId),changedInventory=results.inventory.filter(record=>record.foodId===sourceId),changedRecipes=results.recipes.filter(recipe=>(recipe.ingredients??[]).some(item=>item.foodId===sourceId));
      for(const entry of changedEntries){
       entry.foodId=targetId;
       const snapshot=entry.sourceSnapshot?.preparationSnapshot;
       if(snapshot?.profileId&&profileMap.has(snapshot.profileId))snapshot.profileId=profileMap.get(snapshot.profileId);
       stores.entries.put(entry);
      }
-     for(const item of results.inventory.filter(record=>record.foodId===sourceId)){
+     for(const item of changedInventory){
       item.foodId=targetId;
       stores.inventory.put(item);
      }
-     for(const recipe of results.recipes){
+     for(const recipe of changedRecipes){
       let changed=false;
       for(const ingredient of recipe.ingredients??[]){
        if(ingredient.foodId!==sourceId)continue;
@@ -84,12 +84,12 @@ export function consolidateFoodRecords(db,{sourceId,targetId,sourceDefaultName,s
      }
      stores.foods.put(merged);
      stores.foods.delete(sourceId);
-     resolve({sourceId,targetId,foodName:source.name,entries:changedEntries.length,inventory:results.inventory.filter(item=>item.foodId===targetId).length,recipes:results.recipes.filter(recipe=>(recipe.ingredients??[]).some(item=>item.foodId===targetId)).length,profileCount:sourceProfiles.length});
+     result={sourceId,targetId,foodName:source.name,entries:changedEntries.length,inventory:changedInventory.length,recipes:changedRecipes.length,profileCount:sourceProfiles.length};
     }catch(error){abort(error);}
    };
    request.onerror=()=>abort(request.error??new Error("Could not read food records for consolidation."));
   }
-  tx.oncomplete=()=>{if(!failed)return;};
+  tx.oncomplete=()=>{if(!failed)resolve(result);};
   tx.onerror=()=>{if(!failed)reject(tx.error??new Error("Food consolidation failed."));};
   tx.onabort=()=>reject(failure??tx.error??new Error("Food consolidation was cancelled. No records were changed."));
  });
