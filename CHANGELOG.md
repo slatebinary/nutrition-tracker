@@ -1,3 +1,10 @@
+## v0.13.3 — duplicate food-name warning (2026-12-17)
+
+- Warn when a new or renamed Food uses a name already present in Saved foods, ignoring case, surrounding/repeated whitespace and Unicode compatibility differences.
+- Offer to open the existing food so the user can add a preparation profile, or return to the name field to enter a distinct name.
+- Prevent saving a second Food with the same normalized name; editing the matching record itself remains allowed.
+- Keep Combinations separate from Food-name checks. No database schema or backup-format migration.
+
 ## v0.13.2 — one-tap backup notifications (2026-12-17)
 
 - Add an explicit Export JSON action and a separate Dismiss action to daily and weekly backup notifications.
