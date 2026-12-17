@@ -512,10 +512,10 @@ const foodConsolidationPlaceholderMessages={
  fr:{foodConsolidationDefaultPlaceholder:"Par exemple, cru, avec la peau"}
 };
 for(const [locale,extra] of Object.entries(foodConsolidationPlaceholderMessages))Object.assign(messages[locale],extra);
-const foodDuplicateMessages={
+const foodNameDuplicateWarningMessages={
  "en-US":{foodDuplicateTitle:"A food with this name already exists.",foodDuplicateBody:"Use the existing food and add a preparation profile, or choose a distinct name for a separate food.",foodDuplicateExisting:"Open existing food",foodDuplicateRename:"Choose a different name",foodDuplicateDiscardConfirm:"Discard the unsaved changes and open the existing food?"},
  "en-GB":{foodDuplicateTitle:"A food with this name already exists.",foodDuplicateBody:"Use the existing food and add a preparation profile, or choose a distinct name for a separate food.",foodDuplicateExisting:"Open existing food",foodDuplicateRename:"Choose a different name",foodDuplicateDiscardConfirm:"Discard the unsaved changes and open the existing food?"},
  es:{foodDuplicateTitle:"Ya existe un alimento con este nombre.",foodDuplicateBody:"Usa el alimento existente y añade un perfil de preparación, o elige un nombre distinto para crear otro alimento.",foodDuplicateExisting:"Abrir alimento existente",foodDuplicateRename:"Elegir otro nombre",foodDuplicateDiscardConfirm:"¿Descartar los cambios sin guardar y abrir el alimento existente?"},
  fr:{foodDuplicateTitle:"Un aliment portant ce nom existe déjà.",foodDuplicateBody:"Utilisez l’aliment existant et ajoutez un profil de préparation, ou choisissez un nom distinct pour créer un autre aliment.",foodDuplicateExisting:"Ouvrir l’aliment existant",foodDuplicateRename:"Choisir un autre nom",foodDuplicateDiscardConfirm:"Abandonner les modifications non enregistrées et ouvrir l’aliment existant ?"}
 };
-for(const [locale,extra] of Object.entries(foodDuplicateMessages))Object.assign(messages[locale],extra);
+for(const [locale,extra] of Object.entries(foodNameDuplicateWarningMessages))Object.assign(messages[locale],extra);
