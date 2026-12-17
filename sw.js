@@ -7,8 +7,18 @@ self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return res;})));});
 
 self.addEventListener("notificationclick",event=>{
- const dismiss=event.action==="dismiss-backup";
- event.notification.close();
+ const notification=event.notification;
+ const isBackup=notification.tag==="nutrition-backup-reminder"||notification.tag==="nutrition-weekly-backup-reminder"||notification.data?.action==="export-backup";
+ const dismiss=isBackup&&event.action==="dismiss-backup";
+ notification.close();
+ if(!isBackup){
+  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
+   const client=clients.find(c=>"focus"in c);
+   if(client)return client.focus();
+   return self.clients.openWindow("./");
+  }));
+  return;
+ }
  if(dismiss)return;
  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
   const client=clients.find(c=>"focus"in c);
