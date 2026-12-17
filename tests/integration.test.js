@@ -53,11 +53,15 @@ test("application version is synchronized across package, HTML and runtime",asyn
 test("duplicate food names warn and offer the existing food or a distinct name",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(app,/function normalizeFoodName\(name\)/);
+ assert.ok(app.includes(String.raw`.normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase()`));
  assert.match(app,/function findFoodNameDuplicate\(name,excludeId=""\)/);
  assert.match(app,/if\(findFoodNameDuplicate\(\$\("food-name"\)\.value,\$\("food-id"\)\.value\)\)/);
+ assert.match(app,/\$\("food-name"\)\.addEventListener\("input",updateFoodDuplicateWarning\)/);
+ assert.match(i18n,/foodDuplicateMessages/);
  for(const id of ["food-duplicate-warning","food-duplicate-title","food-duplicate-body","food-duplicate-existing-name","food-duplicate-open","food-duplicate-rename"])assert.match(html,new RegExp('id="'+id+'"'));
- for(const locale of Object.keys(messages)){assert.ok(messages[locale].foodDuplicateTitle,locale);assert.ok(messages[locale].foodDuplicateBody,locale);assert.ok(messages[locale].foodDuplicateExisting,locale);assert.ok(messages[locale].foodDuplicateRename,locale);}
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].foodDuplicateTitle,locale);assert.ok(messages[locale].foodDuplicateBody,locale);assert.ok(messages[locale].foodDuplicateExisting,locale);assert.ok(messages[locale].foodDuplicateRename,locale);assert.ok(messages[locale].foodDuplicateDiscardConfirm,locale);}
 });
 test("System appearance follows the device preference and updates when it changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -76,7 +80,7 @@ test("header places Share app after the version and before one update notice",as
 });
 test("analytics module is included in the offline service-worker shell",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
  assert.match(sw,/\.\/src\/analytics\.js/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/analytics.js",import.meta.url));
@@ -88,7 +92,7 @@ test("settings and analytics panels have independent navigation targets",async()
 
 test("recipes and reminders remain local-only; barcode lookup is absent",async()=>{
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
  assert.match(sw,/\.\/src\/recipes\.js/);
  await readFile(new URL("../src/recipes.js",import.meta.url));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -371,7 +375,7 @@ test("saved foods can be duplicated into independent editable food records",asyn
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(app,/actionButton\(t\("duplicateFood"\),\(\)=>duplicateFood\(f\.id\)\)/);
- assert.ok(app.includes('function duplicateFood(id){const f=foods.find(item=>item.id===id);if(!f)return;editFood(id);$("food-id").value="";$("food-name").value=f.name+" ("+t("copySuffix")+")";$("food-name").focus();}'));
+ assert.ok(app.includes('function duplicateFood(id){const f=foods.find(item=>item.id===id);if(!f)return;editFood(id);$("food-id").value="";$("food-name").value=f.name+" ("+t("copySuffix")+")";updateFoodDuplicateWarning();$("food-name").focus();}'));
  assert.match(app,/const id=\$\("food-id"\)\.value\|\|uid\(\)/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].duplicateFood,locale);assert.ok(messages[locale].copySuffix,locale);}
  assert.match(i18n,/foodDuplicateMessages/);
@@ -660,7 +664,7 @@ test("weekly backup reminder has independent settings, snooze and localized labe
  assert.match(app,/function scheduleWeeklyBackupReminder/);
  assert.match(html,/id="weekly-backup-reminder-weekday"/);
  assert.match(html,/id="weekly-backup-reminder-snooze"/);
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].weeklyBackupReminderBody,locale);assert.ok(messages[locale].weekday6,locale);}
 });
 
@@ -683,7 +687,7 @@ test("in-app storage diagnostic is read-only and reports this launch context",as
  assert.match(app,/navigator\.standalone/);
  assert.match(html,/id="storage-diagnostic-run"/);
  assert.match(html,/id="storage-diagnostic-output"[^>]*hidden/);assert.match(html,/id="storage-diagnostic-view"/);
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
 });
 
 
@@ -703,7 +707,7 @@ test("both storage diagnostics provide copy controls and the in-app report compa
  assert.match(app,/startupStage="refresh: reading IndexedDB"/);
  for(const field of ["foods.length","entries.length","inventory.length","recipes.length","weights.length"])assert.ok(app.includes(field));
  for(const id of ["food-list","recipe-list"])assert.ok(app.includes("$("+JSON.stringify(id)+").querySelectorAll(\".entry\").length"));assert.ok(app.includes('$("weight-list").children.length'));
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
 });
 
 
@@ -792,7 +796,7 @@ test("update discovery runs automatically on startup, return to foreground, Diar
 test("successful update notice is temporary and uses the active shell cache marker",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  assert.match(app,/setTimeout\(\(\)=>\{if\(updateCompletionMessage!==message\)return;updateCompletionMessage="";/);
- assert.match(app,/caches\.open\("nutrition-tracker-shell-v85"\)/);
+ assert.match(app,/caches\.open\("nutrition-tracker-shell-v86"\)/);
 });
 
 test("Saved foods and Saved combinations are independent native collapsible sections",async()=>{
@@ -865,7 +869,7 @@ test("v0.13.3 release metadata and offline shell cache are consistent",async()=>
  assert.match(app,/APP_VERSION="v0\.13\.2"/);
  assert.match(html,/id="app-version-header">v0\.13\.2/);
  assert.match(sw,/APP_VERSION="v0\.13\.2"/);
- assert.match(sw,/nutrition-tracker-shell-v85/);
+ assert.match(sw,/nutrition-tracker-shell-v86/);
 });
 
 
@@ -945,7 +949,7 @@ test("v0.13.3 release metadata and selected beverage controls remain consistent"
  assert.ok(app.includes('APP_VERSION="v0.13.3"'));
  assert.ok(html.includes('id="app-version-header">v0.13.3'));
  assert.ok(sw.includes('APP_VERSION="v0.13.3"'));
- assert.ok(sw.includes("nutrition-tracker-shell-v85"));
+ assert.ok(sw.includes("nutrition-tracker-shell-v86"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
  assert.ok(app.includes('button.setAttribute("aria-pressed",String(Number(button.dataset.fluidVolume)===Number(amount)))'));
