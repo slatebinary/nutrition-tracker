@@ -27,13 +27,7 @@ function updateTimeZoneInfo(){
 }
 function localDateTimeMetadata(value){try{return localDateTimeSnapshot(value);}catch{throw new Error(t("invalidLocalTime"));}}
 const FOOD_CATEGORIES=["vegetables","fruits","meat","fish-seafood","dairy","eggs","fats-oils","nuts-seeds","grains-legumes","prepared","beverages","other"];
-const foodDuplicateMessages={
- "en-US":{foodDuplicateTitle:"A food with this name already exists.",foodDuplicateBody:"Use the existing food and add a preparation profile, or choose a distinct name for a separate food.",foodDuplicateExisting:"Open existing food",foodDuplicateRename:"Choose a different name",foodDuplicateDiscardConfirm:"Discard the unsaved changes and open the existing food?"},
- "en-GB":{foodDuplicateTitle:"A food with this name already exists.",foodDuplicateBody:"Use the existing food and add a preparation profile, or choose a distinct name for a separate food.",foodDuplicateExisting:"Open existing food",foodDuplicateRename:"Choose a different name",foodDuplicateDiscardConfirm:"Discard the unsaved changes and open the existing food?"},
- es:{foodDuplicateTitle:"Ya existe un alimento con este nombre.",foodDuplicateBody:"Usa el alimento existente y añade un perfil de preparación, o elige un nombre distinto para crear otro alimento.",foodDuplicateExisting:"Abrir alimento existente",foodDuplicateRename:"Elegir otro nombre",foodDuplicateDiscardConfirm:"¿Descartar los cambios sin guardar y abrir el alimento existente?"},
- fr:{foodDuplicateTitle:"Un aliment portant ce nom existe déjà.",foodDuplicateBody:"Utilisez l’aliment existant et ajoutez un profil de préparation, ou choisissez un nom distinct pour créer un autre aliment.",foodDuplicateExisting:"Ouvrir l’aliment existant",foodDuplicateRename:"Choisir un autre nom",foodDuplicateDiscardConfirm:"Abandonner les modifications non enregistrées et ouvrir l’aliment existant ?"}
-};
-for(const [language,extra] of Object.entries(foodDuplicateMessages))Object.assign(messages[language],extra);
+
 function renderFoodCategoryOptions(){const select=$("food-category"),selected=select.value||"other";select.replaceChildren(...FOOD_CATEGORIES.map(value=>{const option=document.createElement("option");option.value=value;option.textContent=t("category_"+value);return option;}));select.value=FOOD_CATEGORIES.includes(selected)?selected:"other";}
 const fmt=(n,d=1)=>n==null?t("unknown"):new Intl.NumberFormat(locale,{maximumFractionDigits:d}).format(n);
 const displayWeight=kg=>weightFromKg(kg,weightUnit);
