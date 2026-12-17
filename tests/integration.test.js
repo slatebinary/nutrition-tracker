@@ -107,7 +107,9 @@ test("daily JSON backup reminder is independent, localized and exportable from n
  assert.match(html,/id="backup-reminder-enabled"/);assert.match(html,/id="backup-reminder-time"[^>]*value="20:00"/);
  assert.match(app,/nutrition-backup-reminder/);assert.match(app,/nutrition-backup-exported-date/);assert.match(app,/function scheduleBackupReminder/);assert.match(app,/EXPORT_JSON_BACKUP/);
  assert.match(sw,/export-backup/);
- assert.match(sw,/const dismiss=event\.action==="dismiss-backup"/);
+ assert.match(sw,/const isBackup=notification\.tag==="nutrition-backup-reminder"/);
+ assert.match(sw,/if\(!isBackup\)/);
+ assert.match(sw,/const dismiss=isBackup&&event\.action==="dismiss-backup"/);
  assert.match(sw,/if\(dismiss\)return/);
  assert.match(sw,/client\.postMessage\(\{type:"EXPORT_JSON_BACKUP"\}\)/);
  assert.match(sw,/openWindow\("\.\/\?action=export-backup"\)/);
