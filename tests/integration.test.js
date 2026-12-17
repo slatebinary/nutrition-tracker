@@ -48,7 +48,16 @@ test("application version is synchronized across package, HTML and runtime",asyn
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- assert.equal(pkg.version,"0.13.2");assert.match(app,/APP_VERSION="v0.13.2"/);assert.match(html,/v0.13.2/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.13.2"/);
+ assert.equal(pkg.version,"0.13.3");assert.match(app,/APP_VERSION="v0.13.3"/);assert.match(html,/v0.13.3/);const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");assert.match(sw,/APP_VERSION="v0.13.3"/);
+});
+test("duplicate food names warn and offer the existing food or a distinct name",async()=>{
+ const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(app,/function normalizeFoodName\(name\)/);
+ assert.match(app,/function findFoodNameDuplicate\(name,excludeId=""\)/);
+ assert.match(app,/if\(findFoodNameDuplicate\(\$\("food-name"\)\.value,\$\("food-id"\)\.value\)\)/);
+ for(const id of ["food-duplicate-warning","food-duplicate-title","food-duplicate-body","food-duplicate-existing-name","food-duplicate-open","food-duplicate-rename"])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const locale of Object.keys(messages)){assert.ok(messages[locale].foodDuplicateTitle,locale);assert.ok(messages[locale].foodDuplicateBody,locale);assert.ok(messages[locale].foodDuplicateExisting,locale);assert.ok(messages[locale].foodDuplicateRename,locale);}
 });
 test("System appearance follows the device preference and updates when it changes",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
@@ -181,7 +190,7 @@ test("System language preference falls back to English US for unsupported locale
  const i18n=await readFile(new URL("../src/i18n.js",import.meta.url),"utf8");
  assert.match(html,/option value="system" selected>System/);
  assert.match(html,/id="app-version-label"/);
- assert.match(html,/id="app-version-header">v0.13.2/);
+ assert.match(html,/id="app-version-header">v0.13.3/);
  assert.match(app,/\$\("app-version-header"\)\.textContent=APP_VERSION/);
  assert.match(app,/languagePreference=localStorage\.getItem\("nutrition-locale"\)\|\|"system"/);
  assert.match(app,/window\.addEventListener\("languagechange"/);
@@ -847,12 +856,12 @@ test("beverage volume defaults only for millilitre-based Foods",async()=>{
  assert.match(app,/food-beverage-volume"\)\.addEventListener\("input"/);
 });
 
-test("v0.13.2 release metadata and offline shell cache are consistent",async()=>{
+test("v0.13.3 release metadata and offline shell cache are consistent",async()=>{
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.13.2");
+ assert.equal(pkg.version,"0.13.3");
  assert.match(app,/APP_VERSION="v0\.13\.2"/);
  assert.match(html,/id="app-version-header">v0\.13\.2/);
  assert.match(sw,/APP_VERSION="v0\.13\.2"/);
@@ -926,16 +935,16 @@ test("v0.10.11 places preparation profiles near the top of the Food form",async(
  assert.match(html,/id="preparation-add"/);
 });
 
-test("v0.13.2 release metadata and selected beverage controls remain consistent",async()=>{
+test("v0.13.3 release metadata and selected beverage controls remain consistent",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const app=await readFile(new URL("../src/app.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../styles.css",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.13.2");
- assert.ok(app.includes('APP_VERSION="v0.13.2"'));
- assert.ok(html.includes('id="app-version-header">v0.13.2'));
- assert.ok(sw.includes('APP_VERSION="v0.13.2"'));
+ assert.equal(pkg.version,"0.13.3");
+ assert.ok(app.includes('APP_VERSION="v0.13.3"'));
+ assert.ok(html.includes('id="app-version-header">v0.13.3'));
+ assert.ok(sw.includes('APP_VERSION="v0.13.3"'));
  assert.ok(sw.includes("nutrition-tracker-shell-v85"));
  assert.ok(html.includes('data-fluid-volume="250" aria-pressed="false"'));
  assert.ok(app.includes("function setFluidVolume(amount){"));
