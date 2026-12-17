@@ -59,7 +59,7 @@ test("duplicate food names warn and offer the existing food or a distinct name",
  assert.match(app,/function findFoodNameDuplicate\(name,excludeId=""\)/);
  assert.match(app,/if\(findFoodNameDuplicate\(\$\("food-name"\)\.value,\$\("food-id"\)\.value\)\)/);
  assert.match(app,/\$\("food-name"\)\.addEventListener\("input",updateFoodDuplicateWarning\)/);
- assert.match(i18n,/foodDuplicateMessages/);
+ assert.match(i18n,/foodNameDuplicateWarningMessages/);
  for(const id of ["food-duplicate-warning","food-duplicate-title","food-duplicate-body","food-duplicate-existing-name","food-duplicate-open","food-duplicate-rename"])assert.match(html,new RegExp('id="'+id+'"'));
  for(const locale of Object.keys(messages)){assert.ok(messages[locale].foodDuplicateTitle,locale);assert.ok(messages[locale].foodDuplicateBody,locale);assert.ok(messages[locale].foodDuplicateExisting,locale);assert.ok(messages[locale].foodDuplicateRename,locale);assert.ok(messages[locale].foodDuplicateDiscardConfirm,locale);}
 });
