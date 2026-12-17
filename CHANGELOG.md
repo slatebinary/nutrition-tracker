@@ -1,3 +1,11 @@
+## v0.13.2 — one-tap backup notifications (2026-12-17)
+
+- Add an explicit Export JSON action and a separate Dismiss action to daily and weekly backup notifications.
+- Tapping the notification itself now starts the JSON export, just like choosing Export JSON.
+- If the app is not open, the notification click opens the PWA with a one-time export request; if the app is already open, the service worker sends the export request to it.
+- Add a click-to-export fallback for browsers that do not provide service-worker notification actions.
+- Localize the Dismiss action in English (US/UK), Spanish and French. No database schema or backup-format migration.
+
 ## v0.13.1 — simpler food consolidation (2026-12-15)
 
 - Give Consolidate foods its own native collapsible section, at the same level as Saved foods, closed by default.
