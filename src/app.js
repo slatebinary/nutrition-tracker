@@ -923,5 +923,6 @@ if("serviceWorker"in navigator){
  }else if(launchUrl.searchParams.get("action")==="dismiss-backup"){
   localStorage.setItem("nutrition-backup-notice-dismissed-date",dateKey());
   launchUrl.searchParams.delete("action");history.replaceState(null,"",launchUrl);
+  renderBackupReminderNotice();
  }
 }
