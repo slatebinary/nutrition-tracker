@@ -22,14 +22,14 @@ self.addEventListener("notificationclick",event=>{
  if(dismiss){
   event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
    const client=clients.find(c=>"focus"in c);
-   if(client){client.postMessage({type:"DISMISS_BACKUP_NOTICE"});return client.focus();}
+   if(client)return client.focus().then(focused=>{focused.postMessage({type:"DISMISS_BACKUP_NOTICE"});return focused;});
    return self.clients.openWindow("./?action=dismiss-backup");
   }));
   return;
  }
  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
   const client=clients.find(c=>"focus"in c);
-  if(client){client.postMessage({type:"EXPORT_JSON_BACKUP"});return client.focus();}
+  if(client)return client.focus().then(focused=>{focused.postMessage({type:"EXPORT_JSON_BACKUP"});return focused;});
   return self.clients.openWindow("./?action=export-backup");
  }));
 });
