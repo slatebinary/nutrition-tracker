@@ -48,7 +48,7 @@ test("consolidation controls are localized and included in the offline release",
  const runner=app.slice(app.indexOf("async function runFoodConsolidation"),app.indexOf("function showFoodForm"));
  assert.doesNotMatch(runner,/confirm\(/);
  assert.match(html,/id="food-consolidation-target"/);
- assert.match(sw,/nutrition-tracker-shell-v86/);
+ assert.match(sw,/nutrition-tracker-shell-v87/);
  assert.match(sw,/\.\/src\/food-consolidation\.js/);
  for(const locale of Object.keys(messages)){
   for(const key of ["foodConsolidationHeading","foodConsolidationPreview","foodConsolidationConfirm","foodConsolidationUnitMismatch","foodConsolidationCloseEditor"])assert.ok(messages[locale][key],locale+" "+key);
