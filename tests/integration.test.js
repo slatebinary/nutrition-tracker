@@ -124,7 +124,7 @@ test("daily JSON backup reminder is independent, localized and exportable from n
  assert.match(sw,/if\(!isBackup\)/);
  assert.match(sw,/const dismiss=isBackup&&event\.action==="dismiss-backup"/);
  assert.match(sw,/if\(dismiss\)\{/);assert.match(sw,/DISMISS_BACKUP_NOTICE/);assert.match(sw,/openWindow\("\.\/\?action=dismiss-backup"\)/);
- assert.match(sw,/client\.postMessage\(\{type:"EXPORT_JSON_BACKUP"\}\)/);
+ assert.match(sw,/client\.focus\(\)\.then\(focused=>\{focused\.postMessage\(\{type:"EXPORT_JSON_BACKUP"\}\)/);
  assert.match(sw,/openWindow\("\.\/\?action=export-backup"\)/);
  assert.match(app,/actions:\[\{action:"export-backup",title:t\("reminderBackupAction"\)\},\{action:"dismiss-backup",title:t\("reminderDismissAction"\)\}\]/);
  assert.match(app,/notification\.onclick=\(\)=>\{notification\.close\(\);exportJsonBackup\(\)/);
