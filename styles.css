@@ -235,7 +235,7 @@ html[data-theme="dark"] .fluid-choice[aria-pressed="true"],html[data-theme="dark
 /* v0.10.16: keep nutrient units visible beside numeric inputs. */
 /* Nutrient units are part of their labels and inherit the active theme. */
 .backup-due-notice{margin:0 0 1rem;padding:1rem;border:2px solid #b17b22;border-radius:.65rem;background:#fff8e8;color:#35270f}
-.backup-due-notice h3{margin:0 0 .45rem;font-size:1.05rem}.backup-due-notice p{margin:.25rem 0 .8rem;line-height:1.45}
+.backup-due-notice h3{margin:0 0 .45rem;font-size:1.05rem}.backup-due-notice p{margin:.25rem 0 .8rem;line-height:1.45}.backup-due-actions{display:flex;flex-wrap:wrap;gap:.55rem}.backup-due-actions button{margin:0}
 html[data-theme="dark"] .backup-due-notice{background:#302817;border-color:#9c7938;color:#f6e8c8}
 html[data-theme="system"] .backup-due-notice{background:#302817;border-color:#9c7938;color:#f6e8c8}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .backup-due-notice{background:#302817;border-color:#9c7938;color:#f6e8c8}}
