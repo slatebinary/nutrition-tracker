@@ -1,3 +1,10 @@
+## v0.13.4 — reliable backup reminder actions (2026-12-20)
+
+- Add a visible **Dismiss** button beside **Back up now** in the persistent in-app backup reminder. Dismissing hides the reminder for the current local day without recording a backup or changing backup history.
+- Keep tapping the native backup notification itself as a one-tap JSON export. Rename its explicit export action to **Back up now** in all supported languages.
+- Make the native notification **Dismiss** action also dismiss the in-app reminder without exporting, including when the app must be opened first.
+- Retain the native notification actions where supported; provide the two-action in-app fallback because iOS does not consistently expose web-notification action buttons. No database schema or backup-format migration.
+
 ## v0.13.3 — duplicate food-name warning (2026-12-17)
 
 - Warn when a new or renamed Food uses a name already present in Saved foods, ignoring case, surrounding/repeated whitespace and Unicode compatibility differences.
