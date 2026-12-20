@@ -38,7 +38,7 @@ test("consolidation controls are localized and included in the offline release",
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const pkg=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.13.3");
+ assert.equal(pkg.version,"0.13.4");
  assert.match(app,/foodConsolidationBlockReason/);
  assert.match(app,/await exportJsonBackup\(\);[\s\S]*?consolidateFoodRecords/);
  assert.match(html,/id="food-consolidation-source"/);
